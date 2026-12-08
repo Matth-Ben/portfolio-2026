@@ -1,371 +1,178 @@
 import gsap from 'gsap';
+import homeData from '../data/home-data.json';
+import { measureCarousel } from './home-slider.js';
+import { readSliderState } from './slider-state.js';
+import { isSidebarPage, shrinkToSidebar, OVERLAY_DARK_ALPHA } from './transitions/utils.js';
 
 /**
- * Loader Carousel - Une seule animation fluide depuis la droite
- * qui décélère naturellement jusqu'à l'image cible.
+ * Loader — une bande d'images de projets arrive de la droite, décélère et
+ * s'arrête sur l'image de la page. Cette image prend ensuite la place qu'elle
+ * occupe dans la page (plein écran, carrousel ou bande latérale) : quand le
+ * loader s'efface, la page est déjà dans le même état, sans saut.
+ *
+ * Tailles et espacement viennent des mêmes variables CSS que le carrousel.
  */
+export const LOADER_CONFIG = {
+    lead: 8, // nombre d'images qui défilent avant l'image cible
+    duration: 2.6, // durée du défilement (s)
+    ease: 'power3.out',
+    edgeDim: 0.7, // voile des images au bord de l'écran
+    baseDim: 0.2, // voile de l'image centrée (= voile du slider)
+};
 
-// Configuration
-const ITEM_WIDTH = 690;
-const ITEM_HEIGHT = 432;
-const GAP = 40;
-const SPACING = ITEM_WIDTH + GAP;
+const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-let loaderCarousel = null;
-let items = [];         // Items originaux
-let cloneItems = [];    // Clones pour le premier passage
-let projects = [];
-let targetIndex = 0;
-let animationStarted = false;
+let loader = null;
+let slots = []; // { el, overlay, setX, finalX, visible }
+let target = null; // slot de l'image cible
+let metrics = null; // { width, height, spacing }
+let travel = 0; // distance parcourue par la bande (px)
+let imagesReady = Promise.resolve();
+const state = { progress: 0 };
 
 /**
- * Initialise le loader carousel
+ * Construit la bande d'images. À appeler dès que possible, une fois les états
+ * initiaux de la page posés (l'index du slide courant est lu en session).
  */
 export function initLoader() {
-    const loader = document.getElementById('page-loader');
-    const container = document.getElementById('loader-carousel');
+    loader = document.getElementById('page-loader');
+    const strip = document.getElementById('loader-carousel');
+    const projects = homeData.projects;
+    if (!loader || !strip || !projects.length || prefersReducedMotion()) return;
 
-    if (!loader || !container) return;
+    const count = projects.length;
+    const targetIndex = gsap.utils.clamp(0, count - 1, parseInt(readSliderState().index, 10) || 0);
 
-    // Récupère les données des projets
-    const dataEl = document.getElementById('home-projects-data');
-    if (!dataEl) return;
+    metrics = measureCarousel(loader);
+    const { width, spacing } = metrics;
+    const halfView = window.innerWidth / 2 + width / 2;
 
-    projects = JSON.parse(dataEl.dataset.homeProjects || '[]');
-    if (projects.length === 0) return;
+    // Images encore visibles à droite de la cible une fois la bande arrêtée
+    const trailing = Math.ceil(halfView / spacing);
+    // La première image part juste hors de l'écran, à droite
+    travel = halfView + LOADER_CONFIG.lead * spacing + 40;
 
-    loaderCarousel = container;
+    const fragment = document.createDocumentFragment();
+    const decodes = [];
 
-    // Crée les items originaux du carrousel
-    projects.forEach((project, index) => {
-        const item = document.createElement('div');
-        item.className = 'loader-item';
-        item.innerHTML = `
-            <img src="${project.image}" alt="${project.title}" />
-            <div class="loader-item__overlay"></div>
-        `;
-        item.dataset.index = index;
-        container.appendChild(item);
-        items.push(item);
-    });
+    for (let offset = -LOADER_CONFIG.lead; offset <= trailing; offset++) {
+        const project = projects[gsap.utils.wrap(0, count, targetIndex + offset)];
 
-    // Crée les clones pour le premier passage (ils défileront en premier)
-    projects.forEach((project, index) => {
-        const clone = document.createElement('div');
-        clone.className = 'loader-item loader-item--clone';
-        clone.innerHTML = `
-            <img src="${project.image}" alt="${project.title}" />
-            <div class="loader-item__overlay"></div>
-        `;
-        clone.dataset.index = index;
-        clone.dataset.clone = 'true';
-        container.appendChild(clone);
-        cloneItems.push(clone);
-    });
+        const el = document.createElement('div');
+        el.className = 'loader-item';
 
-    // Position initiale : clones d'abord (à droite), puis items originaux (encore plus à droite)
-    // Les clones arrivent en premier, font le premier passage
-    // Les originaux arrivent ensuite et s'arrêtent sur l'image cible
-    const startX = window.innerWidth + ITEM_WIDTH;
-    const totalItemsWidth = projects.length * SPACING;
+        const img = new Image();
+        img.alt = '';
+        img.src = project.image;
+        decodes.push(img.decode().catch(() => {}));
 
-    // Position des clones (arrivent en premier)
-    cloneItems.forEach((clone, i) => {
-        gsap.set(clone, {
-            x: startX + i * SPACING,
-            opacity: 1,
-        });
-        gsap.set(clone.querySelector('.loader-item__overlay'), { opacity: 0.7 });
-    });
+        const overlay = document.createElement('div');
+        overlay.className = 'loader-item__overlay';
 
-    // Position des items originaux (arrivent après les clones)
-    items.forEach((item, i) => {
-        gsap.set(item, {
-            x: startX + totalItemsWidth + i * SPACING,
-            opacity: 1,
-        });
-        gsap.set(item.querySelector('.loader-item__overlay'), { opacity: 0.7 });
-    });
-}
+        el.append(img, overlay);
+        fragment.appendChild(el);
+        gsap.set(el, { xPercent: -50, yPercent: -50 });
 
-/**
- * Détermine l'index cible selon la page courante
- */
-function getTargetIndex() {
-    const namespace = document.querySelector('[data-barba-namespace]')?.getAttribute('data-barba-namespace');
-    const pathname = window.location.pathname;
-    const savedState = JSON.parse(sessionStorage.getItem('homeSliderState') || '{}');
-
-    if (namespace === 'project-detail') {
-        const slug = pathname.replace(/^\/|\/$/g, '');
-        const index = projects.findIndex(p => p.slug === slug);
-        return index >= 0 ? index : 0;
+        const slot = { el, overlay, setX: gsap.quickSetter(el, 'x', 'px'), finalX: offset * spacing, visible: true };
+        slots.push(slot);
+        if (offset === 0) target = slot;
     }
 
-    return savedState.index || 0;
+    strip.appendChild(fragment);
+    imagesReady = Promise.all(decodes);
+    render();
 }
 
-/**
- * Lance l'animation du loader - une seule animation fluide
- * Les clones défilent en premier (premier passage), puis les originaux s'arrêtent sur l'image cible (second passage)
- */
-export function startSlowdown(callback) {
-    if (animationStarted) return;
-    animationStarted = true;
+/** Place les images selon la progression ; seules les images à l'écran bougent. */
+function render() {
+    const shift = travel * (1 - state.progress);
+    const limit = window.innerWidth / 2 + metrics.width / 2 + 60;
+    const reach = window.innerWidth / 2 + metrics.width;
+    const { baseDim, edgeDim } = LOADER_CONFIG;
 
-    targetIndex = getTargetIndex();
+    for (const slot of slots) {
+        const x = slot.finalX + shift;
+        const visible = Math.abs(x) < limit;
+        if (!visible && !slot.visible) continue;
+        slot.visible = visible;
 
-    const loader = document.getElementById('page-loader');
-    const centerX = (window.innerWidth - ITEM_WIDTH) / 2;
-    const startX = window.innerWidth + ITEM_WIDTH;
-    const totalItemsWidth = projects.length * SPACING;
-
-    // Position actuelle de l'item original cible (après les clones)
-    const targetItemStartX = startX + totalItemsWidth + targetIndex * SPACING;
-
-    // Distance totale que l'item cible doit parcourir pour arriver au centre
-    // Cela inclut le passage des clones (premier tour) puis l'arrêt sur l'original
-    const totalDistance = targetItemStartX - centerX;
-
-    // Durée basée sur la distance (plus c'est loin, plus c'est long)
-    const baseDuration = 2.5;
-    const extraDuration = Math.min(totalDistance / 1500, 2);
-    const duration = baseDuration + extraDuration;
-
-    // Combine tous les éléments pour l'animation
-    const allItems = [...cloneItems, ...items];
-
-    // Anime tous les items ensemble avec une seule timeline
-    const tl = gsap.timeline({
-        onUpdate: () => {
-            // Met à jour l'opacité des overlays basée sur la distance au centre
-            allItems.forEach((item) => {
-                const itemX = gsap.getProperty(item, 'x');
-                const distanceFromCenter = Math.abs(itemX - centerX);
-                const maxDistance = window.innerWidth / 2 + ITEM_WIDTH;
-                const overlayOpacity = gsap.utils.clamp(0, 0.7, (distanceFromCenter / maxDistance) * 0.7);
-                gsap.set(item.querySelector('.loader-item__overlay'), { opacity: overlayOpacity });
-            });
-        },
-        onComplete: () => {
-            // Supprime les clones une fois l'animation terminée
-            cloneItems.forEach(clone => clone.remove());
-            cloneItems = [];
-            transformToDestination(callback);
-        },
-    });
-
-    // Anime les clones (ils sortent à gauche de l'écran)
-    cloneItems.forEach((clone, i) => {
-        const cloneStartX = startX + i * SPACING;
-        // Les clones finissent à gauche de l'écran, hors vue
-        const cloneFinalX = centerX - totalItemsWidth + (i - targetIndex) * SPACING;
-
-        tl.to(clone, {
-            x: cloneFinalX,
-            duration: duration,
-            ease: 'power3.out',
-        }, 0);
-    });
-
-    // Anime les items originaux (celui ciblé s'arrête au centre)
-    items.forEach((item, i) => {
-        const itemStartX = startX + totalItemsWidth + i * SPACING;
-        const itemFinalX = centerX + (i - targetIndex) * SPACING;
-
-        tl.to(item, {
-            x: itemFinalX,
-            duration: duration,
-            ease: 'power3.out',
-        }, 0);
-    });
-}
-
-/**
- * Transforme l'image cible vers sa destination finale
- */
-function transformToDestination(callback) {
-    const namespace = document.querySelector('[data-barba-namespace]')?.getAttribute('data-barba-namespace');
-    const loader = document.getElementById('page-loader');
-    const targetItem = items[targetIndex];
-
-    if (!targetItem) {
-        completeLoader(callback);
-        return;
-    }
-
-    // Configure l'overlay final
-    const overlay = targetItem.querySelector('.loader-item__overlay');
-    const targetOverlayOpacity = getTargetOverlayOpacity(namespace);
-
-    // Position actuelle de l'image (centrée à l'écran)
-    const currentLeft = (window.innerWidth - ITEM_WIDTH) / 2;
-    const currentTop = (window.innerHeight - ITEM_HEIGHT) / 2;
-
-    // Convertit l'item en positionnement absolu avec left/top
-    // pour pouvoir animer proprement vers fullscreen
-    gsap.set(targetItem, {
-        clearProps: 'x,transform',
-        position: 'absolute',
-        zIndex: 100,
-        left: currentLeft,
-        width: ITEM_WIDTH,
-        height: ITEM_HEIGHT,
-    });
-
-    // Timeline pour le positionnement final
-    // DEBUG: On bloque la disparition pour debugger
-    const tl = gsap.timeline({
-        onComplete: () => {
-            console.log('🔍 DEBUG: Animation terminée - loader visible pour debug');
-            // BLOQUÉ POUR DEBUG
-            gsap.to(loader, {
-                opacity: 0,
-                duration: 0.3,
-                ease: 'power2.out',
-                onComplete: () => completeLoader(callback),
-            });
-        },
-    });
-
-    // Déplace les autres items vers l'extérieur de l'écran
-    const centerX = (window.innerWidth - ITEM_WIDTH) / 2;
-    items.forEach((item, i) => {
-        if (i !== targetIndex) {
-            // Calcule la position actuelle de l'item
-            const currentX = centerX + (i - targetIndex) * SPACING;
-
-            // Détermine la direction : gauche ou droite selon la position relative
-            let targetX;
-            if (i < targetIndex) {
-                // Items à gauche : sortent vers la gauche
-                targetX = -ITEM_WIDTH - 100;
-            } else {
-                // Items à droite : sortent vers la droite
-                targetX = window.innerWidth + 100;
-            }
-
-            tl.to(item, {
-                x: targetX,
-                opacity: 0,
-                duration: 0.6,
-                ease: 'power2.in',
-            }, 0);
-        }
-    });
-
-    // Anime l'overlay vers sa valeur finale
-    if (overlay) {
-        tl.to(overlay, {
-            opacity: targetOverlayOpacity,
-            duration: 0.5,
-        }, 0);
-    }
-
-    if (namespace === 'project-detail' || (namespace === 'home' && !isCarouselMode())) {
-        // Fullscreen : anime de la position centrée vers fullscreen
-        tl.to(targetItem, {
-            left: 0,
-            width: window.innerWidth,
-            height: window.innerHeight,
-            duration: 0.6,
-            ease: 'power2.inOut',
-        }, 0);
-    } else if (namespace === 'home' && isCarouselMode()) {
-        // Mode carrousel : reste au centre à la même taille
-        tl.to(targetItem, {
-            duration: 0.3,
-        }, 0);
-    } else if (namespace === 'about') {
-        // Sidebar droite
-        tl.to(targetItem, {
-            left: window.innerWidth - (7.8 * 16),
-            width: 7.8 * 16,
-            height: window.innerHeight * 0.9,
-            duration: 0.6,
-            ease: 'power2.inOut',
-        }, 0);
-    } else if (namespace === 'contact') {
-        // Sidebar gauche
-        tl.to(targetItem, {
-            left: 0,
-            width: 7.8 * 16,
-            height: window.innerHeight * 0.9,
-            duration: 0.6,
-            ease: 'power2.inOut',
-        }, 0);
+        slot.setX(x);
+        // Plus une image est loin du centre, plus elle est sombre
+        const dim = baseDim + (edgeDim - baseDim) * Math.min(Math.abs(x) / reach, 1);
+        slot.overlay.style.opacity = dim.toFixed(3);
     }
 }
 
 /**
- * Vérifie si on est en mode carrousel
+ * Joue le loader puis le retire.
+ * @param {string} namespace - namespace Barba de la page chargée
+ * @returns {Promise<void>} résolue quand la page est visible
  */
-function isCarouselMode() {
-    const savedState = JSON.parse(sessionStorage.getItem('homeSliderState') || '{}');
-    return savedState.mode === 'carousel';
+export async function playLoader(namespace) {
+    if (!loader) return;
+
+    if (target) {
+        await imagesReady;
+        loader.classList.add('is-playing'); // masque le spinner
+
+        await gsap.to(state, { progress: 1, duration: LOADER_CONFIG.duration, ease: LOADER_CONFIG.ease, onUpdate: render });
+        await settle(namespace);
+    }
+
+    await gsap.to(loader, { opacity: 0, duration: 0.35, ease: 'power2.out' });
+
+    loader.remove();
+    loader = null;
+    target = null;
+    slots = [];
 }
 
-/**
- * Retourne l'opacité de l'overlay selon la page
- */
-function getTargetOverlayOpacity(namespace) {
-    if (namespace === 'project-detail') {
-        return 0.4; // bg-[#00000066]
-    }
-    if (namespace === 'about' || namespace === 'contact') {
-        return 0.2; // bg-[#00000033]
-    }
-    return 0; // home
-}
+/** Amène l'image cible à la place qu'elle occupe dans la page. */
+function settle(namespace) {
+    const isHome = namespace === 'home';
+    const isProject = namespace === 'project-detail';
+    const isSidebar = isSidebarPage(namespace);
 
-/**
- * Calcule le rectangle de destination selon la page
- */
-function getTargetRect(namespace) {
-    if (namespace === 'about') {
-        return {
-            left: window.innerWidth - (7.8 * 16),
-            top: window.innerHeight * 0.05,
-            width: 7.8 * 16,
-            height: window.innerHeight * 0.9,
-        };
-    }
-    if (namespace === 'contact') {
-        return {
-            left: 0,
-            top: window.innerHeight * 0.05,
-            width: 7.8 * 16,
-            height: window.innerHeight * 0.9,
-        };
-    }
-    // Fullscreen pour home et project-detail
-    return {
+    // Carrousel de la home : la bande d'images est déjà à la bonne place.
+    // Page inconnue : rien à raccorder, le loader s'efface simplement.
+    if (isHome && readSliderState().mode === 'carousel') return Promise.resolve();
+    if (!isHome && !isProject && !isSidebar) return Promise.resolve();
+
+    const tl = gsap.timeline();
+
+    // Les voisines s'écartent
+    slots.forEach((slot) => {
+        if (slot === target || !slot.visible) return;
+        const side = slot.finalX < 0 ? -1 : 1;
+        tl.to(slot.el, { x: slot.finalX + side * 150, opacity: 0, duration: 0.4, ease: 'power2.in' }, 0);
+    });
+
+    // L'image cible est épinglée au centre (même rectangle), prête à changer de taille
+    gsap.set(target.el, {
+        x: 0,
+        xPercent: 0,
+        yPercent: 0,
+        top: 0,
+        right: 0,
+        bottom: 0,
         left: 0,
-        width: window.innerWidth,
-        height: window.innerHeight,
-    };
-}
+        margin: 'auto',
+        width: metrics.width,
+        height: metrics.height,
+        aspectRatio: 'auto',
+        zIndex: 2,
+    });
 
-/**
- * Termine le loader
- */
-function completeLoader(callback) {
-    const loader = document.getElementById('page-loader');
-    if (loader) {
-        loader.remove();
+    if (isSidebar) {
+        tl.add(shrinkToSidebar(target.el, namespace), 0);
+    } else {
+        tl.to(target.el, { width: '100%', height: '100%', duration: 0.8, ease: 'power3.inOut' }, 0);
     }
-    if (callback) {
-        callback();
-    }
-}
 
-/**
- * Nettoie le loader
- */
-export function destroyLoader() {
-    items = [];
-    cloneItems = [];
-    loaderCarousel = null;
-    projects = [];
-    animationStarted = false;
+    // Les pages projet ont un voile plus sombre
+    if (isProject) {
+        tl.to(target.overlay, { opacity: OVERLAY_DARK_ALPHA, duration: 0.6, ease: 'power2.out' }, 0);
+    }
+
+    return tl;
 }

@@ -1,0 +1,35 @@
+---
+import homeData from "../data/home-data.json";
+
+interface Props {
+  /** Titre du projet (texte alternatif de l'image) */
+  title: string;
+  /** Image utilisée si le projet n'a pas de slide sur la home */
+  fallback?: string;
+}
+
+const { title, fallback } = Astro.props;
+
+// Le fond d'une page projet est l'image de son slide sur la home : les
+// transitions home ⇄ projet se font ainsi sur une seule et même image.
+// `data-slider-index` permet au slider de se caler sur ce projet au retour.
+const slug = Astro.url.pathname.replace(/^\/|\/$/g, "");
+const sliderIndex = homeData.projects.findIndex(
+  (project) => project.slug === slug,
+);
+const image =
+  sliderIndex >= 0 ? homeData.projects[sliderIndex].image : fallback;
+---
+
+<div
+  class="project-bg fixed inset-0 z-0"
+  data-slider-index={sliderIndex >= 0 ? sliderIndex : undefined}
+>
+  <div class="project-bg__mask absolute inset-0 w-full h-full overflow-hidden">
+    <img src={image} alt={title} class="w-full h-full object-cover" />
+    <div
+      class="project-bg__overlay absolute inset-0 w-full h-full bg-[#00000066]"
+    >
+    </div>
+  </div>
+</div>

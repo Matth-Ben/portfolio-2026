@@ -8,7 +8,6 @@ const { title, namespace } = Astro.props;
 
 // Import CSS files - Astro will handle bundling and correct paths
 import "../styles/global.css";
-import "../styles/text-animation-debugger.css";
 import "../styles/loader.css";
 ---
 
@@ -31,12 +30,32 @@ import "../styles/loader.css";
     />
   </head>
   <body class="bg-[#232323] text-[#EAE8DE] uppercase">
-    <!-- Page loader overlay with carousel -->
+    <!-- Sans JavaScript : pas de loader, contenu visible -->
+    <noscript>
+      <style>
+        .page-loader { display: none; }
+        .fade-in, [data-text-split] { opacity: 1; visibility: visible; }
+      </style>
+    </noscript>
+
+    <!-- Loader : la bande d'images est construite par scripts/loader.js -->
     <div class="page-loader" id="page-loader">
       <div class="loader-spinner"></div>
       <div class="loader-carousel" id="loader-carousel"></div>
     </div>
     <div class="grain-overlay"></div>
+    <!-- Filtre du grain : hors du conteneur Barba, il n'est pas rechargé à chaque page -->
+    <svg style="display:none;">
+      <filter id="noiseFilter">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.4"
+          numOctaves="1"
+          stitchTiles="stitch"
+        />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+    </svg>
 
     <div data-barba="wrapper">
       <!-- Container Barba pour le contenu des pages -->
@@ -46,86 +65,6 @@ import "../styles/loader.css";
         data-barba-namespace={namespace}
       >
         <slot />
-
-        <svg style="display:none;">
-          <filter id="noiseFilter">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.4"
-              numOctaves="1"
-              stitchTiles="stitch" />
-            <feColorMatrix type="saturate" values="0"/>
-          </filter>
-        </svg>
-
-        <!-- Hidden data for state restoration -->
-        <div
-          id="home-projects-data"
-          data-home-projects={JSON.stringify([
-            {
-              title: "Le Théâtre Chaillot",
-              slug: "chaillot",
-              image:
-                "/images/chaillot/e242fbc5805242d87b1ede75387c2de2d13c0fbd_3908f48bc3.png",
-            },
-            {
-              title: "La Maison de la Musique de Nanterre",
-              slug: "mmn",
-              image:
-                "/images/mmn/4c1f8b62082f71522a953fd320b98f507884257a_00e7ba5f85.png",
-            },
-            {
-              title: "Margot Jollit",
-              slug: "margot-jollit",
-              image:
-                "/images/margot/b2408c99c0ca5d53ad9d1107998b752bc0a4dc6a_422be1343e.jpg",
-            },
-            {
-              title: "IFCV",
-              slug: "ifcv",
-              image:
-                "/images/chaillot/e242fbc5805242d87b1ede75387c2de2d13c0fbd_3908f48bc3.png",
-            },
-            {
-              title: "Transbordeur",
-              slug: "transbordeur",
-              image:
-                "/images/mmn/4c1f8b62082f71522a953fd320b98f507884257a_00e7ba5f85.png",
-            },
-            {
-              title: "SGH",
-              slug: "sgh",
-              image:
-                "/images/margot/b2408c99c0ca5d53ad9d1107998b752bc0a4dc6a_422be1343e.jpg",
-            },
-            {
-              title: "Musée de la Plaisance",
-              slug: "musee-plaisance",
-              image:
-                "/images/chaillot/e242fbc5805242d87b1ede75387c2de2d13c0fbd_3908f48bc3.png",
-            },
-            {
-              title: "Rivière Drôme",
-              slug: "riviere-drome",
-              image:
-                "/images/mmn/4c1f8b62082f71522a953fd320b98f507884257a_00e7ba5f85.png",
-            },
-            {
-              title: "Étoile Paris",
-              slug: "etoile-paris",
-              image:
-                "/images/margot/b2408c99c0ca5d53ad9d1107998b752bc0a4dc6a_422be1343e.jpg",
-            },
-            {
-              title: "Aéroport de Lyon",
-              slug: "aeroport-lyon",
-              image:
-                "/images/chaillot/e242fbc5805242d87b1ede75387c2de2d13c0fbd_3908f48bc3.png",
-            },
-          ])}
-          style="display: none;"
-        >
-        </div>
       </main>
     </div>
 

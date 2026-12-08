@@ -1,184 +1,82 @@
 import gsap from 'gsap';
-import { cleanupScrollTriggers } from '../animations.js';
-import { scrollToTop, destroyLenis, initLenis } from '../lenis.js';
-import { initPageAnimations } from '../animations.js';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { getHomeSlider } from '../home-slider.js';
+import { writeSliderState } from '../slider-state.js';
+import { OVERLAY_DARK_ALPHA, prepareProjectPage, introProjectPage } from './utils.js';
+
+const OVERLAY_ID = 'project-transition-overlay';
 
 /**
  * Transition: Home → Project Detail
- * Le progress-project s'étend depuis la barre de progression vers le bas
- * pour couvrir le viewport, puis disparaît sur la nouvelle page.
+ * La barre de progression se remplit, puis un panneau part de la ligne et
+ * descend jusqu'en bas de l'écran : c'est le panneau de contenu de la page
+ * projet, qui apparaît en dessous quand il s'efface.
  */
 export default {
     name: 'home-to-project-detail',
     from: { namespace: ['home'] },
     to: { namespace: ['project-detail'] },
 
-    async leave(data) {
-        const currentContainer = data.current.container;
-        const slider = window.homeSliderInstance;
+    async leave({ current }) {
+        const container = current.container;
+        const slider = getHomeSlider();
+        const progressBar = container.querySelector('.progress-bar');
+        const panel = container.querySelector('.progress-project');
 
-        if (slider) slider.stopAutoSlide(false);
-        cleanupScrollTriggers();
+        writeSliderState({ projectUrl: undefined });
 
-        const progressBar    = currentContainer.querySelector('.progress-bar');
-        const progressProject = currentContainer.querySelector('.progress-project');
-        let activeSlide = null;
+        // L'image prend le voile sombre de la page projet
+        slider?.dimActive(OVERLAY_DARK_ALPHA, 0.4);
 
-        // En mode carrousel : prépare le slide actif pour l'animation (sans l'animer encore)
-        if (slider?.mode === 'carousel') {
-            slider._stopCarouselTicker();
+        // La barre se remplit pendant que le carrousel (s'il est ouvert) isole
+        // son slide actif, encore à sa taille carrousel
+        await Promise.all([
+            slider?.prepareLeave({ expand: false }),
+            progressBar && gsap.to(progressBar, { scaleX: 1, duration: 0.3, ease: 'power2.out' }),
+        ]);
 
-            activeSlide = slider.slides[slider.currentIndex];
-            const activeMask = activeSlide?.querySelector('.slider-slide__mask');
-            const activeImg  = activeMask?.querySelector('img');
-
-            // Fade out les slides non actifs en arrière-plan (pas d'await)
-            const nonActiveSlides = Array.from(slider.slides).filter((_, i) => i !== slider.currentIndex);
-            gsap.to(nonActiveSlides, { opacity: 0, duration: 0.3, ease: 'power2.in' });
-
-            // Retire le mode carrousel et recentre le slide actif
-            slider.slides.forEach(slide => slide.classList.remove('active'));
-            slider.wrapper.classList.remove('carousel-mode');
-
-            gsap.set(activeSlide, { clearProps: 'x,xPercent,yPercent,left,top,zIndex' });
-            gsap.set(activeSlide, {
-                position: 'absolute',
-                inset: 0,
-                margin: 'auto',
-                width: '43.125rem',
-                height: 'auto',
-                aspectRatio: '690/432',
-                overflow: 'hidden',
-            });
-            if (activeMask) gsap.set(activeMask, { xPercent: 0, position: '', inset: '', width: '', height: '' });
-            if (activeImg)  gsap.set(activeImg,  { xPercent: 0 });
-        }
-
-        // Assombrit l'overlay du slide actif sur la home
-        const activeSlideOverlay = slider?.slides[slider.currentIndex]?.querySelector('.slider-slide__overlay');
-        if (activeSlideOverlay) {
-            gsap.to(activeSlideOverlay, {
-                backgroundColor: '#00000066',
-                duration: 0.3,
-                ease: 'power2.out',
-            });
-        }
-
-        // progressBar se remplit en premier
-        if (progressBar) {
-            gsap.killTweensOf(progressBar);
-            await gsap.to(progressBar, { scaleX: 1, duration: 0.3, ease: 'power2.out' });
-        }
-
-        // Prépare progressProject pour l'animation (position fixed, hauteur 0)
-        if (progressProject) {
-            gsap.set(progressProject, {
+        // Le panneau passe en `fixed`, calé sur la ligne, pour survivre au
+        // changement de page (il sera retiré à la fin de l'entrée)
+        let panelTween = null;
+        if (panel) {
+            const rect = panel.getBoundingClientRect();
+            gsap.set(panel, {
                 position: 'fixed',
-                top: '50%',
-                left: '1.25rem',
-                right: '1.25rem',
-                width: 'auto',
+                top: rect.top,
+                left: rect.left,
+                width: rect.width,
                 height: 0,
                 zIndex: 9999,
             });
-        }
-
-        // Expansion de l'image + du panneau en simultané
-        const animations = [];
-
-        if (activeSlide) {
-            animations.push(gsap.to(activeSlide, {
-                width: '100%',
-                height: '100%',
-                duration: 0.6,
-                ease: 'power2.inOut',
-            }));
-        }
-
-        if (progressProject) {
-            animations.push(gsap.to(progressProject, {
-                height: 'calc(100dvh - 62px)',
-                duration: 0.6,
-                ease: 'power2.inOut',
-            }));
-        }
-
-        if (animations.length) await Promise.all(animations);
-
-        // Nettoyage après les animations
-        if (activeSlide) {
-            gsap.set(activeSlide, { clearProps: 'all' });
-        }
-
-        if (progressProject) {
-            const uiElements = currentContainer.querySelectorAll(
-                '.ts-title, .project-info, .project-counter, .discover-btn, .carousel-btn, .all-projects-btn'
-            );
-            gsap.set(uiElements, { opacity: 0 });
-
-            progressProject.id = 'project-transition-overlay';
-            document.body.appendChild(progressProject);
-        }
-    },
-
-    beforeEnter(data) {
-        // Cache le nouveau container IMMÉDIATEMENT à l'insertion pour éviter tout flash
-        const container = data.next.container;
-        gsap.set(container, { visibility: 'hidden' });
-
-        // Pré-positionne mainProject à 50vh pour les pages avec scroll projet
-        const mainProject = container.querySelector('.mainProject');
-        if (mainProject && container.querySelector('.project-content-inner')) {
-            gsap.set(mainProject, { y: window.innerHeight * 0.5 - 52 });
-        }
-
-        gsap.set(container, { visibility: 'visible' });
-        gsap.globalTimeline.resume()
-    },
-
-    async afterEnter(data) {
-        const overlay = document.getElementById('project-transition-overlay');
-        const container = data.next.container;
-
-        scrollToTop();
-        destroyLenis();
-        initLenis();
-
-        // Fade in de la nouvelle page et retrait de l'overlay en parallèle
-        gsap.to(container, {
-            opacity: 1,
-            duration: 0.4,
-            ease: 'power2.out',
-            onComplete: () => ScrollTrigger.refresh(),
-        });
-
-        // Assombrit l'overlay de project-bg
-        const projectBgOverlay = container.querySelector('.project-bg__overlay');
-        if (projectBgOverlay) {
-            gsap.to(projectBgOverlay, {
-                backgroundColor: '#00000066',
-                duration: 0.6,
-                ease: 'power2.out',
+            panelTween = gsap.to(panel, {
+                height: window.innerHeight - rect.top,
+                duration: 0.7,
+                ease: 'power3.inOut',
             });
         }
 
+        // Image (mode carrousel) et panneau s'étendent ensemble
+        await Promise.all([slider?.expandActive(0.7, 'power3.inOut'), panelTween]);
+
+        if (panel) {
+            panel.id = OVERLAY_ID;
+            document.body.appendChild(panel);
+        }
+    },
+
+    beforeEnter({ next }) {
+        // Les liens About / Contact restent en place : seul "Back" apparaît
+        prepareProjectPage(next.container);
+    },
+
+    async afterEnter({ next }) {
+        const overlay = document.getElementById(OVERLAY_ID);
+
+        introProjectPage(next.container);
+
+        // Le panneau de transition s'efface et révèle le contenu du projet
         if (overlay) {
-            await gsap.to(overlay, {
-                opacity: 0,
-                duration: 0.4,
-                ease: 'power2.out',
-            });
+            await gsap.to(overlay, { opacity: 0, duration: 0.4, ease: 'power2.out' });
             overlay.remove();
         }
-
-        initPageAnimations(true);
-
-        if (window.refreshTextAnimationDebugger) {
-            window.refreshTextAnimationDebugger();
-        }
-
-
-        console.log('✨ Transition: Home → Project Detail');
     },
 };

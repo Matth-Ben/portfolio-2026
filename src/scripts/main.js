@@ -1,72 +1,70 @@
+import gsap from 'gsap';
 import { initLenis } from './lenis.js';
-import { initPageAnimations, initHomeEntrance } from './animations.js';
 import { initBarba } from './barba.js';
-import { initTextAnimations } from './text-animations.js';
-import { initTextAnimationDebugger } from './text-animation-debugger.js';
-import { initLoader, startSlowdown } from './loader.js';
+import { initLoader, playLoader } from './loader.js';
+import { preparePage, introPage } from './transitions/utils.js';
+
+// En développement, GSAP est accessible depuis la console (ralentir une
+// animation : `gsap.globalTimeline.timeScale(0.2)`)
+if (import.meta.env.DEV) window.gsap = gsap;
+
+// Un nouveau tween reprend la main sur un tween en cours qui anime la même
+// propriété du même élément : une transition lancée pendant une animation
+// d'entrée ne peut pas entrer en conflit avec elle.
+gsap.defaults({ overwrite: 'auto' });
+
+/** Délai maximum d'attente des ressources avant de lancer le loader (ms). */
+const MAX_LOAD_WAIT = 8000;
 
 /**
- * Point d'entrée principal de l'application
+ * Point d'entrée de l'application.
+ *
+ * Le premier chargement suit le même cycle que les transitions Barba :
+ * préparation de la page (états initiaux) → révélation → animation d'entrée.
+ * Seule la révélation change : le loader au lieu d'une transition.
  */
 async function init() {
-    // 1. Initialiser le loader carousel immédiatement
+    const container = document.querySelector('[data-barba="container"]');
+    const namespace = container?.dataset.barbaNamespace;
+
+    // 1. États initiaux de la page, sous le loader
+    const prepared = Promise.resolve(container && preparePage(namespace, container)).catch((error) => {
+        console.error('[main] Préparation de la page impossible :', error);
+    });
+
+    // 2. Loader (lit l'index du slide courant, posé par la préparation)
     initLoader();
 
-    // Marquer le loader comme prêt (cache le spinner)
-    const loader = document.getElementById('page-loader');
-    if (loader) loader.classList.add('carousel-ready');
-
-    // Attendre que tous les styles CSS soient chargés
-    await waitForStyles();
-
-    // 2. Initialiser Lenis pour le smooth scroll
+    // 3. Scroll fluide et transitions de page
     initLenis();
-
-    // 3. Initialiser Barba.js pour les transitions (sans lancer les animations)
     initBarba();
 
-    // 4. Commencer le ralentissement du loader et attendre la fin
-    // Les animations de page se lancent après la fin du loader
-    startSlowdown(async () => {
-        // 5. Initialiser les animations de la page après le loader
-        initPageAnimations();
+    // 4. Le loader se joue une fois les ressources prêtes
+    await Promise.all([prepared, pageLoaded()]);
+    await playLoader(namespace);
 
-        // 6. Initialiser les animations de texte (attendre les polices)
-        await initTextAnimations();
+    // 5. Animation d'entrée de la page
+    if (container) await introPage(namespace, container);
 
-        // 7. Initialiser le debugger d'animations
+    // Outil de réglage des animations de texte : en développement uniquement
+    if (import.meta.env.DEV) {
+        const { initTextAnimationDebugger } = await import('./text-animation-debugger.js');
         initTextAnimationDebugger();
-
-        // 8. Animation d'entrée de la page d'accueil, puis démarrage du slider
-        await initHomeEntrance();
-
-        // 9. Démarrer le slider après l'animation d'entrée
-        if (window.homeSliderInstance) {
-            window.homeSliderInstance.start();
-        }
-    });
+    }
 }
 
-/**
- * Attendre que tous les styles CSS soient chargés
- */
-function waitForStyles() {
+/** Attend l'événement `load` (styles, polices, images), avec un délai de secours. */
+function pageLoaded() {
+    if (document.readyState === 'complete') return Promise.resolve();
+
     return new Promise((resolve) => {
-        // Si tous les styles sont déjà chargés
-        if (document.readyState === 'complete') {
-            resolve();
-            return;
-        }
-
-        // Sinon, attendre l'événement load (DOM + CSS + images)
         window.addEventListener('load', resolve, { once: true });
+        window.setTimeout(resolve, MAX_LOAD_WAIT);
     });
 }
 
-// Lancer l'initialisation
-// On utilise DOMContentLoaded pour commencer, puis on attend les styles dans init()
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', init, { once: true });
 } else {
     init();
 }

@@ -26,9 +26,13 @@
     font-family: 'IBM Plex Mono', monospace;
 }
 
+/* Grand titre fluide, sans point de rupture :
+   - mobile : 19.2vw (72px sur un écran de 375px), plafonné à 96px ;
+   - de 768px à 1440px de large : interpolé de 96px à 200px ;
+   - au-delà : 200px (la maquette). */
 .ts-big {
-    font-size: 200px;
-    line-height: 160px;
+    font-size: min(19.2vw, clamp(96px, calc(96px + 104 * (100vw - 768px) / 672), 200px));
+    line-height: 0.8;
     text-transform: uppercase;
     font-family: 'Cinderblock-100', sans-serif;
 }
