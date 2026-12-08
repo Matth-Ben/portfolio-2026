@@ -1,0 +1,51 @@
+{
+  "slug": "danka",
+  "title": "Danka",
+  "image": "/images/danka/cover.jpg",
+  "description": "Studio de création numérique lyonnais, fondé en 2006.",
+  "agency": {
+    "name": "Danka",
+    "url": "https://www.danka.fr"
+  },
+  "tags": [
+    "Web development",
+    "Studio"
+  ],
+  "url": "https://www.danka.fr",
+  "cover": {
+    "image": "/images/danka/cover.jpg",
+    "title": "Danka : Accueil : hero plein écran avec le site Villa Kujoyama en mockup"
+  },
+  "meta": [
+    {
+      "label": "Client",
+      "value": "Studio de design numérique, Lyon"
+    },
+    {
+      "label": "Rôle",
+      "value": "Développeur front"
+    },
+    {
+      "label": "Année",
+      "value": "2026"
+    }
+  ],
+  "intro": [
+    "Danka est un studio lyonnais spécialisé en UX/UI, identité digitale et conception de sites responsables, qui travaille surtout pour des institutions culturelles et publiques.",
+    "Son propre site est volontairement sobre : noir et blanc, grande typographie grotesque et beaucoup d'espace, pour laisser la couleur aux projets présentés en mockups plein écran. La navigation tient dans une pastille centrée, et les références se parcourent dans une liste par secteur et par type de projet."
+  ],
+  "gallery": [
+    {
+      "src": "/images/danka/01.jpg",
+      "alt": "Accueil : présentation « Depuis 2006 » et début des projets phares"
+    },
+    {
+      "src": "/images/danka/02.jpg",
+      "alt": "Page Projets : liste des 31 références par secteur"
+    },
+    {
+      "src": "/images/danka/03.jpg",
+      "alt": "Page Studio : titre et mockup du site Unowhy"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "slug": "ensemble-aedes",
+  "title": "Ensemble Aedes",
+  "image": "/images/ensemble-aedes/cover.jpg",
+  "description": "Chœur professionnel de dix-sept voix fondé par Mathieu Romano.",
+  "agency": {
+    "name": "Danka",
+    "url": "https://www.danka.fr"
+  },
+  "tags": [
+    "Web development",
+    "Culture"
+  ],
+  "url": "https://ensembleaedes.fr",
+  "cover": {
+    "image": "/images/ensemble-aedes/cover.jpg",
+    "title": "Ensemble Aedes : Accueil : photo du chœur sur fond dégradé"
+  },
+  "meta": [
+    {
+      "label": "Client",
+      "value": "Ensemble vocal, Hauts-de-France"
+    },
+    {
+      "label": "Rôle",
+      "value": "Développeur front"
+    },
+    {
+      "label": "Année",
+      "value": "2026"
+    }
+  ],
+  "intro": [
+    "Aedes est un chœur professionnel fondé en 2005 par Mathieu Romano. Son répertoire va du baroque à la création contemporaine, souvent en dialogue avec la danse, le théâtre et les arts visuels.",
+    "Le site enveloppe chaque page dans un dégradé flou et lumineux dont la couleur change d'une rubrique à l'autre (rose, bleu ciel, lilas, jaune). On y retrouve les prochains concerts, un agenda filtrable par genre, les programmes de la saison et la discographie, en français et en anglais."
+  ],
+  "gallery": [
+    {
+      "src": "/images/ensemble-aedes/01.jpg",
+      "alt": "Accueil : citation du directeur artistique sur fond bleu ciel"
+    },
+    {
+      "src": "/images/ensemble-aedes/02.jpg",
+      "alt": "Page Agenda : liste des concerts sur fond rose avec filtre Genre"
+    },
+    {
+      "src": "/images/ensemble-aedes/03.jpg",
+      "alt": "Page Programmes : grille de la saison sur fond lilas"
+    }
+  ]
+}
