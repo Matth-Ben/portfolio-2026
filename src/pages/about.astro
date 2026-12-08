@@ -4,16 +4,22 @@ import aboutData from "../data/about-data.json";
 ---
 
 <MainLayout title="Portfolio - À propos" namespace="about">
-  <!-- Hero Section -->
+  <!-- Hero Section
+       Desktop : grille 12 colonnes, la 12e est laissée à la bande image.
+       Mobile  : une colonne, la bande est réservée par un padding. -->
   <section
-    class="relative h-screen flex flex-col justify-between p-6 overflow-hidden"
+    class="relative h-dvh flex flex-col justify-between p-6 max-md:pr-[calc(var(--sidebar-width)+1.5rem)] overflow-hidden"
   >
-    <div class="grid grid-cols-12 gap-6">
-      <div class="col-span-11 text-center">
+    <div class="grid md:grid-cols-12 gap-6">
+      <div class="md:col-span-11 text-center">
         <div
           class="flex items-center justify-center ts-body"
           data-text-split="chars"
-          data-text-animation="fade"
+          data-text-animation="reveal"
+          data-text-trigger="load"
+          data-text-duration="0.9"
+          data-text-stagger="0.012"
+          data-text-delay="0.35"
         >
           {
             aboutData.skills.map((skill, index) => (
@@ -27,29 +33,33 @@ import aboutData from "../data/about-data.json";
       </div>
     </div>
     <div
-      class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full"
+      class="md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-full"
     >
-      <div class="grid grid-cols-12 gap-6">
-        <div class="col-span-11">
+      <div class="md:grid md:grid-cols-12 md:gap-6">
+        <div class="md:col-span-11">
           <h1
             class="ts-big text-center"
             data-text-split="lines"
-            data-text-animation="slideUp"
-            data-text-duration="0.8"
+            data-text-animation="reveal"
             data-text-trigger="load"
+            data-text-duration="1.2"
+            data-text-stagger="0.1"
           >
             <Fragment set:html={aboutData.hero.title} />
           </h1>
         </div>
       </div>
     </div>
-    <div class="grid grid-cols-12 gap-6">
-      <div class="col-span-3 col-start-5">
+    <div class="grid md:grid-cols-12 gap-6">
+      <div class="md:col-span-3 md:col-start-5">
         <p
           class="ts-little text-center"
           data-text-split="lines"
-          data-text-animation="slideUp"
+          data-text-animation="reveal"
           data-text-trigger="load"
+          data-text-duration="0.9"
+          data-text-stagger="0.05"
+          data-text-delay="0.45"
         >
           {aboutData.hero.description}
         </p>
@@ -59,7 +69,7 @@ import aboutData from "../data/about-data.json";
 
   <section
     class="transition-section absolute inset-0 w-full h-screen m-auto overflow-hidden"
-    style="left: calc(100% - 7.8rem); height: 90%; width: 7.8rem;"
+    style="left: calc(100% - var(--sidebar-width)); height: var(--sidebar-height); width: var(--sidebar-width);"
   >
     <nav class="absolute top-1/2 left-4 right-0 z-20 pr-4 md:pr-5 -translate-y-full pb-5">
         <ul class="flex items-center justify-start w-full">
@@ -81,24 +91,3 @@ import aboutData from "../data/about-data.json";
     </div>
   </section>
 </MainLayout>
-
-<script>
-  // Update transition image and back link from slider state
-  const saved = sessionStorage.getItem("homeSliderState");
-  if (saved) {
-    const state = JSON.parse(saved);
-    if (state.image) {
-      const img = document.getElementById(
-        "transition-image",
-      ) as HTMLImageElement | null;
-      if (img) img.src = state.image;
-    }
-    // Si on vient d'un projet, le lien "Back" pointe vers ce projet
-    if (state.projectUrl) {
-      const backLink = document.querySelector(
-        ".transition-link[href='/']",
-      ) as HTMLAnchorElement | null;
-      if (backLink) backLink.href = state.projectUrl;
-    }
-  }
-</script>

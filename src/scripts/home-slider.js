@@ -1,135 +1,185 @@
 import gsap from 'gsap';
+import { readSliderState, writeSliderState } from './slider-state.js';
+import { getStage } from './webgl/stage.js';
 
-const SLIDER_STATE_KEY = 'homeSliderState';
+/**
+ * Réglages du slider — tout ce qui se "sent" à l'écran est ici.
+ */
+export const SLIDER_CONFIG = {
+    // Pause (secondes) entre la fin d'un changement d'image et le début du suivant :
+    // c'est le temps que met la barre de progression à se remplir
+    autoSlideDelay: 2.3,
 
-function saveSliderState(index, mode = 'slider', image = null) {
-    sessionStorage.setItem(SLIDER_STATE_KEY, JSON.stringify({ index, mode, image }));
-}
+    // false : tout passe par le DOM (balayage par masque, voiles et gris en CSS)
+    webgl: true,
 
-function getSliderState() {
-    const saved = sessionStorage.getItem(SLIDER_STATE_KEY);
-    return saved ? JSON.parse(saved) : null;
+    // Changement de slide en WebGL (voir webgl/shaders/effects)
+    // 'halftone' (trame de points) · 'wave' (balayage liquide, ~1.3 s) · 'dissolve' · 'fade'
+    // halftone : `ease: 'none'`, la bande de points traverse l'image à vitesse constante
+    // (elle entre par un bord et sort par l'autre, un ease la ferait traîner sur les bords).
+    // Sa largeur se règle dans halftone.glsl (HT_BAND, HT_WOBBLE)
+    transition: { effect: 'halftone', duration: 1, ease: 'none' },
+    // Repli sans WebGL : balayage par masque
+    fallbackTransition: { duration: 0.7, ease: 'power2.inOut' },
+
+    carousel: {
+        damping: 5, // vitesse de rattrapage de la position (1/s)
+        wheelSpeed: 1.4, // px de défilement par px de molette
+        snapThreshold: 0.12, // fraction d'un slide à dépasser pour passer au suivant
+        enterOffset: 150, // px de décalage des slides à l'entrée / la sortie
+        skew: 0.006, // inclinaison (degrés) par px de retard — 0 pour désactiver
+        maxSkew: 6,
+    },
+
+    // Voiles posés sur les images (rgb 0..1 + opacité) — identiques au CSS
+    overlay: {
+        base: { r: 0, g: 0, b: 0, a: 0.2 }, // #00000033
+        inactive: { r: 35 / 255, g: 35 / 255, b: 35 / 255, a: 0.8 }, // #232323CC
+    },
+};
+
+const { carousel: CAROUSEL, overlay: OVERLAY } = SLIDER_CONFIG;
+const DEG2RAD = Math.PI / 180;
+const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Taille d'un item du carrousel et espacement, lus depuis les variables CSS
+ * (`--carousel-item-width`, `--carousel-item-ratio`, `--carousel-gap`).
+ * Le CSS reste la seule source de vérité : le slider, le loader et les
+ * transitions de page mesurent tous ici.
+ * @param {HTMLElement} [parent=document.body] - élément dans lequel mesurer
+ * @returns {{ width: number, height: number, gap: number, spacing: number }}
+ */
+export function measureCarousel(parent = document.body) {
+    const probe = document.createElement('div');
+    probe.style.cssText =
+        'position:absolute;visibility:hidden;pointer-events:none;width:var(--carousel-item-width);aspect-ratio:var(--carousel-item-ratio);margin-left:var(--carousel-gap);';
+    parent.appendChild(probe);
+    const width = probe.offsetWidth || 690;
+    const height = probe.offsetHeight || 432;
+    const gap = parseFloat(getComputedStyle(probe).marginLeft) || 0;
+    probe.remove();
+
+    return { width, height, gap, spacing: width + gap };
 }
 
 /**
- * HomeSlider - Slider on the home page.
+ * HomeSlider — slider de la page d'accueil.
  *
- * Two modes:
- * - "slider": fullscreen with mask reveal transitions
- * - "carousel": infinite carousel with progress-based positioning (like projects page)
+ * Deux modes :
+ * - "slider"   : une image plein écran, changement par shader WebGL
+ * - "carousel" : carrousel infini, positionné à partir d'une progression
+ *
+ * Le DOM porte la mise en page dans les deux modes. Quand WebGL est disponible,
+ * les images sont dessinées dans un canvas qui suit les rectangles du DOM
+ * (voir webgl/stage.js) ; sinon les <img> restent visibles et tout fonctionne
+ * à l'identique, avec un balayage par masque à la place du shader.
  */
 class HomeSlider {
-    constructor(options = {}) {
-        // Strict singleton enforcement: if an instance already exists, destroy it.
-        if (typeof window !== 'undefined' && window.homeSliderInstance) {
-            window.homeSliderInstance.destroy();
-        }
-
-        this.id = Math.random().toString(36).substr(2, 5);
-        this.autoStart = options.autoStart !== false; // Par défaut true, sauf si explicitement false
-
-        if (typeof window !== 'undefined') {
-            window.homeSliderInstance = this;
-        }
-
-        this.wrapper = document.querySelector('.wrapperProjects');
-        this.slides = document.querySelectorAll('.slider-slide');
-        this.prevBtn = document.querySelector('.carousel-btn-prev');
-        this.nextBtn = document.querySelector('.carousel-btn-next');
-        this.titleEl = document.querySelector('.project-title');
-        this.counterEl = document.querySelector('.project-counter');
-        this.discoverBtn = document.querySelector('.discover-btn');
-        this.allProjectsBtn = document.querySelector('.all-projects-btn');
-        this.transitionLinks = document.querySelectorAll('.transition-link');
-
-        this.currentIndex = 0;
-        this.projects = [];
-        this.isAnimating = false;
-        this.mode = 'slider';
-
-        this.autoSlideDelay = 5000;
-        this.progressBar = document.querySelector('.progress-bar');
-        this.progressTween = null;
-
-        // Carousel engine state
-        this.carouselProgress = 0;
-        this.carouselTargetProgress = 0;
-        this.carouselItemWidth = 0;
-        this.carouselGap = 0;
-        this.carouselSpacing = 0;
-        this.carouselTotalWidth = 0;
-        this.carouselTickerActive = false;
-        this.carouselSnapTimeout = 0;
-        this.carouselVelocity = 0;
-        this.carouselIsScrolling = false;
-        this.carouselScrollTimeout = 0;
-        this.carouselFriction = 0.95;
-        this.carouselSnapThreshold = 0.5;
-        this._boundTick = this._carouselTick.bind(this);
-        this._boundWheel = this._onCarouselWheel.bind(this);
-        this._boundResize = this._onCarouselResize.bind(this);
-
-        if (!this.wrapper || this.slides.length === 0) return;
-
-        this.init();
-    }
-
-    init() {
-        this.projects = this.parseProjects();
-
-        // Restore saved state
-        const savedState = getSliderState();
-        if (savedState) {
-            this.currentIndex = savedState.index || 0;
-            this.mode = savedState.mode || 'slider';
-        }
-
-        // Set initial visibility — current slide visible, others hidden
-        this.slides.forEach((slide, i) => {
+    constructor(container = document, { autoStart = true } = {}) {
+        this.root = container;
+        this.wrapper = container.querySelector('.wrapperProjects');
+        this.items = Array.from(container.querySelectorAll('.slider-slide')).map((slide) => {
             const mask = slide.querySelector('.slider-slide__mask');
-            const img = mask?.querySelector('img');
-            const isActive = i === this.currentIndex;
-
-            gsap.set(mask, { xPercent: isActive ? 0 : 100 });
-            gsap.set(img, { xPercent: isActive ? 0 : -100 });
+            return {
+                slide,
+                mask,
+                img: mask?.querySelector('img'),
+                overlay: slide.querySelector('.slider-slide__overlay'),
+                plane: null,
+                setX: gsap.quickSetter(slide, 'x', 'px'),
+                opacity: -1,
+            };
         });
 
-        // Update info to match current slide
-        this.updateProjectInfo(this.currentIndex);
-        saveSliderState(this.currentIndex, this.mode, this._getActiveImage());
+        this.prevBtn = container.querySelector('.carousel-btn-prev');
+        this.nextBtn = container.querySelector('.carousel-btn-next');
+        this.titleEl = container.querySelector('.project-title');
+        this.counterEl = container.querySelector('.project-counter');
+        this.discoverBtn = container.querySelector('.discover-btn');
+        this.toggleBtn = container.querySelector('.all-projects-btn');
+        this.toggleLabel = container.querySelector('.all-projects-label');
+        this.navLinks = container.querySelectorAll('.mainHome nav .transition-link');
+        this.progressBar = container.querySelector('.progress-bar');
 
-        // Bind navigation
-        this.onPrev = () => this.navigate('prev');
-        this.onNext = () => this.navigate('next');
-        this.onToggleCarousel = () => this.toggleCarousel();
-        this.onKeyDown = (e) => {
-            if (e.key === 'Escape' && this.mode === 'carousel') {
-                this.toggleCarousel();
-            }
-        };
-        this.prevBtn?.addEventListener('click', this.onPrev);
-        this.nextBtn?.addEventListener('click', this.onNext);
-        this.allProjectsBtn?.addEventListener('click', this.onToggleCarousel);
-        window.addEventListener('keydown', this.onKeyDown);
+        this.projects = [];
+        this.currentIndex = 0;
+        this.mode = 'slider';
+        this.isAnimating = false; // un changement de slide ou de mode est en cours
+        this.leaving = false; // une transition de page a pris la main
+        this.destroyed = false;
 
-        // If saved state was carousel, restore it immediately
+        // WebGL
+        this.stage = null;
+        this.glReady = false;
+        this.glActive = false;
+
+        // Timelines en cours
+        this.progressTween = null;
+        this._slideTl = null;
+        this._toggleTl = null;
+        this._infoTl = null;
+
+        // Moteur du carrousel
+        this.carouselRunning = false;
+        this.carouselProgress = 0;
+        this.carouselTarget = 0;
+        this.itemWidth = 0;
+        this.itemHeight = 0;
+        this.spacing = 0;
+        this._wrap = (value) => value;
+        this._renderedProgress = null;
+        this._wheeling = false;
+        this._wheelStart = 0;
+        this._wheelTimeout = 0;
+        this._pinned = false;
+
+        this._abort = new AbortController();
+        this._tick = this._tick.bind(this);
+
+        if (!this.wrapper || this.items.length === 0) return;
+
+        this._init(autoStart);
+    }
+
+    get activeItem() {
+        return this.items[this.currentIndex];
+    }
+
+    get activeSlide() {
+        return this.activeItem?.slide || null;
+    }
+
+    _init(autoStart) {
+        this.projects = this._parseProjects();
+
+        const saved = readSliderState();
+        const count = this.items.length;
+        this.currentIndex = Math.min(Math.max(parseInt(saved.index, 10) || 0, 0), count - 1);
+        this.mode = saved.mode === 'carousel' ? 'carousel' : 'slider';
+
+        this._layoutSlider();
+        this._setInfo(this.currentIndex);
+        this._save();
+        this._bindEvents();
+        this._setupGL();
+
+        gsap.ticker.add(this._tick);
+
         if (this.mode === 'carousel') {
-            this._applyCarouselModeInstant();
-        } else if (this.autoStart) {
+            this._enterCarouselInstant();
+        } else if (autoStart) {
             this.startAutoSlide();
         }
     }
 
-    /**
-     * Démarre le slider manuellement (appelé après l'animation d'entrée)
-     */
+    /** Démarre le défilement automatique (après l'animation d'entrée de la page). */
     start() {
-        if (this.mode === 'slider') {
-            this.startAutoSlide();
-        }
+        if (this.destroyed || this.leaving) return;
+        if (this.mode === 'slider' && !this.isAnimating) this.startAutoSlide();
     }
 
-    parseProjects() {
+    _parseProjects() {
         try {
             return JSON.parse(this.wrapper.getAttribute('data-projects')) || [];
         } catch {
@@ -137,730 +187,780 @@ class HomeSlider {
         }
     }
 
+    _bindEvents() {
+        const { signal } = this._abort;
+
+        this.prevBtn?.addEventListener('click', () => this.navigate('prev'), { signal });
+        this.nextBtn?.addEventListener('click', () => this.navigate('next'), { signal });
+        this.toggleBtn?.addEventListener('click', () => this.toggleCarousel(), { signal });
+
+        window.addEventListener(
+            'keydown',
+            (event) => {
+                if (event.key === 'Escape' && this.mode === 'carousel') this.toggleCarousel();
+                if (event.key === 'ArrowRight') this.navigate('next');
+                if (event.key === 'ArrowLeft') this.navigate('prev');
+            },
+            { signal }
+        );
+
+        // En mode carrousel, cliquer un slide le ramène au centre
+        this.items.forEach((item, index) => {
+            item.slide.addEventListener('click', () => this._carouselGoTo(index), { signal });
+        });
+
+        window.addEventListener('wheel', (event) => this._onWheel(event), { signal, passive: false });
+        window.addEventListener('resize', () => this._onResize(), { signal });
+    }
+
+    // ==========================================
+    // WebGL
+    // ==========================================
+
+    _setupGL() {
+        const stage = SLIDER_CONFIG.webgl ? getStage() : null;
+        if (!stage) return;
+
+        this.stage = stage;
+        stage.mount(this.wrapper);
+        stage.setEffect(prefersReducedMotion() ? 'fade' : SLIDER_CONFIG.transition.effect);
+        stage.onContextLost = () => this._disableGL();
+
+        const loads = this.items.map((item) => {
+            item.plane = stage.addPlane(item.slide);
+            return stage.loadTexture(item.img.currentSrc || item.img.src).then((texture) => {
+                item.plane.texture = texture;
+            });
+        });
+
+        Promise.all(loads)
+            .then(() => {
+                if (this.destroyed) return;
+                this.glReady = true;
+                this._enableGLWhenIdle();
+            })
+            .catch((error) => console.warn('[home-slider] WebGL désactivé :', error));
+    }
+
+    /** Le passage DOM → WebGL se fait hors d'un balayage DOM, pour être invisible. */
+    _enableGLWhenIdle() {
+        if (!this.glReady || this.glActive || this.destroyed || this._slideTl) return;
+
+        this.glActive = true;
+        this._syncPlanes();
+        // Première image dessinée avant de masquer les <img>
+        this.stage.render(gsap.ticker.time, true);
+        this.wrapper.classList.add('is-gl');
+    }
+
+    _disableGL() {
+        this.glActive = false;
+        this.glReady = false;
+        this.wrapper.classList.remove('is-gl');
+    }
+
+    /** Aligne l'état des plans (visibilité, voile, gris) sur le mode courant. */
+    _syncPlanes() {
+        const carousel = this.wrapper.classList.contains('carousel-mode');
+        this.items.forEach((item, index) => {
+            const plane = item.plane;
+            if (!plane) return;
+
+            const active = index === this.currentIndex;
+            gsap.killTweensOf(plane.dim);
+            gsap.killTweensOf(plane, 'gray');
+
+            plane.enabled = carousel || active;
+            plane.progress = 0;
+            plane.nextTexture = null;
+            plane.gray = carousel && !active ? 1 : 0;
+            Object.assign(plane.dim, carousel && !active ? OVERLAY.inactive : OVERLAY.base);
+        });
+    }
+
+    _tick(time, deltaMs) {
+        if (this.carouselRunning) this._updateCarousel(Math.min(deltaMs, 100) / 1000);
+        if (this.glActive) this.stage.render(time);
+    }
+
     // ==========================================
     // Navigation
     // ==========================================
 
     navigate(direction) {
-        if (this.isAnimating) return;
-
-        // Instantly lock navigation to prevent race conditions during rapid clicks
-        this.isAnimating = true;
-
-        // Kill any auto-slide logic currently running
-        this.stopAutoSlide(false);
+        if (this.isAnimating || this.leaving || this.destroyed) return;
 
         if (this.mode === 'carousel') {
-            this._carouselSnapMove(direction);
-            // Snap move is instant, so release the lock
-            this.isAnimating = false;
+            this._carouselStep(direction);
             return;
         }
 
-        // Calculate the next target indices IMMEDIATELY
+        const total = this.items.length;
+        const next = direction === 'prev' ? (this.currentIndex - 1 + total) % total : (this.currentIndex + 1) % total;
+        this._goTo(next, direction);
+    }
+
+    /**
+     * Change de slide (mode slider). La barre de progression se vide pendant
+     * que l'image change, puis le défilement automatique repart.
+     */
+    _goTo(nextIndex, direction) {
+        if (this.isAnimating || nextIndex === this.currentIndex) return;
+        this.isAnimating = true;
+
         const prevIndex = this.currentIndex;
-        const total = this.projects.length;
+        this.currentIndex = nextIndex;
 
-        this.currentIndex = direction === 'prev'
-            ? (this.currentIndex - 1 + total) % total
-            : (this.currentIndex + 1) % total;
+        this._exitProgressBar(direction);
+        this._setInfo(nextIndex, true);
+        this._save();
 
+        const tl = this.glActive
+            ? this._slideWithShader(prevIndex, nextIndex, direction)
+            : this._slideWithMask(prevIndex, nextIndex, direction);
 
-        // Play visual progress bar animation, THEN transition slide
-        if (this.progressBar) {
-            gsap.killTweensOf(this.progressBar);
-
-            if (direction === 'next') {
-                this.progressTween = gsap.to(this.progressBar, {
-                    scaleX: 1,
-                    duration: 0.15,
-                    ease: 'power2.out',
-                    onComplete: () => {
-                        gsap.set(this.progressBar, { transformOrigin: 'right' });
-                        this.progressTween = gsap.to(this.progressBar, {
-                            scaleX: 0,
-                            duration: 0.2,
-                            ease: 'power2.in',
-                            onComplete: () => this.showSlide(this.currentIndex, prevIndex, direction)
-                        });
-                    }
-                });
-            } else {
-                this.progressTween = gsap.to(this.progressBar, {
-                    scaleX: 0,
-                    duration: 0.15,
-                    ease: 'power2.out',
-                    onComplete: () => this.showSlide(this.currentIndex, prevIndex, direction)
-                });
-            }
-        } else {
-            this.showSlide(this.currentIndex, prevIndex, direction);
-        }
-    }
-
-    showSlide(nextIndex, prevIndex, direction) {
-        this.isAnimating = true;
-
-        const nextMask = this.slides[nextIndex]?.querySelector('.slider-slide__mask');
-        const nextImg = nextMask?.querySelector('img');
-        const prevMask = this.slides[prevIndex]?.querySelector('.slider-slide__mask');
-        const prevImg = prevMask?.querySelector('img');
-
-        const enter = direction === 'next' ? 100 : -100;
-        const exit = -enter;
-
-        this.updateProjectInfo(nextIndex);
-        saveSliderState(nextIndex, this.mode, this._getActiveImage(nextIndex));
-
-        const tl = gsap.timeline({
-            defaults: { duration: 0.6, ease: 'power2.inOut' },
-            onComplete: () => {
-                this.isAnimating = false;
-                this.startAutoSlide(); // Restart auto-slide after transition
-            },
-        });
-
-        tl.fromTo(nextMask, { xPercent: enter }, { xPercent: 0 }, 0);
-        tl.fromTo(nextImg, { xPercent: -enter }, { xPercent: 0 }, 0);
-        tl.fromTo(prevMask, { xPercent: 0 }, { xPercent: exit }, 0);
-        tl.fromTo(prevImg, { xPercent: 0 }, { xPercent: -exit }, 0);
-    }
-
-    // ==========================================
-    // Carousel Mode Toggle
-    // ==========================================
-
-    toggleCarousel() {
-        if (this.isAnimating) return;
-
-        this.stopAutoSlide(); // Always stop auto-slide when toggling mode
-
-        if (this.mode === 'slider') {
-            this._transitionToCarousel();
-        } else {
-            this._transitionToSlider();
-        }
-    }
-
-    /**
-     * Transition: Slider → Carousel
-     * 1. Shrink active slide to center (using margin: auto trick)
-     * 2. Switch to carousel engine (progress-based positioning)
-     */
-    _transitionToCarousel() {
-        this.isAnimating = true;
-        const activeSlide = this.slides[this.currentIndex];
-        const activeMask = activeSlide?.querySelector('.slider-slide__mask');
-        const activeImg = activeMask?.querySelector('img');
-
-        const tl = gsap.timeline();
-
-        // Animate out transition links
-        this.transitionLinks.forEach(link => {
-            tl.to(link, { y: -20, opacity: 0, duration: 0.4, ease: 'power2.inOut' }, 0);
-        });
-
-        // Step 1: Shrink active slide while keeping it centered
-        const targetWidth = 43.125 * 16;
-        const targetHeight = targetWidth * (432 / 690);
-        gsap.set(activeSlide, { margin: 'auto' });
-
-        tl.to(activeSlide, {
-            width: targetWidth,
-            height: targetHeight,
-            duration: 0.7,
-            ease: 'power2.inOut',
-        }, 0);
-
-        tl.to(activeMask, { xPercent: 0, duration: 0.7, ease: 'power2.inOut' }, 0);
-        tl.to(activeImg, { xPercent: 0, duration: 0.7, ease: 'power2.inOut' }, 0);
-
-        // We need to store data computed inside the callback for step 3
-        const entranceData = [];
-
-        // Step 2: Switch to carousel positioning (but ticker not started yet)
-        tl.call(() => {
-            // Pre-hide ALL non-active slides before any layout change
-            this.slides.forEach((slide, i) => {
-                if (i !== this.currentIndex) {
-                    gsap.set(slide, { visibility: 'hidden', opacity: 0 });
-                }
-            });
-
-            // Clear margin from shrink animation
-            gsap.set(activeSlide, { clearProps: 'margin,inset' });
-
-            // Set active class BEFORE adding carousel-mode to prevent overlay flash
-            activeSlide.classList.add('active');
-
-            // Switch to carousel mode layout
-            this.wrapper.classList.add('carousel-mode');
-
-            // Calculate carousel dimensions
-            this._calculateCarouselDimensions();
-
-            // Set progress so current item is centered
-            this.carouselProgress = -this.currentIndex * this.carouselSpacing;
-            this.carouselTargetProgress = this.carouselProgress;
-
-            // Position ONLY the active slide via carousel engine
-            const halfWidth = this.carouselTotalWidth / 2;
-            const wrapFn = gsap.utils.wrap(-halfWidth, halfWidth);
-
-            // Position active slide at center
-            const activePos = wrapFn(this.currentIndex * this.carouselSpacing + this.carouselProgress);
-            gsap.set(activeSlide, {
-                x: activePos,
-                xPercent: -50,
-                left: '50%',
-                top: '50%',
-                yPercent: -50,
-                position: 'absolute',
-                width: '43.125rem',
-                height: 'auto',
-                aspectRatio: '690/432',
-                opacity: 1,
-                overflow: 'hidden',
-                zIndex: 10,
-            });
-
-            // Prepare non-active slides: compute final positions + offset
-            this.slides.forEach((slide, i) => {
-                if (i !== this.currentIndex) {
-                    const initialPos = i * this.carouselSpacing;
-                    const wrappedPos = wrapFn(initialPos + this.carouselProgress);
-                    const offsetX = wrappedPos >= 0 ? 150 : -150;
-                    const distFromCenter = Math.abs(wrappedPos);
-                    const maxDist = this.carouselSpacing * 2;
-                    const normalizedDist = Math.min(distFromCenter / maxDist, 1);
-                    const itemOpacity = gsap.utils.interpolate(1, 0.5, normalizedDist);
-
-                    // Set initial state: offset outward, transparent
-                    gsap.set(slide, {
-                        visibility: 'visible',
-                        opacity: 0,
-                        x: wrappedPos + offsetX,
-                        xPercent: -50,
-                        left: '50%',
-                        top: '50%',
-                        yPercent: -50,
-                        position: 'absolute',
-                        width: '43.125rem',
-                        height: 'auto',
-                        aspectRatio: '690/432',
-                        overflow: 'hidden',
-                        zIndex: Math.round((1 - normalizedDist) * 10),
-                    });
-
-                    // Store target values for the animation
-                    entranceData.push({
-                        slide,
-                        targetX: wrappedPos,
-                        targetOpacity: itemOpacity,
-                    });
-                }
-            });
-
-            // Reset masks for carousel display
-            this.slides.forEach((slide) => {
-                const mask = slide.querySelector('.slider-slide__mask');
-                const img = mask?.querySelector('img');
-                gsap.set(mask, { xPercent: 0, position: 'relative', inset: 'auto', width: '100%', height: '100%' });
-                gsap.set(img, { xPercent: 0 });
-            });
-        });
-
-        // Step 3: Fade in + slide inward (NO ticker running, so nothing overwrites)
-        tl.call(() => {
-            entranceData.forEach((data, idx) => {
-                gsap.to(data.slide, {
-                    opacity: data.targetOpacity,
-                    x: data.targetX,
-                    duration: 0.6,
-                    ease: 'power2.out',
-                    delay: idx * 0.03,
-                });
-            });
-        });
-
-        // Step 4: After entrance animation, start the ticker
-        tl.call(() => {
-            this._carouselRender();
-            this._startCarouselTicker();
+        this._slideTl = tl;
+        tl.eventCallback('onComplete', () => {
+            this._slideTl = null;
             this.isAnimating = false;
-            this.mode = 'carousel';
-            saveSliderState(this.currentIndex, this.mode, this._getActiveImage());
-
-            // Update button text to "Close"
-            if (this.allProjectsBtn) {
-                this.allProjectsBtn.childNodes[0].textContent = 'Close ';
-            }
-        }, null, `+=${0.6 + entranceData.length * 0.03 + 0.1}`);
+            this._enableGLWhenIdle();
+            if (!this.leaving) this.startAutoSlide();
+        });
     }
 
-    /**
-     * Transition: Carousel → Slider
-     * 1. Fade out non-active slides
-     * 2. Expand active back to fullscreen
-     */
-    _transitionToSlider() {
-        this.isAnimating = true;
-        const activeSlide = this.slides[this.currentIndex];
-        const activeMask = activeSlide?.querySelector('.slider-slide__mask');
-        const activeImg = activeMask?.querySelector('img');
+    _slideWithShader(prevIndex, nextIndex, direction) {
+        const from = this.items[prevIndex].plane;
+        const to = this.items[nextIndex].plane;
+        const { duration, ease } = SLIDER_CONFIG.transition;
 
-        // Stop the carousel ticker FIRST so _carouselRender() doesn't overwrite animations
-        this._stopCarouselTicker();
+        from.nextTexture = to.texture;
+        from.direction = direction === 'prev' ? -1 : 1;
+        from.progress = 0;
 
-        const tl = gsap.timeline();
-
-        // Step 1: Fade out + slide outward all non-active slides
-        const nonActiveSlides = Array.from(this.slides).filter((_, i) => i !== this.currentIndex);
-
-        const halfWidth = this.carouselTotalWidth / 2;
-        const wrapFn = gsap.utils.wrap(-halfWidth, halfWidth);
-
-        nonActiveSlides.forEach((slide) => {
-            const i = Array.from(this.slides).indexOf(slide);
-            const initialPos = i * this.carouselSpacing;
-            const wrappedPos = wrapFn(initialPos + this.carouselProgress);
-            const offsetX = wrappedPos >= 0 ? 150 : -150;
-
-            tl.to(slide, {
-                opacity: 0,
-                x: wrappedPos + offsetX,
-                duration: 0.4,
-                ease: 'power2.in',
-            }, 0);
-        });
-
-        // Step 2: Prepare active slide for expansion
-        tl.call(() => {
-
-            // Hide non-active slides
-            nonActiveSlides.forEach(slide => {
-                gsap.set(slide, { visibility: 'hidden' });
+        return gsap
+            .timeline()
+            .to(from, { progress: 1, duration: prefersReducedMotion() ? 0.5 : duration, ease })
+            .add(() => {
+                // Le plan sortant affiche déjà la nouvelle image : on passe le relais
+                to.enabled = true;
+                from.enabled = false;
+                from.progress = 0;
+                from.nextTexture = null;
+                this._layoutSlider();
             });
+    }
 
-            // Remove active classes BEFORE removing carousel-mode to prevent overlay flash
-            this.slides.forEach(slide => slide.classList.remove('active'));
+    _slideWithMask(prevIndex, nextIndex, direction) {
+        const next = this.items[nextIndex];
+        const prev = this.items[prevIndex];
+        const enter = direction === 'prev' ? -100 : 100;
 
-            // Remove carousel-mode so the wrapper is back to normal
-            this.wrapper.classList.remove('carousel-mode');
+        return gsap
+            .timeline({ defaults: SLIDER_CONFIG.fallbackTransition })
+            .fromTo(next.mask, { xPercent: enter }, { xPercent: 0 }, 0)
+            .fromTo(next.img, { xPercent: -enter }, { xPercent: 0 }, 0)
+            .fromTo(prev.mask, { xPercent: 0 }, { xPercent: -enter }, 0)
+            .fromTo(prev.img, { xPercent: 0 }, { xPercent: enter }, 0);
+    }
 
-            // Set active slide to absolute centered with its current carousel size
-            // Using inset:0 + margin:auto for perfect centering during expand
-            gsap.set(activeSlide, {
-                clearProps: 'x,xPercent,yPercent,left,top,zIndex',
-            });
-            gsap.set(activeSlide, {
-                position: 'absolute',
-                inset: 0,
-                margin: 'auto',
-                width: '43.125rem',
-                height: 'auto',
-                aspectRatio: '690/432',
-                overflow: 'hidden',
-            });
-
-            // Reset mask for slider mode
-            gsap.set(activeMask, { xPercent: 0, position: '', inset: '', width: '', height: '' });
-            gsap.set(activeImg, { xPercent: 0 });
-        });
-
-        // Step 3: Expand active slide to fullscreen
-        tl.to(activeSlide, {
-            width: '100%',
-            height: '100%',
-            duration: 0.7,
-            ease: 'power2.inOut',
-            onComplete: () => {
-                // Clean up: remove margin auto, restore normal slider state
-                gsap.set(activeSlide, { clearProps: 'all' });
-
-                // Restore all slides to slider state
-                this.slides.forEach((slide, i) => {
-                    gsap.set(slide, { clearProps: 'all' });
-                    slide.classList.remove('active');
-                    const mask = slide.querySelector('.slider-slide__mask');
-                    const img = mask?.querySelector('img');
-                    gsap.set(mask, { clearProps: 'all' });
-                    gsap.set(img, { clearProps: 'all' });
-
-                    const isActive = i === this.currentIndex;
-                    gsap.set(mask, { xPercent: isActive ? 0 : 100 });
-                    gsap.set(img, { xPercent: isActive ? 0 : -100 });
-                });
-
-                // Animate transition links back in
-                this.transitionLinks.forEach(link => {
-                    gsap.to(link, { y: 0, opacity: 1, duration: 0.4, ease: 'power2.out' });
-                });
-
-                // Restore button text
-                if (this.allProjectsBtn) {
-                    this.allProjectsBtn.childNodes[0].textContent = 'All projects ';
-                }
-
-                this.isAnimating = false;
-                this.mode = 'slider';
-                saveSliderState(this.currentIndex, this.mode, this._getActiveImage());
-                this.startAutoSlide(); // Restart when back in slider mode
-            },
+    /** État de repos du mode slider : seul le slide actif est dans le cadre. */
+    _layoutSlider() {
+        this.items.forEach((item, index) => {
+            const active = index === this.currentIndex;
+            gsap.set(item.mask, { xPercent: active ? 0 : 100 });
+            gsap.set(item.img, { xPercent: active ? 0 : -100 });
         });
     }
 
     // ==========================================
-    // Carousel Engine (infinite, progress-based)
-    // ==========================================
-
-    _calculateCarouselDimensions() {
-        this.carouselItemWidth = 43.125 * 16;
-        this.carouselGap = 2.5 * 16;
-        this.carouselSpacing = this.carouselItemWidth + this.carouselGap;
-        this.carouselTotalWidth = this.slides.length * this.carouselSpacing;
-    }
-
-    _startCarouselTicker() {
-        if (this.carouselTickerActive) return;
-        this.carouselTickerActive = true;
-        gsap.ticker.add(this._boundTick);
-        window.addEventListener('wheel', this._boundWheel, { passive: false });
-        window.addEventListener('resize', this._boundResize);
-    }
-
-    _stopCarouselTicker() {
-        this.carouselTickerActive = false;
-        gsap.ticker.remove(this._boundTick);
-        window.removeEventListener('wheel', this._boundWheel);
-        window.removeEventListener('resize', this._boundResize);
-        window.clearTimeout(this.carouselSnapTimeout);
-    }
-
-    _onCarouselWheel(e) {
-        e.preventDefault();
-
-        // Accumulate velocity from wheel input
-        this.carouselVelocity -= e.deltaY * 0.5;
-        this.carouselIsScrolling = true;
-
-        // When scrolling pauses: predict landing and snap target
-        window.clearTimeout(this.carouselScrollTimeout);
-        this.carouselScrollTimeout = window.setTimeout(() => {
-            this.carouselIsScrolling = false;
-
-            // Predict where momentum would carry us (geometric series sum)
-            const predictedDistance = this.carouselVelocity * this.carouselFriction / (1 - this.carouselFriction);
-            const predictedPosition = this.carouselTargetProgress + predictedDistance;
-
-            // Snap to nearest item at predicted position
-            const snapped = Math.round(predictedPosition / this.carouselSpacing) * this.carouselSpacing;
-            this.carouselTargetProgress = snapped;
-            this.carouselVelocity = 0;
-        }, 150);
-    }
-
-    _onCarouselResize() {
-        const oldSpacing = this.carouselSpacing;
-        this._calculateCarouselDimensions();
-
-        // Rescale progress so the current item stays centered
-        if (oldSpacing > 0) {
-            const ratio = this.carouselSpacing / oldSpacing;
-            this.carouselProgress *= ratio;
-            this.carouselTargetProgress *= ratio;
-        }
-
-        this._carouselRender();
-    }
-
-    _carouselSnap() {
-        const raw = this.carouselTargetProgress / this.carouselSpacing;
-        const snapped = Math.round(raw) * this.carouselSpacing;
-        this.carouselTargetProgress = snapped;
-    }
-
-    _carouselTick() {
-        if (!this.carouselTickerActive) return;
-
-        if (this.carouselIsScrolling) {
-            // While actively scrolling: apply velocity to target
-            this.carouselTargetProgress += this.carouselVelocity;
-            this.carouselVelocity *= 0.8;
-        }
-
-        // Smooth lerp toward target
-        const diff = this.carouselTargetProgress - this.carouselProgress;
-        if (Math.abs(diff) < 0.5) {
-            this.carouselProgress = this.carouselTargetProgress;
-            this._carouselRender();
-            this._updateCarouselActiveItem();
-        } else {
-            this.carouselProgress += diff * 0.08;
-            this._carouselRender();
-        }
-    }
-
-    _carouselRender() {
-        const halfWidth = this.carouselTotalWidth / 2;
-        const wrapFn = gsap.utils.wrap(-halfWidth, halfWidth);
-
-        this.slides.forEach((slide, i) => {
-            const mask = slide.querySelector('.slider-slide__mask');
-            const img = mask?.querySelector('img');
-
-            // Reset mask to neutral for carousel display
-            gsap.set(mask, { xPercent: 0, position: 'relative', inset: 'auto', width: '100%', height: '100%' });
-            gsap.set(img, { xPercent: 0 });
-
-            const initialPos = i * this.carouselSpacing;
-            const currentPos = initialPos + this.carouselProgress;
-            const wrappedPos = wrapFn(currentPos);
-
-            // Calculate distance from center => scale & opacity
-            const distFromCenter = Math.abs(wrappedPos);
-            const maxDist = this.carouselSpacing * 2;
-            const normalizedDist = Math.min(distFromCenter / maxDist, 1);
-
-            // All items same size, only opacity changes with distance
-            const itemOpacity = gsap.utils.interpolate(1, 0.5, normalizedDist);
-
-            gsap.set(slide, {
-                x: wrappedPos,
-                xPercent: -50,
-                left: '50%',
-                top: '50%',
-                yPercent: -50,
-                position: 'absolute',
-                width: '43.125rem',
-                height: 'auto',
-                aspectRatio: '690/432',
-                opacity: itemOpacity,
-                overflow: 'hidden',
-                zIndex: Math.round((1 - normalizedDist) * 10),
-            });
-
-            // Toggle active class for CSS overlay
-            if (distFromCenter < this.carouselSpacing * 0.5) {
-                slide.classList.add('active');
-            } else {
-                slide.classList.remove('active');
-            }
-        });
-    }
-
-    _updateCarouselActiveItem() {
-        const halfWidth = this.carouselTotalWidth / 2;
-        const wrapFn = gsap.utils.wrap(-halfWidth, halfWidth);
-
-        let closestIdx = 0;
-        let minDist = Infinity;
-
-        this.slides.forEach((slide, i) => {
-            const initialPos = i * this.carouselSpacing;
-            const currentPos = initialPos + this.carouselProgress;
-            const wrappedPos = wrapFn(currentPos);
-
-            if (Math.abs(wrappedPos) < minDist) {
-                minDist = Math.abs(wrappedPos);
-                closestIdx = i;
-            }
-        });
-
-        if (closestIdx !== this.currentIndex) {
-            this.currentIndex = closestIdx;
-            this.updateProjectInfo(this.currentIndex);
-            saveSliderState(this.currentIndex, this.mode, this._getActiveImage());
-        }
-    }
-
-    _carouselSnapMove(direction) {
-        this.carouselVelocity = 0;
-        this.carouselIsScrolling = false;
-        const dir = direction === 'next' ? -1 : 1;
-        const currentSnap = Math.round(this.carouselTargetProgress / this.carouselSpacing);
-        this.carouselTargetProgress = (currentSnap + dir) * this.carouselSpacing;
-
-        // Pre-update project info for responsiveness
-        const total = this.projects.length;
-        const nextIndex = ((Math.abs(Math.round(this.carouselTargetProgress / this.carouselSpacing))) % total + total) % total;
-        this.updateProjectInfo(nextIndex);
-    }
-
-    /**
-     * Apply carousel mode instantly (restoring from sessionStorage)
-     */
-    _applyCarouselModeInstant() {
-        this.wrapper.classList.add('carousel-mode');
-
-        // Reset all masks
-        this.slides.forEach((slide) => {
-            const mask = slide.querySelector('.slider-slide__mask');
-            const img = mask?.querySelector('img');
-            gsap.set(mask, { clearProps: 'all' });
-            gsap.set(img, { clearProps: 'all' });
-            gsap.set(slide, { clearProps: 'all' });
-        });
-
-        // Hide transition links instantly
-        this.transitionLinks.forEach(link => {
-            gsap.set(link, { y: -20, opacity: 0 });
-        });
-
-        // Update button text
-        if (this.allProjectsBtn) {
-            this.allProjectsBtn.childNodes[0].textContent = 'Close ';
-        }
-
-        // Initialize carousel engine
-        this._calculateCarouselDimensions();
-        this.carouselProgress = -this.currentIndex * this.carouselSpacing;
-        this.carouselTargetProgress = this.carouselProgress;
-        this._carouselRender();
-        this._startCarouselTicker();
-
-        this.stopAutoSlide();
-    }
-
-    // ==========================================
-    // Project Info & Auto Slide
+    // Défilement automatique & barre de progression
     // ==========================================
 
     startAutoSlide() {
-        this.stopAutoSlide(true); // Stop and reset progress bar to 0%
+        this.stopAutoSlide(true);
+        if (this.mode !== 'slider' || this.leaving || this.destroyed) return;
 
-        if (this.mode === 'slider') {
-            if (this.progressBar) {
-                // Force bar to 0% expanding from left
-                gsap.set(this.progressBar, { scaleX: 0, transformOrigin: 'left' });
+        const next = () => {
+            this.progressTween = null;
+            if (this.mode !== 'slider' || this.isAnimating || this.leaving) return;
+            this._goTo((this.currentIndex + 1) % this.items.length, 'next');
+        };
 
-                // Animate progress bar over the delay
-                this.progressTween = gsap.to(this.progressBar, {
-                    scaleX: 1,
-                    duration: this.autoSlideDelay / 1000,
-                    ease: 'none',
-                    onComplete: () => {
-                        // After delay, shrink bar to the right, then navigate
-                        if (this.isAnimating || this.mode !== 'slider') return; // Safety check
-                        this.isAnimating = true; // Lock manual updates
-
-                        gsap.set(this.progressBar, { transformOrigin: 'right' });
-                        this.progressTween = gsap.to(this.progressBar, {
-                            scaleX: 0,
-                            duration: 0.3,
-                            ease: 'power2.in',
-                            onComplete: () => {
-                                const prevIndex = this.currentIndex;
-                                const total = this.projects.length;
-                                this.currentIndex = (this.currentIndex + 1) % total;
-                                this.showSlide(this.currentIndex, prevIndex, 'next');
-                            }
-                        });
-                    }
-                });
-            } else {
-                // Fallback if no progress bar is found
-                this.progressTween = gsap.delayedCall(this.autoSlideDelay / 1000, () => {
-                    if (!this.isAnimating && this.mode === 'slider') {
-                        this.isAnimating = true;
-                        const prevIndex = this.currentIndex;
-                        const total = this.projects.length;
-                        this.currentIndex = (this.currentIndex + 1) % total;
-                        this.showSlide(this.currentIndex, prevIndex, 'next');
-                    }
-                });
-            }
+        if (!this.progressBar) {
+            this.progressTween = gsap.delayedCall(SLIDER_CONFIG.autoSlideDelay, next);
+            return;
         }
+
+        this.progressTween = gsap.fromTo(
+            this.progressBar,
+            { scaleX: 0, transformOrigin: 'left center' },
+            { scaleX: 1, duration: SLIDER_CONFIG.autoSlideDelay, ease: 'none', onComplete: next }
+        );
     }
 
     stopAutoSlide(resetVisually = true) {
-        if (this.progressTween) {
-            this.progressTween.kill();
-            this.progressTween = null;
-        }
+        this.progressTween?.kill();
+        this.progressTween = null;
 
-        if (resetVisually && this.progressBar) {
-            gsap.set(this.progressBar, { scaleX: 0, transformOrigin: 'left' });
+        if (this.progressBar) {
+            gsap.killTweensOf(this.progressBar);
+            if (resetVisually) gsap.set(this.progressBar, { scaleX: 0, transformOrigin: 'left center' });
         }
     }
 
-    _getActiveImage(index) {
-        const idx = index !== undefined ? index : this.currentIndex;
-        const slide = this.slides[idx];
-        const img = slide?.querySelector('.slider-slide__mask img');
-        return img?.getAttribute('src') || null;
+    /** Vide la barre : vers la droite pour "suivant", vers la gauche pour "précédent". */
+    _exitProgressBar(direction) {
+        this.progressTween?.kill();
+        this.progressTween = null;
+        if (!this.progressBar) return;
+
+        gsap.killTweensOf(this.progressBar);
+        const tl = gsap.timeline();
+
+        if (direction === 'prev') {
+            tl.to(this.progressBar, { scaleX: 0, duration: 0.3, ease: 'power2.inOut' });
+            return;
+        }
+
+        const remaining = 1 - gsap.getProperty(this.progressBar, 'scaleX');
+        if (remaining > 0.001) {
+            tl.to(this.progressBar, { scaleX: 1, duration: 0.1 + 0.15 * remaining, ease: 'power2.out' });
+        }
+        tl.set(this.progressBar, { transformOrigin: 'right center' });
+        tl.to(this.progressBar, { scaleX: 0, duration: 0.4, ease: 'power2.inOut' });
     }
 
-    updateProjectInfo(index) {
+    // ==========================================
+    // Bascule slider ⇄ carrousel
+    // ==========================================
+
+    toggleCarousel() {
+        if (this.isAnimating || this.leaving || this.destroyed) return;
+
+        if (this.mode === 'slider') {
+            this._toCarousel();
+        } else {
+            this._toSlider();
+        }
+    }
+
+    /**
+     * Slider → Carrousel (une seule timeline) :
+     * le slide actif rétrécit au centre pendant que les autres glissent à leur place.
+     */
+    _toCarousel() {
+        this.isAnimating = true;
+        this.stopAutoSlide(true);
+        this._measureCarousel();
+
+        const index = this.currentIndex;
+        const active = this.items[index];
+        this.carouselProgress = this.carouselTarget = -index * this.spacing;
+
+        // Tous les slides passent en mise en page carrousel ; le slide actif
+        // reste épinglé plein écran par des styles inline, le temps de rétrécir.
+        this.wrapper.classList.add('carousel-mode');
+        this._pin(active.slide, '100%', '100%');
+        this._markActive(index, true);
+        this.items.forEach((item) => {
+            gsap.set([item.mask, item.img], { xPercent: 0 });
+            if (item.plane) item.plane.enabled = true;
+        });
+
+        const tl = gsap.timeline({
+            onComplete: () => {
+                this._unpin(active.slide);
+                this._toggleTl = null;
+                this.isAnimating = false;
+                this.mode = 'carousel';
+                this._save();
+                this._setToggleLabel('Close');
+                this._startCarousel();
+            },
+        });
+        this._toggleTl = tl;
+
+        tl.to(this.navLinks, { y: -20, autoAlpha: 0, duration: 0.4, ease: 'power2.inOut' }, 0);
+        tl.to(active.slide, { width: this.itemWidth, height: this.itemHeight, duration: 0.8, ease: 'power3.inOut' }, 0);
+
+        // Les voisins entrent en cascade, du plus proche au plus éloigné
+        const reach = window.innerWidth / 2 + this.itemWidth;
+        this.items
+            .map((item, i) => ({ item, pos: this._positionOf(i) }))
+            .filter(({ item }) => item !== active)
+            .sort((a, b) => Math.abs(a.pos) - Math.abs(b.pos))
+            .forEach(({ item, pos }, rank) => {
+                const opacity = this._opacityAt(pos);
+                item.opacity = opacity;
+
+                if (Math.abs(pos) > reach) {
+                    gsap.set(item.slide, { xPercent: -50, yPercent: -50, x: pos, opacity });
+                    return;
+                }
+
+                const offset = pos >= 0 ? CAROUSEL.enterOffset : -CAROUSEL.enterOffset;
+                gsap.set(item.slide, { xPercent: -50, yPercent: -50, x: pos + offset, opacity: 0 });
+                tl.to(item.slide, { x: pos, opacity, duration: 0.7, ease: 'power3.out' }, 0.35 + rank * 0.04);
+            });
+    }
+
+    /**
+     * Carrousel → Slider : les voisins s'effacent, le slide actif reprend
+     * tout l'écran, puis les liens de navigation reviennent.
+     */
+    _toSlider() {
+        this.isAnimating = true;
+
+        const tl = this._buildCarouselExit({ expandDuration: 0.8 });
+        this._toggleTl = tl;
+
+        tl.to(this.navLinks, { y: 0, autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, '-=0.35');
+        tl.add(() => {
+            this._finishCarouselExit();
+            this._toggleTl = null;
+            this.isAnimating = false;
+            this.mode = 'slider';
+            this._save();
+            this._setToggleLabel('All projects');
+            this.startAutoSlide();
+        });
+    }
+
+    /**
+     * Sortie du carrousel, partagée par la bascule et les transitions de page.
+     * @param {{ expand?: boolean, expandDuration?: number }} options
+     *        expand: false laisse le slide actif épinglé à sa taille carrousel
+     */
+    _buildCarouselExit({ expand = true, expandDuration = 0.8 } = {}) {
+        this._stopCarousel();
+
+        // Si on quitte en plein défilement, le slide le plus proche du centre gagne
+        const index = this._closestIndex();
+        if (index !== this.currentIndex) {
+            this.currentIndex = index;
+            this._setInfo(index, true);
+            this._save();
+        }
+        this._markActive(index);
+
+        const active = this.items[index];
+        const activeX = gsap.getProperty(active.slide, 'x');
+        const tl = gsap.timeline();
+
+        this.items.forEach((item) => {
+            if (item === active) return;
+            const x = gsap.getProperty(item.slide, 'x');
+            const offset = x >= activeX ? CAROUSEL.enterOffset : -CAROUSEL.enterOffset;
+            tl.to(item.slide, { x: x + offset, opacity: 0, duration: 0.4, ease: 'power2.in' }, 0);
+        });
+
+        tl.to(active.slide, { x: 0, duration: 0.3, ease: 'power2.out' }, 0);
+        tl.add(() => this._pin(active.slide, this.itemWidth, this.itemHeight), 0.3);
+
+        if (expand) {
+            tl.to(active.slide, { width: '100%', height: '100%', duration: expandDuration, ease: 'power3.inOut' }, 0.3);
+        }
+
+        return tl;
+    }
+
+    /** Retour à la mise en page slider une fois le slide actif plein écran. */
+    _finishCarouselExit() {
+        this._pinned = false;
+        this.wrapper.classList.remove('carousel-mode');
+        this.items.forEach((item) => {
+            gsap.killTweensOf(item.slide);
+            gsap.set(item.slide, { clearProps: 'all' });
+            item.slide.classList.remove('active');
+            item.opacity = -1;
+        });
+        this._layoutSlider();
+        this._syncPlanes();
+    }
+
+    /** Épingle un slide au centre du wrapper, à une taille donnée (styles inline). */
+    _pin(slide, width, height) {
+        this._pinned = true;
+        gsap.set(slide, {
+            x: 0,
+            xPercent: 0,
+            yPercent: 0,
+            position: 'absolute',
+            // (pas le raccourci `inset` : GSAP ne sait pas le poser correctement)
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            margin: 'auto',
+            width,
+            height,
+            aspectRatio: 'auto',
+            zIndex: 2,
+            opacity: 1,
+        });
+    }
+
+    /** Rend le slide épinglé à la mise en page carrousel (même rectangle). */
+    _unpin(slide) {
+        this._pinned = false;
+        gsap.set(slide, { clearProps: 'position,top,right,bottom,left,margin,width,height,aspectRatio,zIndex' });
+        gsap.set(slide, { xPercent: -50, yPercent: -50, x: 0 });
+    }
+
+    /** Restaure le mode carrousel sans animation (état sauvegardé en session). */
+    _enterCarouselInstant() {
+        this.stopAutoSlide(true);
+        this._measureCarousel();
+
+        this.wrapper.classList.add('carousel-mode');
+        this.items.forEach((item) => {
+            gsap.set([item.mask, item.img], { xPercent: 0 });
+            gsap.set(item.slide, { xPercent: -50, yPercent: -50 });
+        });
+        gsap.set(this.navLinks, { y: -20, autoAlpha: 0 });
+        this._setToggleLabel('Close');
+
+        this.carouselProgress = this.carouselTarget = -this.currentIndex * this.spacing;
+        this._markActive(this.currentIndex, true);
+        this._syncPlanes();
+        this._startCarousel();
+    }
+
+    _setToggleLabel(text) {
+        if (this.toggleLabel) this.toggleLabel.textContent = text;
+    }
+
+    // ==========================================
+    // Moteur du carrousel (infini, basé sur une progression)
+    // ==========================================
+
+    /** Met à jour la taille d'un item et l'espacement (variables CSS). */
+    _measureCarousel() {
+        const { width, height, spacing } = measureCarousel(this.wrapper);
+        this.itemWidth = width;
+        this.itemHeight = height;
+        this.spacing = spacing;
+
+        const half = (this.items.length * this.spacing) / 2;
+        this._wrap = gsap.utils.wrap(-half, half);
+    }
+
+    _positionOf(index, progress = this.carouselProgress) {
+        return this._wrap(index * this.spacing + progress);
+    }
+
+    /** Opacité d'un slide selon sa distance au centre (1 → 0.5 à deux slides). */
+    _opacityAt(position) {
+        const distance = Math.min(Math.abs(position) / (this.spacing * 2), 1);
+        return Math.round((1 - 0.5 * distance) * 1000) / 1000;
+    }
+
+    _closestIndex() {
+        let closest = this.currentIndex;
+        let min = Infinity;
+        this.items.forEach((_, i) => {
+            const distance = Math.abs(this._positionOf(i));
+            if (distance < min) {
+                min = distance;
+                closest = i;
+            }
+        });
+        return closest;
+    }
+
+    /** Index visé par la cible du défilement (en avance sur la position affichée). */
+    _targetIndex() {
+        const total = this.items.length;
+        return (((-Math.round(this.carouselTarget / this.spacing)) % total) + total) % total;
+    }
+
+    _startCarousel() {
+        this.carouselRunning = true;
+        this._wheeling = false;
+        this._renderCarousel(true);
+    }
+
+    _stopCarousel() {
+        this.carouselRunning = false;
+        this._wheeling = false;
+        window.clearTimeout(this._wheelTimeout);
+        if (this.stage) this.stage.skew = 0;
+    }
+
+    _onWheel(event) {
+        if (!this.carouselRunning) return;
+        event.preventDefault();
+
+        let delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+        if (event.deltaMode === 1) delta *= 16;
+        if (event.deltaMode === 2) delta *= window.innerHeight;
+
+        if (!this._wheeling) {
+            this._wheeling = true;
+            this._wheelStart = this.carouselTarget;
+        }
+        this.carouselTarget -= delta * CAROUSEL.wheelSpeed;
+
+        // Fin du geste (inertie du trackpad comprise) : on s'aligne sur un slide
+        window.clearTimeout(this._wheelTimeout);
+        this._wheelTimeout = window.setTimeout(() => this._snapCarousel(), 120);
+    }
+
+    _snapCarousel() {
+        if (!this._wheeling) return;
+        this._wheeling = false;
+
+        const start = Math.round(this._wheelStart / this.spacing);
+        const raw = this.carouselTarget / this.spacing;
+        const moved = raw - start;
+
+        let snapped;
+        if (Math.abs(moved) < CAROUSEL.snapThreshold) {
+            snapped = start; // geste trop court : retour au slide de départ
+        } else if (Math.abs(moved) < 1) {
+            snapped = start + Math.sign(moved); // un petit geste suffit pour avancer d'un slide
+        } else {
+            snapped = Math.round(raw);
+        }
+
+        this.carouselTarget = snapped * this.spacing;
+    }
+
+    _carouselStep(direction) {
+        window.clearTimeout(this._wheelTimeout);
+        this._wheeling = false;
+        const step = direction === 'next' ? -1 : 1;
+        this.carouselTarget = (Math.round(this.carouselTarget / this.spacing) + step) * this.spacing;
+    }
+
+    _carouselGoTo(index) {
+        if (!this.carouselRunning || this.isAnimating || this.leaving) return;
+        window.clearTimeout(this._wheelTimeout);
+        this._wheeling = false;
+        const snapped = Math.round(this.carouselTarget / this.spacing) * this.spacing;
+        this.carouselTarget = snapped - this._positionOf(index, snapped);
+    }
+
+    _onResize() {
+        if (!this.wrapper.classList.contains('carousel-mode') || this._pinned) return;
+
+        const previous = this.spacing;
+        this._measureCarousel();
+
+        // La progression est remise à l'échelle : le slide courant reste centré
+        if (previous > 0) {
+            const ratio = this.spacing / previous;
+            this.carouselProgress *= ratio;
+            this.carouselTarget *= ratio;
+        }
+        if (this.carouselRunning) this._renderCarousel(true);
+    }
+
+    _updateCarousel(dt) {
+        const diff = this.carouselTarget - this.carouselProgress;
+
+        if (Math.abs(diff) < 0.05) {
+            this.carouselProgress = this.carouselTarget;
+        } else {
+            // Amortissement indépendant du framerate
+            this.carouselProgress += diff * (1 - Math.exp(-CAROUSEL.damping * dt));
+        }
+
+        this._renderCarousel();
+
+        if (this.stage && CAROUSEL.skew) {
+            const degrees = gsap.utils.clamp(-CAROUSEL.maxSkew, CAROUSEL.maxSkew, diff * CAROUSEL.skew);
+            const target = -Math.tan(degrees * DEG2RAD);
+            const skew = this.stage.skew + (target - this.stage.skew) * (1 - Math.exp(-12 * dt));
+            this.stage.skew = Math.abs(skew) < 0.0002 ? 0 : skew;
+        }
+
+        const index = this._targetIndex();
+        if (index !== this.currentIndex) {
+            this.currentIndex = index;
+            this._markActive(index);
+            this._setInfo(index, true);
+            this._save();
+        }
+    }
+
+    _renderCarousel(force = false) {
+        if (!force && this._renderedProgress === this.carouselProgress) return;
+        this._renderedProgress = this.carouselProgress;
+
+        this.items.forEach((item, i) => {
+            const position = this._positionOf(i);
+            item.setX(position);
+
+            const opacity = this._opacityAt(position);
+            if (opacity !== item.opacity) {
+                item.opacity = opacity;
+                item.slide.style.opacity = opacity;
+            }
+        });
+    }
+
+    /** Met en avant un slide du carrousel (classe CSS + voile / gris du plan). */
+    _markActive(index, immediate = false) {
+        this.items.forEach((item, i) => {
+            const active = i === index;
+            if (item.slide.classList.contains('active') === active && !immediate) return;
+            item.slide.classList.toggle('active', active);
+
+            if (!item.plane) return;
+            const duration = immediate ? 0 : 0.4;
+            gsap.to(item.plane.dim, { ...(active ? OVERLAY.base : OVERLAY.inactive), duration, ease: 'power1.out', overwrite: true });
+            gsap.to(item.plane, { gray: active ? 0 : 1, duration, ease: 'power1.out', overwrite: 'auto' });
+        });
+    }
+
+    // ==========================================
+    // API pour les transitions de page
+    // ==========================================
+
+    /**
+     * Fige le slider avant de quitter la home : termine vite l'animation en
+     * cours et, en mode carrousel, isole le slide actif.
+     * @param {{ expand?: boolean }} options - expand: false laisse le slide actif
+     *        à sa taille carrousel (à agrandir ensuite avec expandActive())
+     */
+    async prepareLeave({ expand = true } = {}) {
+        if (this.destroyed) return;
+        this.leaving = true;
+        this.stopAutoSlide(false);
+
+        if (this._slideTl) await this._slideTl.timeScale(4);
+        if (this._toggleTl) await this._toggleTl.timeScale(3);
+
+        if (this.mode === 'carousel' && this.wrapper.classList.contains('carousel-mode')) {
+            await this._buildCarouselExit({ expand, expandDuration: 0.6 });
+            if (expand) this._finishCarouselExit();
+        }
+    }
+
+    /** Agrandit le slide actif épinglé jusqu'au plein écran. */
+    expandActive(duration = 0.6, ease = 'power2.inOut') {
+        if (!this._pinned) return Promise.resolve();
+        return gsap
+            .to(this.activeSlide, { width: '100%', height: '100%', duration, ease })
+            .then(() => this._finishCarouselExit());
+    }
+
+    /** Assombrit (ou éclaircit) le voile du slide actif. */
+    dimActive(alpha, duration = 0.3) {
+        const item = this.activeItem;
+        if (!item) return;
+        if (item.overlay) gsap.to(item.overlay, { backgroundColor: `rgba(0, 0, 0, ${alpha})`, duration, ease: 'power2.out' });
+        if (item.plane) gsap.to(item.plane.dim, { r: 0, g: 0, b: 0, a: alpha, duration, ease: 'power2.out', overwrite: true });
+    }
+
+    // ==========================================
+    // Infos du projet
+    // ==========================================
+
+    _activeImage() {
+        return this.activeItem?.img?.getAttribute('src') || null;
+    }
+
+    _save() {
+        writeSliderState({ index: this.currentIndex, mode: this.mode, image: this._activeImage() });
+    }
+
+    /** Met à jour titre, compteur et lien "Discover" (avec un fondu si `animate`). */
+    _setInfo(index, animate = false) {
         const project = this.projects[index];
         if (!project) return;
 
-        if (this.titleEl) {
-            this.titleEl.textContent = project.title;
+        if (this.discoverBtn) this.discoverBtn.href = `/${project.slug}`;
+
+        const apply = () => {
+            if (this.titleEl) this.titleEl.textContent = project.title;
+            if (this.counterEl) {
+                const current = String(index + 1).padStart(2, '0');
+                const total = String(this.projects.length).padStart(2, '0');
+                this.counterEl.textContent = `${current} / ${total}`;
+            }
+        };
+
+        const targets = [this.titleEl, this.counterEl].filter(Boolean);
+        this._infoTl?.kill();
+        this._infoTl = null;
+
+        if (!animate || !targets.length) {
+            apply();
+            return;
         }
 
-        if (this.counterEl) {
-            const current = String(index + 1).padStart(2, '0');
-            const total = String(this.projects.length).padStart(2, '0');
-            this.counterEl.textContent = `${current} / ${total}`;
-        }
-
-        if (this.discoverBtn) {
-            this.discoverBtn.href = `/${project.slug}`;
-        }
+        this._infoTl = gsap
+            .timeline()
+            .to(targets, { y: -6, opacity: 0, duration: 0.18, ease: 'power2.in' })
+            .add(apply)
+            .fromTo(
+                targets,
+                { y: 6, opacity: 0 },
+                { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out', stagger: 0.04, immediateRender: false }
+            );
     }
+
+    // ==========================================
+    // Nettoyage
+    // ==========================================
 
     destroy() {
-        this.stopAutoSlide();
-        saveSliderState(this.currentIndex, this.mode, this._getActiveImage());
-        this._stopCarouselTicker();
-        this.prevBtn?.removeEventListener('click', this.onPrev);
-        this.nextBtn?.removeEventListener('click', this.onNext);
-        this.allProjectsBtn?.removeEventListener('click', this.onToggleCarousel);
-        window.removeEventListener('keydown', this.onKeyDown);
+        if (this.destroyed) return;
+        this.destroyed = true;
 
-        // Ensure all running tweens on our elements are killed
+        this._abort.abort();
+        this._stopCarousel();
+        gsap.ticker.remove(this._tick);
+
+        this.progressTween?.kill();
+        this._slideTl?.kill();
+        this._toggleTl?.kill();
+        this._infoTl?.kill();
+
         if (this.progressBar) gsap.killTweensOf(this.progressBar);
-        this.slides.forEach(slide => {
-            gsap.killTweensOf(slide);
-            const mask = slide.querySelector('.slider-slide__mask');
-            if (mask) {
-                gsap.killTweensOf(mask);
-                const img = mask.querySelector('img');
-                if (img) gsap.killTweensOf(img);
+        gsap.killTweensOf(this.navLinks);
+        this.items.forEach((item) => {
+            gsap.killTweensOf([item.slide, item.mask, item.img, item.overlay].filter(Boolean));
+            if (item.plane) {
+                gsap.killTweensOf(item.plane);
+                gsap.killTweensOf(item.plane.dim);
             }
         });
-        this.transitionLinks.forEach(link => gsap.killTweensOf(link));
+
+        this.stage?.unmount();
+        this.stage = null;
+        this.glActive = false;
     }
 }
 
 // ---------------------------------------------------------
-// Strict window-level initialization to prevent duplicates
+// Instance unique
 // ---------------------------------------------------------
 
-const init = () => {
-    // Si le loader est présent (premier chargement), ne pas démarrer automatiquement
-    // Le slider sera démarré manuellement après l'animation d'entrée
-    const hasLoader = document.getElementById('page-loader') !== null;
-    new HomeSlider({ autoStart: !hasLoader });
-};
+let instance = null;
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-} else {
-    init();
+/** Retourne le slider actif (ou null hors de la home). */
+export function getHomeSlider() {
+    return instance;
 }
 
-// Astro view transitions re-trigger point
-if (typeof document !== 'undefined') {
-    document.addEventListener('astro:page-load', () => {
-        init();
-    });
+/**
+ * Crée le slider de la home pour un conteneur Barba (détruit le précédent).
+ * @param {ParentNode} container
+ * @param {{ autoStart?: boolean }} [options]
+ */
+export function initHomeSlider(container = document, options = {}) {
+    destroyHomeSlider();
+    if (!container.querySelector('.wrapperProjects')) return null;
+    instance = new HomeSlider(container, options);
+    return instance;
 }
 
-// Expose HomeSlider class globally for Barba.js reinitialization
-if (typeof window !== 'undefined') {
-    window.HomeSlider = HomeSlider;
+export function destroyHomeSlider() {
+    instance?.destroy();
+    instance = null;
 }
 
 export default HomeSlider;

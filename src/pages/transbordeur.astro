@@ -1,9 +1,7 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
+import ProjectBackground from '../components/ProjectBackground.astro';
 import data from "../data/projects/transbordeur-data.json";
-import { Image } from 'astro:assets';
-const images = import.meta.glob<{ default: ImageMetadata }>('/public/images/**/*.{jpeg,jpg,png,gif}');
-const imagePath = `/public${data.image}`;
 ---
 
 <MainLayout title="Projet : Transbordeur - BENOIT Matthias" namespace="project-detail">
@@ -101,16 +99,5 @@ const imagePath = `/public${data.image}`;
       </div>
     </section>
 
-    <div class="project-bg fixed inset-0 z-0">
-        <div class="project-bg__mask absolute inset-0 w-full h-full overflow-hidden">
-            <Image
-              src={images[imagePath]()}
-              format="webp"
-              quality="mid"
-              alt={data.title}
-              class="w-full h-full object-cover"
-            />
-            <div class="project-bg__overlay absolute inset-0 w-full h-full bg-[#00000066]" />
-        </div>
-    </div>
+    <ProjectBackground title={data.title} fallback={data.image} />
 </MainLayout>

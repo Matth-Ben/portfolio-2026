@@ -1,96 +1,74 @@
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-gsap.registerPlugin(ScrollTrigger);
-
-let scrollTimeline = null;
+let teardown = null;
 
 /**
- * Initialise le scroll en deux phases pour les pages projet :
- *  - Phase 1 : mainHome glisse de y=50vh → y=0
- *  - Phase 2 : le contenu intérieur de progress-project défile vers le haut
+ * Décalage vertical initial de `.mainProject` : la ligne (juste sous la nav)
+ * se retrouve au milieu de l'écran, comme sur la home.
  */
-export function initProjectScroll() {
-    const mainHome = document.querySelector('.mainProject');
-    const projectContentInner = document.querySelector('.project-content-inner');
-
-    if (!mainHome || !projectContentInner) return;
-
-    // Phase 1 : hauteur de glissement de mainHome (50% du viewport)
-    const phase1Height = window.innerHeight * 0.5 - 52;
-
-    // Phase 2 : hauteur scrollable du contenu inner
-    // La zone visible de progress-project depuis le viewport = 50vh (bas du viewport - top de navigation-info)
-    const visibleArea = window.innerHeight * 0.5;
-    const phase2Height = Math.max(0, projectContentInner.offsetHeight - visibleArea);
-
-    const totalScroll = phase1Height + phase2Height;
-
-    // Rend le document scrollable
-    document.body.style.height = `${totalScroll + window.innerHeight}px`;
-
-    // État initial : mainHome décalé vers le bas de 50vh
-    gsap.set(mainHome, { y: phase1Height });
-
-    // Timeline scrubée sur le scroll de la page
-    scrollTimeline = gsap.timeline({
-        scrollTrigger: {
-            trigger: document.body,
-            start: 'top top',
-            end: `+=${totalScroll}`,
-            scrub: 1,
-        },
-    });
-
-    // Phase 1 : mainHome remonte jusqu'en haut
-    scrollTimeline.to(mainHome, {
-        y: 0,
-        ease: 'none',
-        duration: phase1Height,
-    });
-
-    // Phase 2 : le contenu intérieur défile vers le haut
-    if (phase2Height > 0) {
-        scrollTimeline.to(
-            projectContentInner,
-            {
-                y: -phase2Height,
-                ease: 'none',
-                duration: phase2Height,
-            },
-        );
-    }
-
-    ScrollTrigger.refresh();
+export function getProjectOffset(container = document) {
+    const nav = container.querySelector('.mainProject nav');
+    return window.innerHeight * 0.5 - (nav?.offsetHeight || 52);
 }
 
 /**
- * Stoppe la timeline et libère le body height SANS toucher aux positions GSAP.
- * À utiliser pendant la transition retour (les positions sont gérées manuellement).
+ * Initialise le scroll en deux phases des pages projet :
+ *  - Phase 1 : `.mainProject` remonte de 50vh → 0
+ *  - Phase 2 : le contenu du panneau défile vers le haut
+ *
+ * Le scroll de la page (lissé par Lenis) est appliqué tel quel : 1 px de
+ * scroll = 1 px de déplacement, sans second lissage.
+ * @param {ParentNode} [container=document]
+ */
+export function initProjectScroll(container = document) {
+    stopProjectScroll();
+
+    const mainProject = container.querySelector('.mainProject');
+    const panel = container.querySelector('.progress-project');
+    const inner = container.querySelector('.project-content-inner');
+    if (!mainProject || !inner) return;
+
+    const setMainY = gsap.quickSetter(mainProject, 'y', 'px');
+    const setInnerY = gsap.quickSetter(inner, 'y', 'px');
+
+    let phase1 = 0;
+    let phase2 = 0;
+
+    const apply = () => {
+        const scroll = window.scrollY;
+        setMainY(Math.max(0, phase1 - scroll));
+        setInnerY(-Math.min(Math.max(scroll - phase1, 0), phase2));
+    };
+
+    const measure = () => {
+        phase1 = getProjectOffset(container);
+        // Une fois le panneau en haut, sa hauteur est la zone visible du contenu
+        phase2 = Math.max(0, inner.offsetHeight - (panel?.offsetHeight || window.innerHeight * 0.5));
+        document.body.style.height = `${phase1 + phase2 + window.innerHeight}px`;
+        apply();
+    };
+
+    // Le contenu change de hauteur quand ses images se chargent
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(inner);
+
+    window.addEventListener('scroll', apply, { passive: true });
+    window.addEventListener('resize', measure);
+    measure();
+
+    teardown = () => {
+        resizeObserver.disconnect();
+        window.removeEventListener('scroll', apply);
+        window.removeEventListener('resize', measure);
+    };
+}
+
+/**
+ * Stoppe le scroll projet et libère la hauteur du body SANS toucher aux
+ * positions : la transition de sortie les anime elle-même.
  */
 export function stopProjectScroll() {
-    if (scrollTimeline) {
-        scrollTimeline.kill();
-        scrollTimeline = null;
-    }
+    teardown?.();
+    teardown = null;
     document.body.style.height = '';
-}
-
-/**
- * Nettoie complètement le scroll projet (positions remises à zéro).
- * À utiliser si la page est détruite sans transition visuelle.
- */
-export function destroyProjectScroll() {
-    if (scrollTimeline) {
-        scrollTimeline.kill();
-        scrollTimeline = null;
-    }
-
-    document.body.style.height = '';
-
-    const mainProject = document.querySelector('.mainProject');
-    if (mainProject) gsap.set(mainProject, { clearProps: 'y' });
-
-    const projectContentInner = document.querySelector('.project-content-inner');
-    if (projectContentInner) gsap.set(projectContentInner, { clearProps: 'y' });
 }

@@ -1,5 +1,6 @@
 /**
- * Page Loader - Carousel Style
+ * Loader — bande d'images qui s'arrête sur l'image de la page
+ * (voir scripts/loader.js)
  */
 
 .page-loader {
@@ -7,12 +8,11 @@
     inset: 0;
     background: #232323;
     z-index: 9999;
-    opacity: 1;
-    pointer-events: none;
     overflow: hidden;
+    /* Bloque les clics sur la page tant qu'elle n'est pas révélée */
+    pointer-events: auto;
 }
 
-/* Conteneur du carrousel */
 .loader-carousel {
     position: absolute;
     inset: 0;
@@ -20,15 +20,16 @@
     height: 100%;
 }
 
-/* Item du carrousel - positionnement géré par JS */
+/* Mêmes dimensions que les items du carrousel de la home ;
+   le centrage et la position sont posés par le JS */
 .loader-item {
     position: absolute;
     top: 50%;
-    transform: translateY(-50%);
-    width: 690px;
-    height: 432px;
-    will-change: transform, opacity;
+    left: 50%;
+    width: var(--carousel-item-width);
+    aspect-ratio: var(--carousel-item-ratio);
     overflow: hidden;
+    will-change: transform;
 }
 
 .loader-item img {
@@ -44,32 +45,35 @@
     pointer-events: none;
 }
 
-/* Fallback spinner */
+/* Indicateur d'attente : n'apparaît que si le chargement dure */
 .loader-spinner {
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
     width: 40px;
     height: 40px;
+    margin: -20px 0 0 -20px;
     border: 3px solid rgba(234, 232, 222, 0.1);
     border-top-color: #EAE8DE;
     border-radius: 50%;
-    animation: spin 1s linear infinite;
+    opacity: 0;
+    animation:
+        loader-spin 1s linear infinite,
+        loader-spinner-in 0.3s ease 0.6s forwards;
 }
 
-.page-loader.carousel-ready .loader-spinner {
+.page-loader.is-playing .loader-spinner {
     display: none;
 }
 
-@keyframes spin {
+@keyframes loader-spin {
     to {
-        transform: translate(-50%, -50%) rotate(360deg);
+        transform: rotate(360deg);
     }
 }
 
-/* Cacher les éléments de la page d'accueil pendant le loader */
-.home-entrance-hidden {
-    opacity: 0 !important;
-    visibility: hidden;
+@keyframes loader-spinner-in {
+    to {
+        opacity: 1;
+    }
 }

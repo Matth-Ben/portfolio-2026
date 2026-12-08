@@ -3,6 +3,7 @@
  * Interactive panel to test and modify text animation parameters
  */
 
+import '../styles/text-animation-debugger.css';
 import { cleanupTextAnimations, initTextAnimations } from './text-animations.js';
 
 class TextAnimationDebugger {
@@ -63,6 +64,7 @@ class TextAnimationDebugger {
             <div class="text-debugger-control">
               <label class="text-debugger-label">Animation</label>
               <select class="text-debugger-select" id="debugger-animation">
+                <option value="reveal">Reveal (mask)</option>
                 <option value="fade">Fade</option>
                 <option value="slideUp">Slide Up</option>
                 <option value="slideDown">Slide Down</option>

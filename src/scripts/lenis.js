@@ -4,12 +4,18 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-let lenis;
+let lenis = null;
+
+// Un seul callback de ticker pour toute la durée de vie de la page :
+// il lit la variable `lenis` courante, donc aucune fuite si l'instance change.
+const raf = (time) => lenis?.raf(time * 1000);
 
 /**
- * Initialise Lenis pour un scroll fluide
+ * Initialise Lenis pour un scroll fluide (idempotent).
  */
 export function initLenis() {
+    if (lenis) return lenis;
+
     lenis = new Lenis({
         duration: 1.2,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -22,30 +28,50 @@ export function initLenis() {
     // Synchroniser Lenis avec GSAP ScrollTrigger
     lenis.on('scroll', ScrollTrigger.update);
 
-    gsap.ticker.add((time) => {
-        lenis.raf(time * 1000);
-    });
-
+    gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
+
+    return lenis;
 }
 
 /**
  * Détruit l'instance Lenis
  */
 export function destroyLenis() {
+    if (!lenis) return;
+    gsap.ticker.remove(raf);
+    lenis.destroy();
+    lenis = null;
+}
+
+/**
+ * Scroll vers le haut de la page, sans animation.
+ */
+export function scrollToTop() {
     if (lenis) {
-        lenis.destroy();
-        lenis = null;
+        lenis.scrollTo(0, { immediate: true, force: true });
+    } else {
+        window.scrollTo(0, 0);
     }
 }
 
 /**
- * Scroll vers le haut de la page
+ * À appeler quand la hauteur du document change (entrée / sortie d'une page
+ * projet) : remet le scroll à zéro et recalcule les limites de Lenis.
  */
-export function scrollToTop() {
+export function resetScroll() {
+    window.scrollTo(0, 0);
     if (lenis) {
-        lenis.scrollTo(0, { immediate: true });
-    } else {
-        window.scrollTo(0, 0);
+        lenis.resize();
+        lenis.scrollTo(0, { immediate: true, force: true });
     }
+}
+
+/** Bloque / débloque le scroll utilisateur (pendant les transitions). */
+export function lockScroll() {
+    lenis?.stop();
+}
+
+export function unlockScroll() {
+    lenis?.start();
 }

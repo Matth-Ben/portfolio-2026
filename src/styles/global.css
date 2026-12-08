@@ -74,9 +74,181 @@ h6 {
     min-height: 1em;
 }
 
-/* Carousel mode: dark overlay on non-active slides */
+/* ==========================================
+   Pages (conteneurs Barba)
+   ========================================== */
+
+/* Chaque page est son propre contexte d'empilement : pendant une transition,
+   la nouvelle page passe entièrement au-dessus de l'ancienne, quels que
+   soient les z-index internes des deux pages. */
+[data-barba="container"] {
+    isolation: isolate;
+}
+
+/* ==========================================
+   Liens et boutons : curseur et survol
+   ========================================== */
+
+:root {
+    --hover-duration: 0.45s;
+    --hover-ease: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@layer base {
+    /* Tailwind v4 laisse le curseur par défaut sur les <button> */
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+@layer components {
+    /* Un seul interrupteur : l'élément cliquable passe `--hover` à 1, et ses
+       libellés / icônes le lisent. Pour un nouveau bouton : l'ajouter aux deux
+       listes ci-dessous, puis utiliser `--hover` dans ses enfants.
+       (Survol réservé aux pointeurs qui survolent : pas d'état collé au doigt.) */
+    @media (hover: hover) {
+        :is(.transition-link, .carousel-btn, .discover-btn, .all-projects-btn):hover {
+            --hover: 1;
+            --hover-origin: left;
+        }
+    }
+
+    :is(.transition-link, .carousel-btn, .discover-btn, .all-projects-btn):focus-visible {
+        --hover: 1;
+        --hover-origin: left;
+    }
+
+    /* Libellés : un trait se dessine sous le texte depuis la gauche et se
+       retire vers la droite. C'est un pseudo-élément : il ne touche ni au
+       `transform` ni à l'`opacity` du lien, que GSAP anime. */
+    :is(.transition-link, .carousel-btn, .discover-label, .all-projects-label) {
+        position: relative;
+    }
+
+    :is(.transition-link, .carousel-btn, .discover-label, .all-projects-label)::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: -0.3em;
+        left: 0;
+        height: 1px;
+        background: currentColor;
+        pointer-events: none;
+        transform: scaleX(var(--hover, 0));
+        transform-origin: var(--hover-origin, right) center;
+        transition: transform var(--hover-duration) var(--hover-ease);
+    }
+
+    /* Icônes : la flèche de Discover avance, le carré d'All projects pivote */
+    .discover-icon,
+    .all-projects-icon {
+        transition: transform var(--hover-duration) var(--hover-ease);
+    }
+
+    .discover-icon {
+        transform: translateX(calc(var(--hover, 0) * 0.25rem));
+    }
+
+    .all-projects-icon {
+        transform: rotate(calc(var(--hover, 0) * 90deg));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :is(.transition-link, .carousel-btn, .discover-label, .all-projects-label)::after,
+        .discover-icon,
+        .all-projects-icon {
+            transition-duration: 0.01s;
+        }
+    }
+}
+
+/* ==========================================
+   Pages sidebar (About / Contact)
+   ========================================== */
+
+:root {
+    /* Bande image latérale — lue aussi par le JS (transitions/utils.js).
+       La hauteur doit rester un pourcentage. */
+    --sidebar-width: 7.8rem;
+    --sidebar-height: 90%;
+}
+
+/* Mobile (sous le point de rupture `md` de Tailwind) : bande plus étroite */
+@media (width < 48rem) {
+    :root {
+        --sidebar-width: 4rem;
+    }
+}
+
+/* ==========================================
+   Textes animés (scripts/text-animations.js)
+   ========================================== */
+
+/* Masques de l'animation "reveal". La zone de rognage déborde un peu de la
+   ligne : avec l'interligne serré des titres, accents et jambages seraient
+   coupés. (`clip-path` plutôt que `overflow` : il accepte une marge négative
+   sans modifier la mise en page.) */
+.split-line-mask,
+.split-word-mask,
+.split-char-mask {
+    overflow: visible !important;
+    clip-path: inset(-0.1em -0.1em);
+}
+
+/* ==========================================
+   Slider de la home
+   ========================================== */
+
+:root {
+    /* Taille d'un item du carrousel — lue aussi par le JS (measureCarousel)
+       et partagée avec le loader */
+    --carousel-item-width: min(43.125rem, 78vw);
+    --carousel-item-ratio: 690 / 432;
+    --carousel-gap: 2.5rem;
+}
+
+/* Canvas WebGL : il dessine les images à l'emplacement exact des slides du
+   DOM (voir scripts/webgl/stage.js) */
+.gl-stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* WebGL actif : le canvas remplace les <img> et leurs voiles */
+.wrapperProjects.is-gl .slider-slide__mask > img,
+.wrapperProjects.is-gl .slider-slide__overlay {
+    visibility: hidden;
+}
+
+/* Mode carrousel : les slides deviennent des vignettes centrées, déplacées
+   en `x` par le JS */
+.wrapperProjects.carousel-mode .slider-slide {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: var(--carousel-item-width);
+    height: auto;
+    aspect-ratio: var(--carousel-item-ratio);
+}
+
+.wrapperProjects.carousel-mode .slider-slide:not(.active) {
+    cursor: pointer;
+}
+
+/* Sans WebGL : mêmes voile et niveaux de gris, en CSS */
+.wrapperProjects.carousel-mode:not(.is-gl) .slider-slide {
+    will-change: transform;
+}
+
 .wrapperProjects.carousel-mode .slider-slide .slider-slide__overlay {
     transition: background 0.4s ease;
+}
+
+.wrapperProjects.carousel-mode .slider-slide img {
+    transition: filter 0.4s ease;
 }
 
 .wrapperProjects.carousel-mode .slider-slide:not(.active) .slider-slide__overlay {

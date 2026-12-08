@@ -1,207 +1,270 @@
 /**
  * Text Split Animations
  *
- * Splits text into characters, words, or lines and animates them using GSAP
+ * Découpe le texte en caractères, mots ou lignes et les anime avec GSAP.
+ *
+ * Attributs lus sur chaque élément :
+ *   data-text-split      chars | words | lines             (défaut : chars)
+ *   data-text-animation  reveal | fade | slideUp | slideDown | scale
+ *   data-text-trigger    load | scroll                      (défaut : scroll)
+ *   data-text-duration   durée d'un morceau, en secondes
+ *   data-text-stagger    décalage entre deux morceaux, en secondes
+ *   data-text-delay      délai avant le début, en secondes
+ *
+ * Chaque élément découpé est conservé dans un registre : l'animation de sortie
+ * réutilise le même découpage que l'entrée.
  */
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 
-// Register GSAP plugin
 gsap.registerPlugin(SplitText);
 
-// Store active animations for cleanup
-const activeAnimations = [];
-const observers = [];
+/**
+ * Animations disponibles.
+ * - hidden / visible : état initial et état final de chaque morceau de texte
+ * - exit             : état de sortie (transition de page)
+ * - mask             : chaque morceau est placé dans un cadre qui le rogne
+ * - ease, duration, stagger : valeurs par défaut (surchargées par les attributs)
+ *
+ * Pour ajouter une animation : une entrée ici, et une option dans le
+ * débogueur (text-animation-debugger.js).
+ */
+const ANIMATIONS = {
+    // Le texte monte de derrière un masque : il n'est jamais semi-transparent,
+    // il apparaît net, morceau après morceau. La course dépasse 100 % pour
+    // sortir aussi de la marge du masque (voir `.split-*-mask` dans global.css).
+    reveal: {
+        mask: true,
+        hidden: { yPercent: 140 },
+        visible: { yPercent: 0 },
+        exit: { yPercent: -140 },
+        ease: 'expo.out',
+        exitEase: 'power3.in',
+        duration: 1.1,
+        stagger: 0.08,
+    },
+    fade: {
+        hidden: { opacity: 0 },
+        visible: { opacity: 1 },
+        exit: { opacity: 0 },
+    },
+    slideUp: {
+        hidden: { opacity: 0, y: 50 },
+        visible: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: -30 },
+    },
+    slideDown: {
+        hidden: { opacity: 0, y: -50 },
+        visible: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: 30 },
+    },
+    scale: {
+        hidden: { opacity: 0, scale: 0 },
+        visible: { opacity: 1, scale: 1 },
+        exit: { opacity: 0, scale: 0.8 },
+    },
+};
+
+const DEFAULTS = { ease: 'power2.out', exitEase: 'power2.in', duration: 0.6, stagger: 0.02 };
+
+const SPLIT_TYPES = { char: 'chars', word: 'words', line: 'lines', chars: 'chars', words: 'words', lines: 'lines' };
+
+const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/** element → { split, targets, preset, stagger, duration, delay, tween, observer, revealed } */
+const registry = new Map();
+
+// Inits en attente (polices, stabilisation du layout), par conteneur. Un nouvel
+// init, une sortie ou un nettoyage du même conteneur annule celui en attente ;
+// les autres conteneurs ne sont pas concernés (pendant une transition Barba,
+// l'ancienne page est nettoyée alors que la nouvelle attend encore son init).
+const pending = new Map(); // conteneur → jeton
 
 /**
- * Initialize text animations
+ * Initialise les animations de texte.
+ * @param {ParentNode} [root=document] - Limite la recherche à ce conteneur
+ * @param {{ delay?: number }} [options] - Délai avant les animations `load`
  */
-export const initTextAnimations = async () => {
-    // Clean up previous animations and observers
-    cleanup();
+export const initTextAnimations = async (root = document, { delay = 0 } = {}) => {
+    const scope = root || document;
+    const token = {};
+    pending.set(scope, token);
 
-    // Attendre que les polices soient chargées
+    // Le découpage en lignes dépend des polices et d'un layout stable
     await waitForFonts();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
-    // Attendre un frame supplémentaire pour que le layout soit stable
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    if (pending.get(scope) !== token) return; // annulé ou remplacé entre-temps
+    pending.delete(scope);
+    if (scope !== document && !scope.isConnected) return; // la page a déjà été quittée
 
-    // Find all elements with data-text-split attribute
-    const elements = document.querySelectorAll('[data-text-split]');
+    pruneDetached();
 
-    if (elements.length === 0) {
-        return;
-    }
+    scope.querySelectorAll('[data-text-split]').forEach((element) => {
+        if (registry.has(element)) return;
 
-    elements.forEach(element => {
-        let splitType = element.dataset.textSplit || 'chars'; // chars, words, lines
-        const animation = element.dataset.textAnimation || 'fade'; // fade, slideUp, slideDown, scale
-        const stagger = parseFloat(element.dataset.textStagger) || 0.02;
-        const duration = parseFloat(element.dataset.textDuration) || 0.6;
-        const trigger = element.dataset.textTrigger || 'scroll'; // scroll, load
-
-        // Normalize splitType (handle singular forms)
-        if (splitType === 'char') splitType = 'chars';
-        if (splitType === 'word') splitType = 'words';
-        if (splitType === 'line') splitType = 'lines';
-
-        // Validate splitType
-        if (!['chars', 'words', 'lines'].includes(splitType)) {
-            console.warn('Invalid split type:', splitType, 'for element:', element);
+        const splitType = SPLIT_TYPES[element.dataset.textSplit || 'chars'];
+        if (!splitType) {
+            console.warn('Invalid split type:', element.dataset.textSplit, 'for element:', element);
             return;
         }
 
-        // Split the text
-        const split = new SplitText(element, {
+        // Mouvement réduit demandé par l'utilisateur : un simple fondu
+        const name = prefersReducedMotion() ? 'fade' : element.dataset.textAnimation;
+        const preset = { ...DEFAULTS, ...(ANIMATIONS[name] || ANIMATIONS.fade) };
+
+        const entry = {
+            split: null,
+            targets: [],
+            preset,
+            stagger: parseFloat(element.dataset.textStagger) || preset.stagger,
+            duration: parseFloat(element.dataset.textDuration) || preset.duration,
+            delay: parseFloat(element.dataset.textDelay) || 0,
+            tween: null,
+            observer: null,
+            revealed: false,
+        };
+
+        entry.split = SplitText.create(element, {
             type: splitType,
+            mask: preset.mask ? splitType : undefined,
             linesClass: 'split-line',
             wordsClass: 'split-word',
-            charsClass: 'split-char'
+            charsClass: 'split-char',
+            // Les lignes sont redécoupées quand la largeur change (resize)
+            autoSplit: splitType === 'lines',
+            onSplit: (self) => {
+                entry.targets = self[splitType] || [];
+                // Tant que le texte n'a pas été révélé, il reste dans son état initial
+                if (!entry.revealed) gsap.set(entry.targets, preset.hidden);
+            },
         });
 
-        // Get the split elements based on type
-        let targets;
-        switch (splitType) {
-            case 'lines':
-                targets = split.lines;
-                break;
-            case 'words':
-                targets = split.words;
-                break;
-            case 'chars':
-            default:
-                targets = split.chars;
-                break;
-        }
-
-        // Check if split was successful
-        if (!targets || targets.length === 0) {
-            console.warn('SplitText failed - no elements found for type:', splitType, 'Element:', element, 'Split object:', split);
+        if (!entry.targets.length) {
+            console.warn('SplitText failed - no elements found for type:', splitType, element);
+            entry.split.revert();
             return;
         }
 
-        // Mark element as ready (makes it visible)
+        registry.set(element, entry);
+
+        // Les cibles sont masquées : l'élément lui-même peut devenir visible
         element.classList.add('split-ready');
 
-        // Set initial state based on animation type
-        const initialState = getInitialState(animation);
-        gsap.set(targets, initialState);
-
-        // Animate based on trigger type
-        if (trigger === 'load') {
-            animateText(targets, animation, stagger, duration);
+        if ((element.dataset.textTrigger || 'scroll') === 'load') {
+            reveal(entry, delay + entry.delay);
         } else {
-            // Use Intersection Observer for scroll trigger
-            setupScrollTrigger(element, targets, animation, stagger, duration);
+            observe(element, entry);
         }
-
-        // Store for cleanup
-        activeAnimations.push({ element, split });
     });
 };
 
 /**
- * Wait for fonts to be loaded (with timeout fallback)
+ * Anime la sortie des textes déjà découpés d'un conteneur.
+ * @returns {gsap.core.Timeline} timeline (thenable) de la sortie
+ */
+export function animateTextOut(container, { duration = 0.4, stagger = 0.02 } = {}) {
+    const tl = gsap.timeline();
+
+    // Un texte pas encore découpé est encore masqué : il doit le rester
+    pending.delete(container);
+
+    registry.forEach((entry, element) => {
+        if (!container.contains(element) || !entry.targets.length) return;
+
+        entry.observer?.disconnect();
+        entry.tween?.kill();
+        entry.revealed = true; // un redécoupage tardif ne doit plus rien remettre à zéro
+
+        tl.to(
+            entry.targets,
+            {
+                ...entry.preset.exit,
+                duration,
+                ease: entry.preset.exitEase,
+                overwrite: true,
+                // Le décalage total est borné : une longue ligne de caractères
+                // ne doit pas rallonger la transition de page
+                stagger: { amount: Math.min(0.2, stagger * entry.targets.length) },
+            },
+            0
+        );
+    });
+
+    return tl;
+}
+
+/**
+ * Nettoie les animations de texte.
+ * @param {ParentNode} [root] - Si fourni, ne nettoie que ce conteneur
+ */
+export function cleanupTextAnimations(root) {
+    // Annule l'init encore en attente (de ce conteneur, ou de tous)
+    if (root) pending.delete(root);
+    else pending.clear();
+
+    registry.forEach((entry, element) => {
+        if (root && !root.contains(element)) return;
+        dispose(entry);
+        entry.split?.revert();
+        element.classList.remove('split-ready');
+        registry.delete(element);
+    });
+}
+
+/** Oublie les éléments qui ont quitté le DOM (ancien conteneur Barba). */
+function pruneDetached() {
+    registry.forEach((entry, element) => {
+        if (element.isConnected) return;
+        dispose(entry);
+        entry.split?.kill?.();
+        registry.delete(element);
+    });
+}
+
+function dispose(entry) {
+    entry.observer?.disconnect();
+    entry.tween?.kill();
+    gsap.killTweensOf(entry.targets);
+}
+
+/**
+ * Attend le chargement des polices (avec un timeout de secours)
  */
 async function waitForFonts() {
-    if ('fonts' in document) {
-        try {
-            // Race between fonts.ready and 2s timeout
-            const timeout = new Promise(resolve => setTimeout(resolve, 2000));
-            await Promise.race([document.fonts.ready, timeout]);
-        } catch (error) {
-            console.warn('Font loading check failed:', error);
-        }
+    if (!('fonts' in document)) return;
+    try {
+        const timeout = new Promise((resolve) => setTimeout(resolve, 2000));
+        await Promise.race([document.fonts.ready, timeout]);
+    } catch (error) {
+        console.warn('Font loading check failed:', error);
     }
 }
 
-/**
- * Get initial state for animation type
- */
-function getInitialState(animation) {
-    switch (animation) {
-        case 'slideUp':
-            return { opacity: 0, y: 50 };
-        case 'slideDown':
-            return { opacity: 0, y: -50 };
-        case 'scale':
-            return { opacity: 0, scale: 0 };
-        case 'fade':
-        default:
-            return { opacity: 0 };
-    }
+function reveal(entry, delay = 0) {
+    entry.revealed = true;
+    entry.tween = gsap.to(entry.targets, {
+        ...entry.preset.visible,
+        duration: entry.duration,
+        stagger: entry.stagger,
+        delay,
+        ease: entry.preset.ease,
+        overwrite: true,
+    });
 }
 
-/**
- * Animate text elements
- */
-function animateText(targets, animation, stagger, duration) {
-    const animationProps = {
-        opacity: 1,
-        duration: duration,
-        stagger: stagger,
-        ease: 'power2.out'
-    };
-
-    switch (animation) {
-        case 'slideUp':
-            animationProps.y = 0;
-            break;
-        case 'slideDown':
-            animationProps.y = 0;
-            break;
-        case 'scale':
-            animationProps.scale = 1;
-            break;
-    }
-
-    return gsap.to(targets, animationProps);
-}
-
-/**
- * Setup scroll-triggered animation with Intersection Observer
- */
-function setupScrollTrigger(element, targets, animation, stagger, duration) {
-    const observer = new IntersectionObserver(
+function observe(element, entry) {
+    entry.observer = new IntersectionObserver(
         (entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    animateText(targets, animation, stagger, duration);
-                    observer.unobserve(entry.target);
-                }
-            });
+            if (!entries.some((e) => e.isIntersecting)) return;
+            entry.observer.disconnect();
+            entry.observer = null;
+            reveal(entry, entry.delay);
         },
         {
-            threshold: 0.2, // Trigger when 20% visible
-            rootMargin: '0px 0px -10% 0px' // Trigger slightly before element enters viewport
+            threshold: 0.2, // déclenche à 20 % de visibilité
+            rootMargin: '0px 0px -10% 0px',
         }
     );
-
-    observer.observe(element);
-    observers.push(observer);
-}
-
-/**
- * Cleanup animations and observers
- */
-function cleanup() {
-    // Kill all active animations
-    activeAnimations.forEach(({ split }) => {
-        if (split) {
-            split.revert();
-        }
-    });
-    activeAnimations.length = 0;
-
-    // Disconnect all observers
-    observers.forEach(observer => observer.disconnect());
-    observers.length = 0;
-}
-
-// Export cleanup for external use
-export const cleanupTextAnimations = cleanup;
-
-// Make available globally for Barba.js
-if (typeof window !== 'undefined') {
-    window.initTextAnimations = initTextAnimations;
+    entry.observer.observe(element);
 }

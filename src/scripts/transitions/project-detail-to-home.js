@@ -1,122 +1,56 @@
 import gsap from 'gsap';
-import { cleanupScrollTriggers, initPageAnimations } from '../animations.js';
-import { scrollToTop } from '../lenis.js';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { stopProjectScroll } from '../project.js';
-import {
-    hideHomeNavInfoInstant,
-    animateHomeNavInfoIn,
-} from './utils.js';
-
-// Dimensions du slide actif en mode carrousel (doit correspondre à home-slider.js)
-const CAROUSEL_WIDTH  = 43.125 * 16;               // 690 px
-const CAROUSEL_HEIGHT = CAROUSEL_WIDTH * (432 / 690); // 432 px
+import { measureCarousel } from '../home-slider.js';
+import { readSliderState } from '../slider-state.js';
+import { OVERLAY_LIGHT, outroProjectPage, prepareHomePage, introHomePage } from './utils.js';
 
 /**
  * Transition: Project Detail → Home
  *
- * Mode slider  : progress-project se referme → home slider réapparaît
- * Mode carrousel: progress-project se referme → project-bg rétrécit vers
- *                 les dimensions carrousel (visible pendant le leave) →
- *                 home s'affiche avec le carrousel déjà en place
+ * Mode slider   : le panneau se referme → l'interface de la home réapparaît
+ * Mode carrousel: le panneau se referme → le fond du projet rétrécit à la
+ *                 taille d'un slide du carrousel → la home s'affiche avec le
+ *                 carrousel déjà en place
  */
 export default {
     name: 'project-detail-to-home',
     from: { namespace: ['project-detail'] },
     to: { namespace: ['home'] },
 
-    async leave(data) {
-        const currentContainer = data.current.container;
+    async leave({ current }) {
+        const container = current.container;
+        const projectBg = container.querySelector('.project-bg');
+        const returningToCarousel = readSliderState().mode === 'carousel';
 
-        // Lit le mode AVANT l'init du slider home (le constructeur écrasera sessionStorage)
-        const savedState = JSON.parse(sessionStorage.getItem('homeSliderState') || 'null');
-        const returningToCarousel = savedState?.mode === 'carousel';
+        const tl = gsap.timeline();
 
-        // Fait disparaître le bouton Back
-        const backLink = currentContainer.querySelector('.back-link');
-        if (backLink) {
-            await gsap.to(backLink, {
-                opacity: 0,
-                y: -10,
-                duration: 0.2,
-                ease: 'power2.in',
-            });
-        }
+        // En mode slider, About / Contact restent en place : seul "Back" disparaît.
+        // En mode carrousel, la home n'affiche pas ces liens : tous disparaissent.
+        const links = container.querySelectorAll(returningToCarousel ? '.transition-link' : '.back-link');
+        tl.to(links, { opacity: 0, y: -10, duration: 0.2, ease: 'power2.in' }, 0);
 
-        stopProjectScroll();
-        cleanupScrollTriggers();
+        tl.add(outroProjectPage(container), 0.1);
 
-        const mainProject      = currentContainer.querySelector('.mainProject');
-        const progressProject  = currentContainer.querySelector('.progress-project');
-        const projectContentInner = currentContainer.querySelector('.project-content-inner');
-        const projectBg        = currentContainer.querySelector('.project-bg');
+        // L'image retrouve le voile clair de la home
+        tl.to(container.querySelectorAll('.project-bg__overlay'), { backgroundColor: OVERLAY_LIGHT, duration: 0.5, ease: 'power2.out' }, '<');
 
-        if (projectContentInner) {
-            gsap.set(projectContentInner, { clearProps: 'y' });
-        }
-
-        // Ramène mainProject à sa position initiale si l'user a scrollé
-        const targetY = window.innerHeight * 0.5 - 52;
-        if (mainProject) {
-            const currentY = gsap.getProperty(mainProject, 'y');
-            if (Math.abs(currentY - targetY) > 5) {
-                await gsap.to(mainProject, {
-                    y: targetY,
-                    duration: 0.4,
-                    ease: 'power2.inOut',
-                });
-            }
-        }
-
-        // Referme le panneau de contenu
-        if (progressProject) {
-            await gsap.to(progressProject, {
-                height: 0,
-                duration: 0.5,
-                ease: 'power2.inOut',
-            });
-        }
-
-        // Mode carrousel : anime project-bg (encore visible) vers la taille d'un slide carrousel
-        // L'astuce margin:auto + inset:0 centre l'élément pendant qu'il rétrécit
         if (returningToCarousel && projectBg) {
-            gsap.set(projectBg, { margin: 'auto' });
-            await gsap.to(projectBg, {
-                width:  CAROUSEL_WIDTH,
-                height: CAROUSEL_HEIGHT,
-                duration: 0.5,
-                ease: 'power2.inOut',
-            });
+            // `inset: 0` + `margin: auto` gardent le bloc centré pendant qu'il rétrécit
+            const { width, height } = measureCarousel(container);
+            tl.set(projectBg, { margin: 'auto' });
+            tl.to(projectBg, { width, height, duration: 0.6, ease: 'power3.inOut' }, '>-0.15');
         }
+
+        await tl;
     },
 
-    beforeEnter(data) {
-        // Cache slider + navigation-info content, mais PAS les transition-link
-        hideHomeNavInfoInstant(data.next.container);
+    beforeEnter({ next }) {
+        // Slider et infos masqués ; les liens et la ligne restent en place
+        prepareHomePage(next.container, { nav: false, line: false, section: true });
     },
 
-    async afterEnter(data) {
-        const nextContainer = data.next.container;
-
-        scrollToTop();
-
-        // Réinitialise le slider home (gère lui-même la restauration du mode carrousel)
-        const HomeSliderModule = await import('../home-slider.js');
-        const HomeSlider = HomeSliderModule.default;
-        if (HomeSlider) {
-            new HomeSlider();
-        }
-
-        // Anime l'entrée du slider + éléments navigation-info (sans les transition-link)
-        await animateHomeNavInfoIn(nextContainer);
-
-        ScrollTrigger.refresh();
-        initPageAnimations(true);
-
-        if (window.refreshTextAnimationDebugger) {
-            window.refreshTextAnimationDebugger();
-        }
-
-        console.log('✨ Transition: Project Detail → Home');
+    afterEnter({ current, next }) {
+        // Les deux lignes se superposent pendant le fondu : celle du projet s'efface
+        gsap.to(current.container.querySelectorAll('.progress-back'), { opacity: 0, duration: 0.5, ease: 'power2.out' });
+        return introHomePage(next.container, { nav: false, line: false, section: true });
     },
 };
