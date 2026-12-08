@@ -67,6 +67,25 @@ export function resetScroll() {
     }
 }
 
+/** Place le scroll à `y` sans animation (après un changement de hauteur du document). */
+export function scrollToImmediate(y) {
+    window.scrollTo(0, y);
+    if (lenis) {
+        lenis.resize();
+        lenis.scrollTo(y, { immediate: true, force: true });
+    }
+}
+
+/** Défile en douceur jusqu'à `y`, puis appelle `onComplete`. */
+export function scrollToSmooth(y, { onComplete } = {}) {
+    if (!lenis) {
+        window.scrollTo({ top: y, behavior: 'smooth' });
+        return;
+    }
+    lenis.resize();
+    lenis.scrollTo(y, { duration: 1.4, onComplete });
+}
+
 /** Bloque / débloque le scroll utilisateur (pendant les transitions). */
 export function lockScroll() {
     lenis?.stop();

@@ -1,59 +1,116 @@
 {
   "slug": "transbordeur",
   "title": "Le Transbordeur",
-  "image": "/images/transbordeur/cover.jpg",
-  "description": "Salle de concerts de la métropole lyonnaise, ouverte en 1989.",
+  "tagline": "Une salle mythique, une identité d’affiche, un agenda qui se feuillette.",
+  "category": "Culture — Salle de concerts",
+  "year": "2023",
+  "url": "https://www.transbordeur.fr",
   "agency": {
     "name": "Danka",
     "url": "https://www.danka.fr"
   },
-  "tags": [
-    "Web development",
-    "Culture"
+  "client": "Le Transbordeur, Villeurbanne",
+  "role": "Développeur front",
+  "services": [
+    "Intégration",
+    "Développement front-end",
+    "Animations"
   ],
-  "url": "https://www.transbordeur.fr",
-  "cover": {
-    "image": "/images/transbordeur/cover.jpg",
-    "title": "Le Transbordeur : Accueil : hero typographique « Music Pop-Culture since 1989 » sur fond jaune"
+  "image": "/images/transbordeur/hero.jpg",
+  "intro": "Depuis 1989, le Transbordeur fait vibrer la métropole lyonnaise dans un ancien bâtiment industriel. Le site devait transmettre cette énergie tout en restant un outil efficace pour trouver une date et réserver.",
+  "chapters": [
+    {
+      "title": "Contexte",
+      "text": [
+        "Concerts, soirées du Club Transbo, archives, privatisations : la salle publie beaucoup et s’adresse à des publics très différents. Le site précédent ne reflétait plus l’image d’un lieu qui a accueilli des générations d’artistes."
+      ]
+    },
+    {
+      "title": "Approche",
+      "text": [
+        "La direction artistique s’inspire des affiches de concert : un duo jaune crème et vert canard, des photos passées en bichromie, une typographie très grasse en capitales et des bandeaux qui défilent.",
+        "Côté front, l’enjeu était de garder ce rendu expressif fluide sur tous les écrans : loader, marquees, images inclinées et un agenda filtrable par genre, consultable par spectacle ou par artiste."
+      ]
+    },
+    {
+      "title": "Résultat",
+      "text": [
+        "Un site qui a la personnalité d’une affiche, avec la billetterie toujours à portée de main et des contenus éditoriaux (reports photo, histoire de la salle, playlist) qui prolongent l’expérience."
+      ]
+    }
+  ],
+  "highlight": "Music × Pop-culture depuis 1989.",
+  "theme": {
+    "background": "#105655",
+    "foreground": "#ffffff"
   },
-  "meta": [
-    {
-      "label": "Client",
-      "value": "Salle de concerts, Villeurbanne"
-    },
-    {
-      "label": "Rôle",
-      "value": "Développeur front"
-    },
-    {
-      "label": "Année",
-      "value": "2023"
-    }
-  ],
-  "intro": [
-    "Installé depuis 1989 dans un ancien bâtiment industriel de Villeurbanne, le Transbordeur est l'une des grandes salles de musiques actuelles de la région lyonnaise, avec ses concerts et les soirées du Club Transbo.",
-    "Le site joue la carte de l'affiche : un duo jaune crème et vert canard, des photos d'artistes en bichromie, une typographie très grasse en capitales et des bandeaux qui défilent. L'agenda se parcourt mois par mois, par spectacle ou par artiste, avec des filtres par genre et la billetterie toujours à portée de main."
-  ],
-  "gallery": [
-    {
-      "src": "/images/transbordeur/01.jpg",
-      "alt": "Accueil : bandeau défilant « À venir » et cartes concerts en bichromie"
-    },
-    {
-      "src": "/images/transbordeur/02.jpg",
-      "alt": "Page Agenda : titre XXL et photo de concert inclinée"
-    },
-    {
-      "src": "/images/transbordeur/03.jpg",
-      "alt": "Agenda : liste par mois, bascule Spectacles/Artistes et bouton Filtrer"
-    },
-    {
-      "src": "/images/transbordeur/transbo-event.png",
-      "alt": "Le Transbordeur : carte événement"
-    },
-    {
-      "src": "/images/transbordeur/transbo-contact.png",
-      "alt": "Le Transbordeur : formulaire de contact"
-    }
-  ]
+  "identity": {
+    "colors": [
+      {
+        "name": "Fond",
+        "hex": "#fff4ae",
+        "on": "#111111"
+      },
+      {
+        "name": "Texte",
+        "hex": "#105655",
+        "on": "#ffffff"
+      },
+      {
+        "name": "Accent",
+        "hex": "#000000",
+        "on": "#ffffff"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Titres",
+        "name": "Jost"
+      }
+    ]
+  },
+  "media": {
+    "photos": [
+      {
+        "src": "/images/transbordeur/hero.jpg",
+        "alt": "Guitariste de dos face au public lors d'un concert en plein air, guirlandes de fanions colorées (page Nos projets)"
+      },
+      {
+        "src": "/images/transbordeur/photo-01.jpg",
+        "alt": "Photo noir et blanc d'un artiste électro sur scène dans les faisceaux de lumière, foule au premier plan (page Wall of fame)"
+      },
+      {
+        "src": "/images/transbordeur/photo-02.jpg",
+        "alt": "La grande salle pleine pendant le concert de Soulwax (janvier 2024), vue depuis le fond de la fosse (photo Brice Robert)"
+      }
+    ],
+    "browser": [
+      {
+        "src": "/images/transbordeur/cover.jpg",
+        "alt": "Le Transbordeur : Accueil : hero typographique « Music Pop-Culture since 1989 » sur fond jaune"
+      },
+      {
+        "src": "/images/transbordeur/02.jpg",
+        "alt": "Page Agenda : titre XXL et photo de concert inclinée"
+      },
+      {
+        "src": "/images/transbordeur/01.jpg",
+        "alt": "Accueil : bandeau défilant « À venir » et cartes concerts en bichromie"
+      },
+      {
+        "src": "/images/transbordeur/03.jpg",
+        "alt": "Agenda : liste par mois, bascule Spectacles/Artistes et bouton Filtrer"
+      }
+    ],
+    "mobile": [
+      {
+        "src": "/images/transbordeur/mobile-01.jpg",
+        "alt": "Le Transbordeur sur mobile, écran 1"
+      },
+      {
+        "src": "/images/transbordeur/mobile-02.jpg",
+        "alt": "Le Transbordeur sur mobile, écran 2"
+      }
+    ]
+  }
 }

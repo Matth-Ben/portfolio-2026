@@ -10,6 +10,7 @@ import projectDetailToAbout from './transitions/project-detail-to-about.js';
 import projectDetailToContact from './transitions/project-detail-to-contact.js';
 import aboutToProjectDetail from './transitions/about-to-project-detail.js';
 import contactToProjectDetail from './transitions/contact-to-project-detail.js';
+import projectToProject from './transitions/project-to-project.js';
 import defaultTransition from './transitions/default.js';
 
 import { cleanupScrollTriggers, initPageContent } from './animations.js';
@@ -49,6 +50,7 @@ export function initBarba() {
             projectDetailToContact,
             aboutToProjectDetail,
             contactToProjectDetail,
+            projectToProject,
             defaultTransition,
         ],
     });

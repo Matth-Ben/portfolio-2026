@@ -1,51 +1,115 @@
 {
   "slug": "musee-plaisance",
   "title": "Musée de la Plaisance",
-  "image": "/images/musee-plaisance/cover.jpg",
-  "description": "Musée virtuel de l'histoire de la plaisance, par la Beneteau Foundation.",
+  "tagline": "Soixante-dix ans de plaisance, à explorer en ligne.",
+  "category": "Patrimoine — Musée virtuel",
+  "year": "2025",
+  "url": "https://museedelaplaisance.com",
   "agency": {
     "name": "Danka",
     "url": "https://www.danka.fr"
   },
-  "tags": [
-    "Web development",
-    "Patrimoine"
+  "client": "Beneteau Foundation",
+  "role": "Développeur front (site principal)",
+  "services": [
+    "Intégration",
+    "Développement front-end",
+    "Animations"
   ],
-  "url": "https://museedelaplaisance.com",
-  "cover": {
-    "image": "/images/musee-plaisance/cover.jpg",
-    "title": "Musée de la Plaisance : Accueil : hero vidéo « Embarquez pour un voyage à travers l'histoire de la plaisance »"
+  "image": "/images/musee-plaisance/hero.jpg",
+  "intro": "Porté par la Beneteau Foundation, le Musée de la Plaisance est un musée entièrement en ligne qui raconte l’histoire de la plaisance en France, des années 1950 à nos jours. J’ai développé le site principal.",
+  "chapters": [
+    {
+      "title": "Contexte",
+      "text": [
+        "Pas de murs ni de vitrines : tout le musée tient dans le site. Il fallait donner envie d’explorer des récits, des portraits et des archives, en français et en anglais."
+      ]
+    },
+    {
+      "title": "Approche",
+      "text": [
+        "Une ambiance maritime en bleu marine et blanc, une vidéo d’ouverture qui mêle archives et images actuelles, et des récits filtrables par thème (bateaux, expériences, portraits), complétés de podcasts."
+      ]
+    },
+    {
+      "title": "Résultat",
+      "text": [
+        "Un musée qui se visite comme un magazine, relié à une timeline immersive en 3D développée par une autre équipe."
+      ]
+    }
+  ],
+  "highlight": "Embarquez pour un voyage dans l’histoire de la plaisance.",
+  "theme": {
+    "background": "#001c45",
+    "foreground": "#ffffff"
   },
-  "meta": [
-    {
-      "label": "Client",
-      "value": "Beneteau Foundation"
-    },
-    {
-      "label": "Rôle",
-      "value": "Développeur front (site principal)"
-    },
-    {
-      "label": "Année",
-      "value": "2025"
-    }
-  ],
-  "intro": [
-    "Porté par la Beneteau Foundation, le Musée de la Plaisance est un musée entièrement en ligne consacré à l'histoire de la plaisance en France, des années 1950 à nos jours.",
-    "Le site s'ouvre sur une vidéo mêlant archives et images actuelles, dans une ambiance bleu marine. Les récits (bateaux, expériences, portraits) se filtrent par thème et sont complétés de podcasts ; une timeline immersive en 3D, sur un océan de particules, retrace les grandes dates."
-  ],
-  "gallery": [
-    {
-      "src": "/images/musee-plaisance/01.jpg",
-      "alt": "Page Récits : filtres et cartes d'articles"
-    },
-    {
-      "src": "/images/musee-plaisance/02.jpg",
-      "alt": "Timeline : écran d'entrée « Découvrir la plaisance » sur océan de particules"
-    },
-    {
-      "src": "/images/musee-plaisance/03.jpg",
-      "alt": "Timeline 3D : années et événements sur un océan de particules"
-    }
-  ]
+  "identity": {
+    "colors": [
+      {
+        "name": "Fond",
+        "hex": "#ffffff",
+        "on": "#111111"
+      },
+      {
+        "name": "Texte",
+        "hex": "#001c45",
+        "on": "#ffffff"
+      },
+      {
+        "name": "Accent",
+        "hex": "#000019",
+        "on": "#ffffff"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Titres",
+        "name": "TWK Lausanne"
+      }
+    ]
+  },
+  "media": {
+    "photos": [
+      {
+        "src": "/images/musee-plaisance/hero.jpg",
+        "alt": "Voilier blanc au mouillage dans une crique turquoise, annexe pneumatique à l'arrière, rochers au premier plan (récit « 40 ans d'Oceanis »)"
+      },
+      {
+        "src": "/images/musee-plaisance/photo-01.jpg",
+        "alt": "Vue aérienne d'un bateau traçant son sillage sur une mer sombre et scintillante (page À propos)"
+      },
+      {
+        "src": "/images/musee-plaisance/photo-02.jpg",
+        "alt": "Photo d'archive noir et blanc d'un runabout classique en acajou de Guido Abbate sur l'eau (récit sur la dynastie Abbate)"
+      }
+    ],
+    "browser": [
+      {
+        "src": "/images/musee-plaisance/cover.jpg",
+        "alt": "Musée de la Plaisance : Accueil : hero vidéo « Embarquez pour un voyage à travers l'histoire de la plaisance »"
+      },
+      {
+        "src": "/images/musee-plaisance/02.jpg",
+        "alt": "Timeline : écran d'entrée « Découvrir la plaisance » sur océan de particules"
+      },
+      {
+        "src": "/images/musee-plaisance/01.jpg",
+        "alt": "Page Récits : filtres et cartes d'articles"
+      },
+      {
+        "src": "/images/musee-plaisance/03.jpg",
+        "alt": "Timeline 3D : années et événements sur un océan de particules"
+      }
+    ],
+    "mobile": [
+      {
+        "src": "/images/musee-plaisance/mobile-01.jpg",
+        "alt": "Musée de la Plaisance sur mobile, écran 1"
+      },
+      {
+        "src": "/images/musee-plaisance/mobile-02.jpg",
+        "alt": "Musée de la Plaisance sur mobile, écran 2"
+      }
+    ]
+  }
 }

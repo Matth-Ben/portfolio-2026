@@ -1,51 +1,115 @@
 {
   "slug": "theatre-chaillot",
   "title": "Chaillot",
-  "image": "/images/theatre-chaillot/cover.jpg",
-  "description": "Théâtre national de la Danse, au Palais de Chaillot à Paris.",
+  "tagline": "Le Théâtre national de la Danse, mis en page comme une affiche.",
+  "category": "Culture — Théâtre national",
+  "year": "2023",
+  "url": "https://theatre-chaillot.fr/fr",
   "agency": {
     "name": "Danka",
     "url": "https://www.danka.fr"
   },
-  "tags": [
-    "Web development",
-    "Culture"
+  "client": "Chaillot – Théâtre national de la Danse, Paris",
+  "role": "Développeur front",
+  "services": [
+    "Intégration",
+    "Développement front-end",
+    "Animations"
   ],
-  "url": "https://theatre-chaillot.fr/fr",
-  "cover": {
-    "image": "/images/theatre-chaillot/cover.jpg",
-    "title": "Chaillot : Accueil : hero vidéo avec logotype violet « chaillot danse »"
+  "image": "/images/theatre-chaillot/hero.jpg",
+  "intro": "Installé au Palais de Chaillot, face à la tour Eiffel, le Théâtre national de la Danse programme spectacles, créations, rencontres et visites tout au long de la saison.",
+  "chapters": [
+    {
+      "title": "Contexte",
+      "text": [
+        "Une institution aux nombreuses missions (création, accueil d’artistes, mécénat, archives) et une programmation qu’on doit pouvoir trier par date, lieu, public ou accessibilité."
+      ]
+    },
+    {
+      "title": "Approche",
+      "text": [
+        "Noir, blanc et violet électrique, un logotype géant sur vidéo plein écran et des titres immenses : chaque spectacle est présenté comme une affiche. Un méga-menu organise les nombreuses rubriques sans alourdir la navigation."
+      ]
+    },
+    {
+      "title": "Résultat",
+      "text": [
+        "Un site à la hauteur d’une scène nationale, expressif dans sa forme et précis dans l’usage, de la découverte d’un spectacle à la réservation."
+      ]
+    }
+  ],
+  "highlight": "La danse en grand format.",
+  "theme": {
+    "background": "#6e46ff",
+    "foreground": "#ffffff"
   },
-  "meta": [
-    {
-      "label": "Client",
-      "value": "Théâtre national de la Danse, Paris"
-    },
-    {
-      "label": "Rôle",
-      "value": "Développeur front"
-    },
-    {
-      "label": "Année",
-      "value": "2023"
-    }
-  ],
-  "intro": [
-    "Chaillot, Théâtre national de la Danse, programme spectacles, créations, rencontres et visites au Palais de Chaillot, face à la tour Eiffel.",
-    "Le site s'ouvre sur une vidéo plein écran et un logotype géant. En noir, blanc et violet électrique, il met en page chaque spectacle comme une affiche, avec des titres immenses. La programmation se filtre par date, type, lieu, accessibilité et public, et un méga-menu donne accès aux nombreuses rubriques de l'institution."
-  ],
-  "gallery": [
-    {
-      "src": "/images/theatre-chaillot/01.jpg",
-      "alt": "Accueil : section « À l'affiche » avec bouton Réserver"
-    },
-    {
-      "src": "/images/theatre-chaillot/02.jpg",
-      "alt": "Page Programmation saison 26→27 et filtres"
-    },
-    {
-      "src": "/images/theatre-chaillot/03.jpg",
-      "alt": "Fiche spectacle : Angelin Preljocaj, « Impressions »"
-    }
-  ]
+  "identity": {
+    "colors": [
+      {
+        "name": "Fond",
+        "hex": "#ffffff",
+        "on": "#111111"
+      },
+      {
+        "name": "Texte",
+        "hex": "#000000",
+        "on": "#ffffff"
+      },
+      {
+        "name": "Accent",
+        "hex": "#6e46ff",
+        "on": "#ffffff"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Titres",
+        "name": "Supreme"
+      }
+    ]
+  },
+  "media": {
+    "photos": [
+      {
+        "src": "/images/theatre-chaillot/hero.jpg",
+        "alt": "Silhouette d'une danseuse en mouvement, cheveux au vent, devant la tour Eiffel dans un camaïeu violet (photo ldscarla)"
+      },
+      {
+        "src": "/images/theatre-chaillot/photo-01.jpg",
+        "alt": "Danseurs sur un plateau sombre : un duo en portée et une danseuse en costume de fils au premier plan flou (photo Rahi Rezvani)"
+      },
+      {
+        "src": "/images/theatre-chaillot/photo-02.jpg",
+        "alt": "Battle de breakdance vue d'en haut : un danseur au centre d'un cercle de spectateurs dans la pénombre (Chill City / Breakleague)"
+      }
+    ],
+    "browser": [
+      {
+        "src": "/images/theatre-chaillot/cover.jpg",
+        "alt": "Chaillot : Accueil : hero vidéo avec logotype violet « chaillot danse »"
+      },
+      {
+        "src": "/images/theatre-chaillot/02.jpg",
+        "alt": "Page Programmation saison 26→27 et filtres"
+      },
+      {
+        "src": "/images/theatre-chaillot/01.jpg",
+        "alt": "Accueil : section « À l'affiche » avec bouton Réserver"
+      },
+      {
+        "src": "/images/theatre-chaillot/03.jpg",
+        "alt": "Fiche spectacle : Angelin Preljocaj, « Impressions »"
+      }
+    ],
+    "mobile": [
+      {
+        "src": "/images/theatre-chaillot/mobile-01.jpg",
+        "alt": "Chaillot sur mobile, écran 1"
+      },
+      {
+        "src": "/images/theatre-chaillot/mobile-02.jpg",
+        "alt": "Chaillot sur mobile, écran 2"
+      }
+    ]
+  }
 }
