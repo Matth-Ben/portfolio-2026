@@ -35,49 +35,64 @@
     },
     "projects": [
         {
-            "title": "Le Théâtre Chaillot",
-            "slug": "theatre-chaillot",
-            "image": "/images/chaillot/e242fbc5805242d87b1ede75387c2de2d13c0fbd_3908f48bc3.png"
-        },
-        {
-            "title": "La Maison de la Musique de Nanterre",
-            "slug": "maison-musique-nanterre",
-            "image": "/images/mmn/4c1f8b62082f71522a953fd320b98f507884257a_00e7ba5f85.png"
+            "title": "Le Transbordeur",
+            "slug": "transbordeur",
+            "image": "/images/transbordeur/cover.jpg"
         },
         {
             "title": "Danka",
             "slug": "danka",
-            "image": "/images/margot/b2408c99c0ca5d53ad9d1107998b752bc0a4dc6a_422be1343e.jpg"
+            "image": "/images/danka/cover.jpg"
         },
         {
-            "title": "IFCV",
-            "slug": "ifcv",
-            "image": "/images/chaillot/e242fbc5805242d87b1ede75387c2de2d13c0fbd_3908f48bc3.png"
+            "title": "Vivlio",
+            "slug": "vivlio",
+            "image": "/images/vivlio/cover.jpg"
         },
         {
-            "title": "Transbordeur",
-            "slug": "transbordeur",
-            "image": "/images/mmn/4c1f8b62082f71522a953fd320b98f507884257a_00e7ba5f85.png"
-        },
-        {
-            "title": "SGH",
-            "slug": "sgh",
-            "image": "/images/margot/b2408c99c0ca5d53ad9d1107998b752bc0a4dc6a_422be1343e.jpg"
-        },
-        {
-            "title": "Musée de la Plaisance",
-            "slug": "musee-plaisance",
-            "image": "/images/chaillot/e242fbc5805242d87b1ede75387c2de2d13c0fbd_3908f48bc3.png"
+            "title": "Les Étoiles",
+            "slug": "etoile-paris",
+            "image": "/images/etoile-paris/cover.jpg"
         },
         {
             "title": "Rivière Drôme",
             "slug": "riviere-drome",
-            "image": "/images/mmn/4c1f8b62082f71522a953fd320b98f507884257a_00e7ba5f85.png"
+            "image": "/images/riviere-drome/cover.jpg"
         },
         {
-            "title": "Étoile Paris",
-            "slug": "etoile-paris",
-            "image": "/images/margot/b2408c99c0ca5d53ad9d1107998b752bc0a4dc6a_422be1343e.jpg"
+            "title": "Maison de la musique de Nanterre",
+            "slug": "maison-musique-nanterre",
+            "image": "/images/maison-musique-nanterre/cover.jpg"
+        },
+        {
+            "title": "Chaillot",
+            "slug": "theatre-chaillot",
+            "image": "/images/theatre-chaillot/cover.jpg"
+        },
+        {
+            "title": "Ensemble Aedes",
+            "slug": "ensemble-aedes",
+            "image": "/images/ensemble-aedes/cover.jpg"
+        },
+        {
+            "title": "Ramène l'essentiel",
+            "slug": "ramene-lessentiel",
+            "image": "/images/ramene-lessentiel/cover.jpg"
+        },
+        {
+            "title": "M&F Expert",
+            "slug": "mf-expert-antipoux",
+            "image": "/images/mf-expert-antipoux/cover.jpg"
+        },
+        {
+            "title": "Musée de la Plaisance",
+            "slug": "musee-plaisance",
+            "image": "/images/musee-plaisance/cover.jpg"
+        },
+        {
+            "title": "Planétarium de Vaulx-en-Velin",
+            "slug": "planetarium-vaulx-en-velin",
+            "image": "/images/planetarium-vaulx-en-velin/cover.jpg"
         }
     ]
 }

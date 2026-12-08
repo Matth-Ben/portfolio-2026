@@ -1,0 +1,51 @@
+{
+  "slug": "theatre-chaillot",
+  "title": "Chaillot",
+  "image": "/images/theatre-chaillot/cover.jpg",
+  "description": "Théâtre national de la Danse, au Palais de Chaillot à Paris.",
+  "agency": {
+    "name": "Danka",
+    "url": "https://www.danka.fr"
+  },
+  "tags": [
+    "Web development",
+    "Culture"
+  ],
+  "url": "https://theatre-chaillot.fr/fr",
+  "cover": {
+    "image": "/images/theatre-chaillot/cover.jpg",
+    "title": "Chaillot : Accueil : hero vidéo avec logotype violet « chaillot danse »"
+  },
+  "meta": [
+    {
+      "label": "Client",
+      "value": "Théâtre national de la Danse, Paris"
+    },
+    {
+      "label": "Rôle",
+      "value": "Développeur front"
+    },
+    {
+      "label": "Année",
+      "value": "2023"
+    }
+  ],
+  "intro": [
+    "Chaillot, Théâtre national de la Danse, programme spectacles, créations, rencontres et visites au Palais de Chaillot, face à la tour Eiffel.",
+    "Le site s'ouvre sur une vidéo plein écran et un logotype géant. En noir, blanc et violet électrique, il met en page chaque spectacle comme une affiche, avec des titres immenses. La programmation se filtre par date, type, lieu, accessibilité et public, et un méga-menu donne accès aux nombreuses rubriques de l'institution."
+  ],
+  "gallery": [
+    {
+      "src": "/images/theatre-chaillot/01.jpg",
+      "alt": "Accueil : section « À l'affiche » avec bouton Réserver"
+    },
+    {
+      "src": "/images/theatre-chaillot/02.jpg",
+      "alt": "Page Programmation saison 26→27 et filtres"
+    },
+    {
+      "src": "/images/theatre-chaillot/03.jpg",
+      "alt": "Fiche spectacle : Angelin Preljocaj, « Impressions »"
+    }
+  ]
+}

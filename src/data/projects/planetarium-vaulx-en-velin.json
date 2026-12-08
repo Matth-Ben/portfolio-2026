@@ -1,0 +1,47 @@
+{
+  "slug": "planetarium-vaulx-en-velin",
+  "title": "Planétarium de Vaulx-en-Velin",
+  "image": "/images/planetarium-vaulx-en-velin/cover.jpg",
+  "description": "Dôme de projection à 360° et culture scientifique depuis 1995.",
+  "agency": {
+    "name": "Danka",
+    "url": "https://www.danka.fr"
+  },
+  "tags": [
+    "Web development",
+    "Sciences"
+  ],
+  "url": "https://www.planetariumvv.com",
+  "cover": {
+    "image": "/images/planetarium-vaulx-en-velin/cover.jpg",
+    "title": "Planétarium de Vaulx-en-Velin : Accueil : hero vidéo « Cap sur l'Univers ! »"
+  },
+  "meta": [
+    {
+      "label": "Client",
+      "value": "Ville de Vaulx-en-Velin"
+    },
+    {
+      "label": "Rôle",
+      "value": "Développeur front"
+    },
+    {
+      "label": "Année",
+      "value": "2025"
+    }
+  ],
+  "intro": [
+    "Inauguré en 1995, le Planétarium de Vaulx-en-Velin propose des séances immersives sous un dôme numérique à 360°, des expositions, un observatoire et une offre éducative.",
+    "Sur fond noir constellé d'étoiles, le site met en avant les séances du moment dans un carrousel, affiche en direct si le lieu est ouvert, et permet de filtrer les séances par âge. Des parcours dédiés guident familles, enseignants, groupes et entreprises."
+  ],
+  "gallery": [
+    {
+      "src": "/images/planetarium-vaulx-en-velin/01.jpg",
+      "alt": "Accueil : carrousel des séances sur fond étoilé"
+    },
+    {
+      "src": "/images/planetarium-vaulx-en-velin/02.jpg",
+      "alt": "Page Séances immersives : filtres par âge et grille de séances"
+    }
+  ]
+}

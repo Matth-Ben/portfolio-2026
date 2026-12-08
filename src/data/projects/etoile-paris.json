@@ -1,0 +1,51 @@
+{
+  "slug": "etoile-paris",
+  "title": "Les Étoiles",
+  "image": "/images/etoile-paris/cover.jpg",
+  "description": "Ancien théâtre parisien devenu club et salle de concerts.",
+  "agency": {
+    "name": "Danka",
+    "url": "https://www.danka.fr"
+  },
+  "tags": [
+    "Web development",
+    "Clubbing"
+  ],
+  "url": "https://www.etoiles.paris",
+  "cover": {
+    "image": "/images/etoile-paris/cover.jpg",
+    "title": "Les Étoiles : Accueil : hero vidéo rouge « Brillez sous les étoiles »"
+  },
+  "meta": [
+    {
+      "label": "Client",
+      "value": "Club et salle de concerts, Paris 10e"
+    },
+    {
+      "label": "Rôle",
+      "value": "Développeur front"
+    },
+    {
+      "label": "Année",
+      "value": "2025"
+    }
+  ],
+  "intro": [
+    "Les Étoiles, ancien théâtre du 10e arrondissement de Paris, est devenu un lieu hybride entre club et concerts live, avec des soirées récurrentes et une programmation très variée.",
+    "Le site adopte une ambiance nocturne : vidéos de fête en rouge et bleu, aplats lavande et typographie condensée très grasse façon affiche. On y trouve les événements à venir, un agenda par mois avec filtres et une galerie où les titres se superposent aux médias."
+  ],
+  "gallery": [
+    {
+      "src": "/images/etoile-paris/01.jpg",
+      "alt": "Accueil : section « Les événements à venir » sur fond lavande"
+    },
+    {
+      "src": "/images/etoile-paris/02.jpg",
+      "alt": "Page Agenda : titre XXL, bouton Filtrer et mois en cours"
+    },
+    {
+      "src": "/images/etoile-paris/03.jpg",
+      "alt": "Page Galerie : titre sur fond noir et médias décalés"
+    }
+  ]
+}

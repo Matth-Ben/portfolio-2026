@@ -1,0 +1,49 @@
+{
+  "slug": "mf-expert-antipoux",
+  "title": "M&F Expert",
+  "image": "/images/mf-expert-antipoux/cover.jpg",
+  "description": "Espace anti-poux à Viriat, dans l'Ain.",
+  "agency": null,
+  "tags": [
+    "Web development",
+    "Art direction",
+    "Commerce local"
+  ],
+  "url": "https://mfexpert-antipoux.fr",
+  "cover": {
+    "image": "/images/mf-expert-antipoux/cover.jpg",
+    "title": "M&F Expert : Accueil : hero « M&F Expert, Espace anti-poux »"
+  },
+  "meta": [
+    {
+      "label": "Client",
+      "value": "Espace anti-poux, Viriat (Ain)"
+    },
+    {
+      "label": "Rôle",
+      "value": "Développeur front et DA"
+    },
+    {
+      "label": "Année",
+      "value": "2026"
+    }
+  ],
+  "intro": [
+    "M&F Expert est un espace anti-poux qui propose un traitement manuel et mécanique, sans produits chimiques, pour les enfants comme pour les parents.",
+    "Le site adopte une palette chaleureuse bordeaux, kaki et beige rosé, avec des titres en serif contrastée et des sous-titres manuscrits. Il présente les prestations, la méthode en quatre étapes et des conseils, avec des appels à l'action pour appeler ou poser une question."
+  ],
+  "gallery": [
+    {
+      "src": "/images/mf-expert-antipoux/01.jpg",
+      "alt": "Accueil : cartes des prestations"
+    },
+    {
+      "src": "/images/mf-expert-antipoux/02.jpg",
+      "alt": "Accueil : méthode en quatre étapes"
+    },
+    {
+      "src": "/images/mf-expert-antipoux/03.jpg",
+      "alt": "Page Nos prestations : en-tête et cartes"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "slug": "musee-plaisance",
+  "title": "Musée de la Plaisance",
+  "image": "/images/musee-plaisance/cover.jpg",
+  "description": "Musée virtuel de l'histoire de la plaisance, par la Beneteau Foundation.",
+  "agency": {
+    "name": "Danka",
+    "url": "https://www.danka.fr"
+  },
+  "tags": [
+    "Web development",
+    "Patrimoine"
+  ],
+  "url": "https://museedelaplaisance.com",
+  "cover": {
+    "image": "/images/musee-plaisance/cover.jpg",
+    "title": "Musée de la Plaisance : Accueil : hero vidéo « Embarquez pour un voyage à travers l'histoire de la plaisance »"
+  },
+  "meta": [
+    {
+      "label": "Client",
+      "value": "Beneteau Foundation"
+    },
+    {
+      "label": "Rôle",
+      "value": "Développeur front (site principal)"
+    },
+    {
+      "label": "Année",
+      "value": "2025"
+    }
+  ],
+  "intro": [
+    "Porté par la Beneteau Foundation, le Musée de la Plaisance est un musée entièrement en ligne consacré à l'histoire de la plaisance en France, des années 1950 à nos jours.",
+    "Le site s'ouvre sur une vidéo mêlant archives et images actuelles, dans une ambiance bleu marine. Les récits (bateaux, expériences, portraits) se filtrent par thème et sont complétés de podcasts ; une timeline immersive en 3D, sur un océan de particules, retrace les grandes dates."
+  ],
+  "gallery": [
+    {
+      "src": "/images/musee-plaisance/01.jpg",
+      "alt": "Page Récits : filtres et cartes d'articles"
+    },
+    {
+      "src": "/images/musee-plaisance/02.jpg",
+      "alt": "Timeline : écran d'entrée « Découvrir la plaisance » sur océan de particules"
+    },
+    {
+      "src": "/images/musee-plaisance/03.jpg",
+      "alt": "Timeline 3D : années et événements sur un océan de particules"
+    }
+  ]
+}

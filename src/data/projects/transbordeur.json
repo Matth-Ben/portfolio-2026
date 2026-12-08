@@ -1,0 +1,59 @@
+{
+  "slug": "transbordeur",
+  "title": "Le Transbordeur",
+  "image": "/images/transbordeur/cover.jpg",
+  "description": "Salle de concerts de la métropole lyonnaise, ouverte en 1989.",
+  "agency": {
+    "name": "Danka",
+    "url": "https://www.danka.fr"
+  },
+  "tags": [
+    "Web development",
+    "Culture"
+  ],
+  "url": "https://www.transbordeur.fr",
+  "cover": {
+    "image": "/images/transbordeur/cover.jpg",
+    "title": "Le Transbordeur : Accueil : hero typographique « Music Pop-Culture since 1989 » sur fond jaune"
+  },
+  "meta": [
+    {
+      "label": "Client",
+      "value": "Salle de concerts, Villeurbanne"
+    },
+    {
+      "label": "Rôle",
+      "value": "Développeur front"
+    },
+    {
+      "label": "Année",
+      "value": "2023"
+    }
+  ],
+  "intro": [
+    "Installé depuis 1989 dans un ancien bâtiment industriel de Villeurbanne, le Transbordeur est l'une des grandes salles de musiques actuelles de la région lyonnaise, avec ses concerts et les soirées du Club Transbo.",
+    "Le site joue la carte de l'affiche : un duo jaune crème et vert canard, des photos d'artistes en bichromie, une typographie très grasse en capitales et des bandeaux qui défilent. L'agenda se parcourt mois par mois, par spectacle ou par artiste, avec des filtres par genre et la billetterie toujours à portée de main."
+  ],
+  "gallery": [
+    {
+      "src": "/images/transbordeur/01.jpg",
+      "alt": "Accueil : bandeau défilant « À venir » et cartes concerts en bichromie"
+    },
+    {
+      "src": "/images/transbordeur/02.jpg",
+      "alt": "Page Agenda : titre XXL et photo de concert inclinée"
+    },
+    {
+      "src": "/images/transbordeur/03.jpg",
+      "alt": "Agenda : liste par mois, bascule Spectacles/Artistes et bouton Filtrer"
+    },
+    {
+      "src": "/images/transbordeur/transbo-event.png",
+      "alt": "Le Transbordeur : carte événement"
+    },
+    {
+      "src": "/images/transbordeur/transbo-contact.png",
+      "alt": "Le Transbordeur : formulaire de contact"
+    }
+  ]
+}

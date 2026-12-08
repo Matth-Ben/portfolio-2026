@@ -1,0 +1,122 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import ProjectBackground from '../components/ProjectBackground.astro';
+
+/**
+ * Page projet générique : une page par fichier `src/data/projects/<slug>.json`.
+ * Pour ajouter un projet, il suffit d'ajouter son fichier de données (et ses
+ * images dans `public/images/<slug>/`) ; pour le faire apparaître dans le
+ * slider de la home, l'ajouter aussi à `home-data.json` avec le même slug.
+ */
+export function getStaticPaths() {
+    const files = import.meta.glob('../data/projects/*.json', { eager: true });
+    return Object.values(files).map((file) => {
+        const project = file.default;
+        return { params: { slug: project.slug }, props: { project } };
+    });
+}
+
+const { project } = Astro.props;
+const { title, agency, tags = [], description, cover, intro = [], meta = [], gallery = [], url } = project;
+
+// Mise en page de la galerie : alternance de largeurs, la dernière image en pleine largeur
+const SPANS = ['md:col-span-4', 'md:col-span-8', 'md:col-span-8', 'md:col-span-4'];
+const spanFor = (index) =>
+    gallery[index].wide || (index === gallery.length - 1 && gallery.length % 2 === 1)
+        ? 'md:col-span-12'
+        : SPANS[index % SPANS.length];
+---
+
+<MainLayout title={`Projet : ${title} - BENOIT Matthias`} namespace="project-detail">
+    <!-- Hero Section (fixed pour le scroll géré par GSAP) -->
+    <section class="mainProject fixed z-10 w-full h-dvh top-0 left-0 overflow-hidden">
+      <nav class="relative px-4 md:px-5 py-5">
+        <ul class="flex items-center justify-between w-full">
+          <li>
+            <a class="ts-little transition-link block" href="/about" data-barba>About</a>
+          </li>
+          <li>
+            <a class="ts-little transition-link back-link block" href="/" data-barba>Back</a>
+          </li>
+          <li>
+            <a class="ts-little transition-link block" href="/contact" data-barba>Contact</a>
+          </li>
+        </ul>
+      </nav>
+
+      <div id="navigation-info" class="relative px-4 md:px-5">
+        <div class="relative">
+          <div class="progress-back relative w-full h-[1px] bg-[#EAE8DE] opacity-30"></div>
+          <!-- progress-project : panneau de contenu qui défile au scroll -->
+          <div class="progress-project absolute top-0 left-0 w-full overflow-hidden bg-[#EAE8DE]" style="height: calc(100dvh - 56px)">
+            <div class="project-content-inner text-[#3D3D3D]">
+              <div class="px-5 py-4">
+                <!-- Entête du projet -->
+                <div class="grid grid-cols-8 md:grid-cols-12 gap-4">
+                  <div class="col-span-8 md:col-span-8">
+                    <h1 class="ts-big">{title}</h1>
+                  </div>
+                  <div class="col-span-8 md:col-span-4 md:text-right ts-little">
+                    {agency && (
+                      agency.url
+                        ? <a href={agency.url} target="_blank" rel="noopener">with {agency.name}</a>
+                        : <span>with {agency.name}</span>
+                    )}
+                    <ul>
+                      {tags.map((tag) => <li>{tag}</li>)}
+                    </ul>
+                  </div>
+                  <div class="col-span-8 md:col-span-12 mt-20 md:mt-40 ts-little">
+                    <div class="flex items-end justify-between gap-8">
+                      <div class="max-w-[40ch]">{description}</div>
+                      <div class="shrink-0">Scroll</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Cover du projet -->
+                <div class="aspect-video mt-5 overflow-hidden">
+                  <img src={cover.image} alt={cover.title} class="w-full h-full object-cover object-top" />
+                </div>
+
+                <!-- Texte du projet -->
+                <div class="grid grid-cols-6 md:grid-cols-12 gap-4 mt-5 mb-20 md:mb-40">
+                  {meta.length > 0 && (
+                    <dl class="col-span-6 md:col-span-4 ts-little grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 self-start">
+                      {meta.map((item) => (
+                        <>
+                          <dt class="opacity-60">{item.label}</dt>
+                          <dd>{item.value}</dd>
+                        </>
+                      ))}
+                    </dl>
+                  )}
+                  <div class="col-span-6 md:col-span-5 md:col-start-8 ts-body flex flex-col gap-4">
+                    {intro.map((paragraph) => <p>{paragraph}</p>)}
+                    {url && (
+                      <a class="ts-little underline underline-offset-4 self-start" href={url} target="_blank" rel="noopener">
+                        Voir le site
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                <!-- Galerie -->
+                {gallery.length > 0 && (
+                  <div class="grid grid-cols-6 md:grid-cols-12 gap-4">
+                    {gallery.map((image, index) => (
+                      <figure class={`col-span-6 ${spanFor(index)}`}>
+                        <img src={image.src} alt={image.alt} loading="lazy" class="w-full h-auto" />
+                      </figure>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ProjectBackground title={title} fallback={project.image} />
+</MainLayout>

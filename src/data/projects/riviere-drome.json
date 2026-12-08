@@ -1,0 +1,51 @@
+{
+  "slug": "riviere-drome",
+  "title": "Rivière Drôme",
+  "image": "/images/riviere-drome/cover.jpg",
+  "description": "Gérer et préserver la rivière Drôme et sa ressource en eau.",
+  "agency": {
+    "name": "Danka",
+    "url": "https://www.danka.fr"
+  },
+  "tags": [
+    "Web development",
+    "Service public"
+  ],
+  "url": "https://www.riviere-drome.fr",
+  "cover": {
+    "image": "/images/riviere-drome/cover.jpg",
+    "title": "Rivière Drôme : Accueil : hero « Gérer et préserver l'eau et la rivière Drôme »"
+  },
+  "meta": [
+    {
+      "label": "Client",
+      "value": "Syndicat mixte de la rivière Drôme et Commission locale de l'eau"
+    },
+    {
+      "label": "Rôle",
+      "value": "Développeur front"
+    },
+    {
+      "label": "Année",
+      "value": "2025"
+    }
+  ],
+  "intro": [
+    "Ce site réunit le Syndicat mixte de la rivière Drôme et la Commission locale de l'eau, chargés de gérer la rivière et sa ressource sur tout le bassin versant.",
+    "Chaque structure a son code couleur dans une palette naturelle (bleu ciel, jaune, turquoise sur fond crème). Le site propose des parcours par profil (habitant, élu, enseignant…), des pages territoire avec chiffres clés et une carte illustrée du bassin versant, ainsi qu'un centre de documentation."
+  ],
+  "gallery": [
+    {
+      "src": "/images/riviere-drome/01.jpg",
+      "alt": "Accueil : double entrée Syndicat (bleu) et Commission locale de l'eau (jaune)"
+    },
+    {
+      "src": "/images/riviere-drome/02.jpg",
+      "alt": "Page Bassin versant : titre, introduction et sommaire"
+    },
+    {
+      "src": "/images/riviere-drome/03.jpg",
+      "alt": "Carte illustrée du bassin versant de la Drôme"
+    }
+  ]
+}

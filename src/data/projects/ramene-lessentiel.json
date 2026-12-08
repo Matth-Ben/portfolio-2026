@@ -1,0 +1,49 @@
+{
+  "slug": "ramene-lessentiel",
+  "title": "Ramène l'essentiel",
+  "image": "/images/ramene-lessentiel/cover.jpg",
+  "description": "Un mail club : chaque mois, une enveloppe thématique par la poste.",
+  "agency": null,
+  "tags": [
+    "Web development",
+    "Art direction",
+    "E-commerce"
+  ],
+  "url": "https://ramenelessentiel.fr",
+  "cover": {
+    "image": "/images/ramene-lessentiel/cover.jpg",
+    "title": "Ramène l'essentiel : Accueil : hero illustré « Libère toi du superflu »"
+  },
+  "meta": [
+    {
+      "label": "Client",
+      "value": "Mail club par abonnement"
+    },
+    {
+      "label": "Rôle",
+      "value": "Développeur front et DA"
+    },
+    {
+      "label": "Année",
+      "value": "2026"
+    }
+  ],
+  "intro": [
+    "Ramène l'essentiel est un abonnement qui envoie chaque mois une enveloppe thématique par la poste, entre loisirs créatifs et désencombrement, en trois formules.",
+    "Le site plonge dans un univers de papeterie : enveloppes, timbres illustrés, nuages et vagues dessinés, titres manuscrits. Il guide vers l'abonnement avec des étapes numérotées, un comparateur de formules filtrable, un compte à rebours pour les pré-commandes et un espace réservé aux abonnés."
+  ],
+  "gallery": [
+    {
+      "src": "/images/ramene-lessentiel/01.jpg",
+      "alt": "Accueil : présentation du mail club et étapes en 4 temps"
+    },
+    {
+      "src": "/images/ramene-lessentiel/02.jpg",
+      "alt": "Accueil : les 3 formules à découvrir avec filtres"
+    },
+    {
+      "src": "/images/ramene-lessentiel/03.jpg",
+      "alt": "Page Mail club : hero et jauge de pré-commandes"
+    }
+  ]
+}
