@@ -6,13 +6,19 @@ import { getStage } from './webgl/stage.js';
  * Réglages du slider — tout ce qui se "sent" à l'écran est ici.
  */
 export const SLIDER_CONFIG = {
-    autoSlideDelay: 5, // secondes entre deux slides
+    // Pause (secondes) entre la fin d'un changement d'image et le début du suivant :
+    // c'est le temps que met la barre de progression à se remplir
+    autoSlideDelay: 2.3,
 
     // false : tout passe par le DOM (balayage par masque, voiles et gris en CSS)
     webgl: true,
 
     // Changement de slide en WebGL (voir webgl/shaders/effects)
-    transition: { effect: 'wave', duration: 1.3, ease: 'power2.inOut' },
+    // 'halftone' (trame de points) · 'wave' (balayage liquide, ~1.3 s) · 'dissolve' · 'fade'
+    // halftone : `ease: 'none'`, la bande de points traverse l'image à vitesse constante
+    // (elle entre par un bord et sort par l'autre, un ease la ferait traîner sur les bords).
+    // Sa largeur se règle dans halftone.glsl (HT_BAND, HT_WOBBLE)
+    transition: { effect: 'halftone', duration: 1, ease: 'none' },
     // Repli sans WebGL : balayage par masque
     fallbackTransition: { duration: 0.7, ease: 'power2.inOut' },
 

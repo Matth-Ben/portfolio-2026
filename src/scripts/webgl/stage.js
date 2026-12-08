@@ -14,10 +14,11 @@ import vertexSource from './shaders/plane.vert?raw';
 import fragmentSource from './shaders/plane.frag?raw';
 import wave from './shaders/effects/wave.glsl?raw';
 import dissolve from './shaders/effects/dissolve.glsl?raw';
+import halftone from './shaders/effects/halftone.glsl?raw';
 import fade from './shaders/effects/fade.glsl?raw';
 
 /** Effets de transition disponibles — ajouter un fichier .glsl et l'enregistrer ici. */
-export const EFFECTS = { wave, dissolve, fade };
+export const EFFECTS = { wave, dissolve, halftone, fade };
 
 const MAX_DPR = 2;
 const MAX_TEXTURE_SIZE = 2560;

@@ -86,6 +86,83 @@ h6 {
 }
 
 /* ==========================================
+   Liens et boutons : curseur et survol
+   ========================================== */
+
+:root {
+    --hover-duration: 0.45s;
+    --hover-ease: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@layer base {
+    /* Tailwind v4 laisse le curseur par défaut sur les <button> */
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+@layer components {
+    /* Un seul interrupteur : l'élément cliquable passe `--hover` à 1, et ses
+       libellés / icônes le lisent. Pour un nouveau bouton : l'ajouter aux deux
+       listes ci-dessous, puis utiliser `--hover` dans ses enfants.
+       (Survol réservé aux pointeurs qui survolent : pas d'état collé au doigt.) */
+    @media (hover: hover) {
+        :is(.transition-link, .carousel-btn, .discover-btn, .all-projects-btn):hover {
+            --hover: 1;
+            --hover-origin: left;
+        }
+    }
+
+    :is(.transition-link, .carousel-btn, .discover-btn, .all-projects-btn):focus-visible {
+        --hover: 1;
+        --hover-origin: left;
+    }
+
+    /* Libellés : un trait se dessine sous le texte depuis la gauche et se
+       retire vers la droite. C'est un pseudo-élément : il ne touche ni au
+       `transform` ni à l'`opacity` du lien, que GSAP anime. */
+    :is(.transition-link, .carousel-btn, .discover-label, .all-projects-label) {
+        position: relative;
+    }
+
+    :is(.transition-link, .carousel-btn, .discover-label, .all-projects-label)::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: -0.3em;
+        left: 0;
+        height: 1px;
+        background: currentColor;
+        pointer-events: none;
+        transform: scaleX(var(--hover, 0));
+        transform-origin: var(--hover-origin, right) center;
+        transition: transform var(--hover-duration) var(--hover-ease);
+    }
+
+    /* Icônes : la flèche de Discover avance, le carré d'All projects pivote */
+    .discover-icon,
+    .all-projects-icon {
+        transition: transform var(--hover-duration) var(--hover-ease);
+    }
+
+    .discover-icon {
+        transform: translateX(calc(var(--hover, 0) * 0.25rem));
+    }
+
+    .all-projects-icon {
+        transform: rotate(calc(var(--hover, 0) * 90deg));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :is(.transition-link, .carousel-btn, .discover-label, .all-projects-label)::after,
+        .discover-icon,
+        .all-projects-icon {
+            transition-duration: 0.01s;
+        }
+    }
+}
+
+/* ==========================================
    Pages sidebar (About / Contact)
    ========================================== */
 

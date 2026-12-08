@@ -24,6 +24,16 @@ vec4 toTex(vec2 uv) {
     return texture2D(uTexB, (uv - 0.5) * uCoverB + 0.5);
 }
 
+// Variantes floues : `bias` décale le niveau de mipmap lu (sans effet en WebGL1,
+// où les textures n'ont pas de mipmaps)
+vec4 fromTex(vec2 uv, float bias) {
+    return texture2D(uTexA, (uv - 0.5) * uCoverA + 0.5, bias);
+}
+
+vec4 toTex(vec2 uv, float bias) {
+    return texture2D(uTexB, (uv - 0.5) * uCoverB + 0.5, bias);
+}
+
 float hash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
     p += dot(p, p + 45.32);
