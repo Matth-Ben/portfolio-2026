@@ -1,51 +1,119 @@
 {
   "slug": "etoile-paris",
   "title": "Les Étoiles",
-  "image": "/images/etoile-paris/cover.jpg",
-  "description": "Ancien théâtre parisien devenu club et salle de concerts.",
+  "tagline": "Un ancien théâtre parisien qui brille la nuit.",
+  "category": "Clubbing — Salle de concerts",
+  "year": "2025",
+  "url": "https://www.etoiles.paris",
   "agency": {
     "name": "Danka",
     "url": "https://www.danka.fr"
   },
-  "tags": [
-    "Web development",
-    "Clubbing"
+  "client": "Les Étoiles, Paris 10e",
+  "role": "Développeur front",
+  "services": [
+    "Intégration",
+    "Développement front-end",
+    "Animations"
   ],
-  "url": "https://www.etoiles.paris",
-  "cover": {
-    "image": "/images/etoile-paris/cover.jpg",
-    "title": "Les Étoiles : Accueil : hero vidéo rouge « Brillez sous les étoiles »"
+  "image": "/images/etoile-paris/hero.jpg",
+  "intro": "Les Étoiles est un ancien théâtre du 10e arrondissement devenu lieu hybride, entre club et concerts live. Le site devait capter l’ambiance des soirées et donner envie de sortir.",
+  "chapters": [
+    {
+      "title": "Contexte",
+      "text": [
+        "Soirées récurrentes, concerts, privatisations : une programmation dense pour un public qui consulte surtout sur mobile, souvent le soir même."
+      ]
+    },
+    {
+      "title": "Approche",
+      "text": [
+        "Des vidéos de fête aux teintes rouge et bleu, des aplats lavande et une typographie condensée façon affiche. L’agenda se parcourt mois par mois avec des filtres, et la galerie superpose les titres aux images."
+      ]
+    },
+    {
+      "title": "Résultat",
+      "text": [
+        "Un site nocturne et immersif, rapide à consulter, qui prolonge l’ambiance du lieu jusque dans le téléphone."
+      ]
+    }
+  ],
+  "highlight": "Brillez sous les étoiles.",
+  "theme": {
+    "background": "#9eb8ff",
+    "foreground": "#111111"
   },
-  "meta": [
-    {
-      "label": "Client",
-      "value": "Club et salle de concerts, Paris 10e"
-    },
-    {
-      "label": "Rôle",
-      "value": "Développeur front"
-    },
-    {
-      "label": "Année",
-      "value": "2025"
-    }
-  ],
-  "intro": [
-    "Les Étoiles, ancien théâtre du 10e arrondissement de Paris, est devenu un lieu hybride entre club et concerts live, avec des soirées récurrentes et une programmation très variée.",
-    "Le site adopte une ambiance nocturne : vidéos de fête en rouge et bleu, aplats lavande et typographie condensée très grasse façon affiche. On y trouve les événements à venir, un agenda par mois avec filtres et une galerie où les titres se superposent aux médias."
-  ],
-  "gallery": [
-    {
-      "src": "/images/etoile-paris/01.jpg",
-      "alt": "Accueil : section « Les événements à venir » sur fond lavande"
-    },
-    {
-      "src": "/images/etoile-paris/02.jpg",
-      "alt": "Page Agenda : titre XXL, bouton Filtrer et mois en cours"
-    },
-    {
-      "src": "/images/etoile-paris/03.jpg",
-      "alt": "Page Galerie : titre sur fond noir et médias décalés"
-    }
-  ]
+  "identity": {
+    "colors": [
+      {
+        "name": "Fond",
+        "hex": "#000000",
+        "on": "#ffffff"
+      },
+      {
+        "name": "Texte",
+        "hex": "#ffffff",
+        "on": "#111111"
+      },
+      {
+        "name": "Accent",
+        "hex": "#9eb8ff",
+        "on": "#111111"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Titres",
+        "name": "FK Screamer"
+      },
+      {
+        "role": "Textes",
+        "name": "Roboto Condensed"
+      }
+    ]
+  },
+  "media": {
+    "photos": [
+      {
+        "src": "/images/etoile-paris/hero.jpg",
+        "alt": "Pluie de confettis sous lumière bleue au-dessus d'une foule bras levés, ambiance club"
+      },
+      {
+        "src": "/images/etoile-paris/photo-01.jpg",
+        "alt": "Visuel de la soirée « La Dancing » : jambes en escarpins rouges jaillissant d'une boule à facettes sur fond orange-rose (contient le logo de la soirée)"
+      },
+      {
+        "src": "/images/etoile-paris/photo-02.jpg",
+        "alt": "Groupe de musiciens et choristes sur la scène des Étoiles, rideau bleu (petit logo ISEP en bas à droite)"
+      }
+    ],
+    "browser": [
+      {
+        "src": "/images/etoile-paris/cover.jpg",
+        "alt": "Les Étoiles : Accueil : hero vidéo rouge « Brillez sous les étoiles »"
+      },
+      {
+        "src": "/images/etoile-paris/02.jpg",
+        "alt": "Page Agenda : titre XXL, bouton Filtrer et mois en cours"
+      },
+      {
+        "src": "/images/etoile-paris/01.jpg",
+        "alt": "Accueil : section « Les événements à venir » sur fond lavande"
+      },
+      {
+        "src": "/images/etoile-paris/03.jpg",
+        "alt": "Page Galerie : titre sur fond noir et médias décalés"
+      }
+    ],
+    "mobile": [
+      {
+        "src": "/images/etoile-paris/mobile-01.jpg",
+        "alt": "Les Étoiles sur mobile, écran 1"
+      },
+      {
+        "src": "/images/etoile-paris/mobile-02.jpg",
+        "alt": "Les Étoiles sur mobile, écran 2"
+      }
+    ]
+  }
 }

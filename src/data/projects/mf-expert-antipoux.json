@@ -1,49 +1,107 @@
 {
   "slug": "mf-expert-antipoux",
   "title": "M&F Expert",
-  "image": "/images/mf-expert-antipoux/cover.jpg",
-  "description": "Espace anti-poux à Viriat, dans l'Ain.",
-  "agency": null,
-  "tags": [
-    "Web development",
-    "Art direction",
-    "Commerce local"
-  ],
+  "tagline": "Rassurer, expliquer, donner envie d’appeler.",
+  "category": "Commerce local — Santé",
+  "year": "2026",
   "url": "https://mfexpert-antipoux.fr",
-  "cover": {
-    "image": "/images/mf-expert-antipoux/cover.jpg",
-    "title": "M&F Expert : Accueil : hero « M&F Expert, Espace anti-poux »"
+  "agency": null,
+  "client": "M&F Expert, Viriat (Ain)",
+  "role": "Développeur front et DA",
+  "services": [
+    "Direction artistique",
+    "Développement front-end"
+  ],
+  "image": "/images/mf-expert-antipoux/hero.jpg",
+  "intro": "M&F Expert est un espace anti-poux qui propose un traitement manuel et mécanique, sans produits chimiques, pour les enfants comme pour les parents. J’ai conçu la direction artistique et développé le site.",
+  "chapters": [
+    {
+      "title": "Contexte",
+      "text": [
+        "Un commerce de proximité qui ouvre ses portes : il fallait inspirer confiance sur un sujet délicat et amener les familles à prendre contact."
+      ]
+    },
+    {
+      "title": "Approche",
+      "text": [
+        "Une palette chaleureuse bordeaux, kaki et beige rosé, des titres en serif contrastée et des touches manuscrites pour adoucir le propos. La méthode est expliquée en quatre étapes simples, et les appels à l’action restent visibles sur tout le parcours."
+      ]
+    },
+    {
+      "title": "Résultat",
+      "text": [
+        "Un site rassurant et clair, pensé avant tout pour le mobile et pour déclencher l’appel."
+      ]
+    }
+  ],
+  "highlight": "Sans produits chimiques, sans stress.",
+  "theme": {
+    "background": "#763b48",
+    "foreground": "#ffffff"
   },
-  "meta": [
-    {
-      "label": "Client",
-      "value": "Espace anti-poux, Viriat (Ain)"
-    },
-    {
-      "label": "Rôle",
-      "value": "Développeur front et DA"
-    },
-    {
-      "label": "Année",
-      "value": "2026"
-    }
-  ],
-  "intro": [
-    "M&F Expert est un espace anti-poux qui propose un traitement manuel et mécanique, sans produits chimiques, pour les enfants comme pour les parents.",
-    "Le site adopte une palette chaleureuse bordeaux, kaki et beige rosé, avec des titres en serif contrastée et des sous-titres manuscrits. Il présente les prestations, la méthode en quatre étapes et des conseils, avec des appels à l'action pour appeler ou poser une question."
-  ],
-  "gallery": [
-    {
-      "src": "/images/mf-expert-antipoux/01.jpg",
-      "alt": "Accueil : cartes des prestations"
-    },
-    {
-      "src": "/images/mf-expert-antipoux/02.jpg",
-      "alt": "Accueil : méthode en quatre étapes"
-    },
-    {
-      "src": "/images/mf-expert-antipoux/03.jpg",
-      "alt": "Page Nos prestations : en-tête et cartes"
-    }
-  ]
+  "identity": {
+    "colors": [
+      {
+        "name": "Fond",
+        "hex": "#ebe2d8",
+        "on": "#111111"
+      },
+      {
+        "name": "Texte",
+        "hex": "#3b1f27",
+        "on": "#ffffff"
+      },
+      {
+        "name": "Accent",
+        "hex": "#763b48",
+        "on": "#ffffff"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Titres",
+        "name": "DM Serif Display"
+      },
+      {
+        "role": "Textes",
+        "name": "Montserrat Variable"
+      }
+    ]
+  },
+  "media": {
+    "photos": [
+      {
+        "src": "/images/mf-expert-antipoux/hero.jpg",
+        "alt": "Illustration de marque dorée : deux profils d'enfants, un peigne et une branche de feuillage, centrée sur le fond beige du site"
+      }
+    ],
+    "browser": [
+      {
+        "src": "/images/mf-expert-antipoux/cover.jpg",
+        "alt": "M&F Expert : Accueil : hero « M&F Expert, Espace anti-poux »"
+      },
+      {
+        "src": "/images/mf-expert-antipoux/02.jpg",
+        "alt": "Accueil : méthode en quatre étapes"
+      },
+      {
+        "src": "/images/mf-expert-antipoux/01.jpg",
+        "alt": "Accueil : cartes des prestations"
+      },
+      {
+        "src": "/images/mf-expert-antipoux/03.jpg",
+        "alt": "Page Nos prestations : en-tête et cartes"
+      }
+    ],
+    "mobile": [
+      {
+        "src": "/images/mf-expert-antipoux/mobile-01.jpg",
+        "alt": "M&F Expert sur mobile, écran 1"
+      },
+      {
+        "src": "/images/mf-expert-antipoux/mobile-02.jpg",
+        "alt": "M&F Expert sur mobile, écran 2"
+      }
+    ]
+  }
 }

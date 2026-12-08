@@ -324,3 +324,153 @@ h6 {
         transform: translate(2%, 1%);
     }
 }
+/* ==========================================
+   Pages projet (études de cas) — src/pages/[slug].astro
+   ========================================== */
+@layer components {
+    /* Textes : chapeau en grand, paragraphes lisibles en casse normale */
+    .ts-lead {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: clamp(18px, 1.15rem + 0.6vw, 28px);
+        line-height: 1.2;
+        text-transform: uppercase;
+        letter-spacing: -0.01em;
+    }
+    .ts-text {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .case-pad { padding-inline: 1.25rem; }
+    .case-space { margin-block: 6rem; }
+    @media (width < 48rem) {
+        .case-pad { padding-inline: 1rem; }
+        .case-space { margin-block: 4rem; }
+    }
+
+    .case-link {
+        text-decoration: underline;
+        text-underline-offset: 0.3em;
+        text-decoration-thickness: 1px;
+    }
+
+    /* Fiche : colonnes séparées par un filet */
+    .case-meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+        gap: 1rem;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 12px;
+        line-height: 1.4;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .case-meta > div {
+        border-top: 1px solid currentColor;
+        padding-top: 0.6rem;
+    }
+    .case-meta dt { opacity: 0.5; margin-bottom: 0.3rem; }
+
+    /* Fond aux couleurs du client derrière les maquettes */
+    .case-stage {
+        background: var(--case-bg);
+        color: var(--case-fg);
+        padding: clamp(1.5rem, 6vw, 6rem);
+    }
+    .case-browser {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.5);
+        background: #fff;
+    }
+    .case-browser__bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding-inline: 12px;
+        background: #ECECEC;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 10px;
+        color: #777;
+    }
+    .case-browser__bar i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #CFCFCF;
+    }
+    .case-browser__bar span { margin-inline: auto; padding-right: 39px; }
+    .case-browser img { display: block; width: 100%; height: auto; }
+
+    .case-phone {
+        width: min(42%, 260px);
+        border: 6px solid #111;
+        border-radius: 28px;
+        overflow: hidden;
+        background: #111;
+        box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6);
+    }
+    .case-phone img { display: block; width: 100%; height: auto; }
+
+    .case-highlight {
+        max-width: 18ch;
+        line-height: 0.9;
+    }
+    @media (width < 48rem) {
+        .case-highlight { font-size: 48px; }
+    }
+
+    .case-swatch {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: flex-end;
+        padding: 0.75rem;
+        line-height: 1.4;
+        outline: 1px solid rgb(0 0 0 / 0.08);
+        outline-offset: -1px;
+    }
+    .case-font {
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 0.75rem;
+        border: 1px solid currentColor;
+    }
+    .case-font__name {
+        font-family: 'Cinderblock-100', sans-serif;
+        font-size: clamp(32px, 3.2vw, 52px);
+        line-height: 0.9;
+        text-transform: uppercase;
+    }
+
+    .case-body {
+        background: #EAE8DE;
+        padding-bottom: 6rem;
+    }
+
+    /* Projet suivant : bande transparente qui laisse voir son image en fond */
+    .case-next {
+        position: relative;
+        display: block;
+        height: 50dvh;
+        color: #EAE8DE;
+    }
+    .case-next__top {
+        position: absolute;
+        top: 1.25rem;
+        left: 1.25rem;
+        right: 1.25rem;
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+    /* Haut de la page suivante : exactement la hauteur visible du panneau */
+    .case-preview {
+        height: calc(100dvh - 56px);
+        overflow: hidden;
+        padding-bottom: 0;
+    }
+}

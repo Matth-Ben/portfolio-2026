@@ -1,0 +1,55 @@
+---
+/**
+ * Haut d'une étude de cas : en-tête, fiche et image principale.
+ * Rendu deux fois : en haut de la page du projet, et en bas de la page
+ * précédente comme aperçu du projet suivant. Les deux rendus sont identiques
+ * au pixel près, ce qui permet de changer de page sans saut visible.
+ */
+interface Props {
+    project: any;
+    index: number;
+    total: number;
+    preview?: boolean;
+}
+
+const { project, index, total, preview = false } = Astro.props;
+const { title, tagline, category, year, url, agency, client, role, services = [], image, media = {} } = project;
+const host = url ? new URL(url).host.replace(/^www\./, '') : null;
+const pad = (n: number) => String(n).padStart(2, '0');
+const Title = preview ? 'p' : 'h1';
+---
+
+<header class="case-pad pt-4">
+  <div class="flex justify-between gap-4 ts-little">
+    <span>{[category, year].filter(Boolean).join(' — ')}</span>
+    <span>{pad(index + 1)} / {pad(total)}</span>
+  </div>
+  <Title class="ts-big mt-6 md:mt-10">{title}</Title>
+  <div class="grid grid-cols-6 md:grid-cols-12 gap-4 mt-8 md:mt-14">
+    {tagline && <p class="col-span-6 md:col-span-7 ts-lead">{tagline}</p>}
+    <div class="col-span-6 md:col-span-5 flex md:justify-end items-end gap-8 ts-little">
+      {url && <a class="case-link" href={url} target="_blank" rel="noopener" tabindex={preview ? -1 : undefined}>Voir le site ↗</a>}
+      <span class="max-md:hidden">Scroll</span>
+    </div>
+  </div>
+</header>
+
+<dl class="case-pad case-meta mt-10 md:mt-16">
+  {client && <div><dt>Client</dt><dd>{client}</dd></div>}
+  {role && <div><dt>Rôle</dt><dd>{role}</dd></div>}
+  {year && <div><dt>Année</dt><dd>{year}</dd></div>}
+  {agency && (
+    <div>
+      <dt>Agence</dt>
+      <dd>{agency.url ? <a class="case-link" href={agency.url} target="_blank" rel="noopener" tabindex={preview ? -1 : undefined}>{agency.name}</a> : agency.name}</dd>
+    </div>
+  )}
+  {services.length > 0 && <div><dt>Services</dt><dd>{services.join(', ')}</dd></div>}
+  {host && <div><dt>En ligne</dt><dd><a class="case-link" href={url} target="_blank" rel="noopener" tabindex={preview ? -1 : undefined}>{host}</a></dd></div>}
+</dl>
+
+{image && (
+  <figure class="case-pad mt-5">
+    <img src={image} alt={preview ? '' : media.photos?.[0]?.alt || title} loading={preview ? 'lazy' : undefined} class="w-full aspect-[16/9] object-cover" />
+  </figure>
+)}
