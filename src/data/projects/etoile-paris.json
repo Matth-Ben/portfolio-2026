@@ -1,5 +1,4 @@
 {
-  "slug": "etoile-paris",
   "title": "Les Étoiles",
   "tagline": "Un ancien théâtre parisien qui brille la nuit.",
   "category": "Clubbing — Salle de concerts",
@@ -17,28 +16,88 @@
     "Animations"
   ],
   "image": "/images/etoile-paris/hero.jpg",
+  "imageAlt": "Pluie de confettis sous lumière bleue au-dessus d'une foule bras levés, ambiance club",
   "intro": "Les Étoiles est un ancien théâtre du 10e arrondissement devenu lieu hybride, entre club et concerts live. Le site devait capter l’ambiance des soirées et donner envie de sortir.",
-  "chapters": [
+  "blocks": [
     {
-      "title": "Contexte",
-      "text": [
-        "Soirées récurrentes, concerts, privatisations : une programmation dense pour un public qui consulte surtout sur mobile, souvent le soir même."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Contexte",
+        "text": [
+          "Soirées récurrentes, concerts, privatisations : une programmation dense pour un public qui consulte surtout sur mobile, souvent le soir même."
+        ]
+      }
     },
     {
-      "title": "Approche",
-      "text": [
-        "Des vidéos de fête aux teintes rouge et bleu, des aplats lavande et une typographie condensée façon affiche. L’agenda se parcourt mois par mois avec des filtres, et la galerie superpose les titres aux images."
-      ]
+      "discriminant": "browser",
+      "value": {
+        "src": "/images/etoile-paris/cover.jpg",
+        "alt": "Les Étoiles : Accueil : hero vidéo rouge « Brillez sous les étoiles »",
+        "playback": "auto"
+      }
     },
     {
-      "title": "Résultat",
-      "text": [
-        "Un site nocturne et immersif, rapide à consulter, qui prolonge l’ambiance du lieu jusque dans le téléphone."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approche",
+        "text": [
+          "Des vidéos de fête aux teintes rouge et bleu, des aplats lavande et une typographie condensée façon affiche. L’agenda se parcourt mois par mois avec des filtres, et la galerie superpose les titres aux images."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "src": "/images/etoile-paris/mobile-01.jpg",
+            "alt": "Les Étoiles sur mobile, écran 1",
+            "playback": "auto"
+          },
+          {
+            "src": "/images/etoile-paris/mobile-02.jpg",
+            "alt": "Les Étoiles sur mobile, écran 2",
+            "playback": "auto"
+          }
+        ],
+        "photo": {
+          "src": "/images/etoile-paris/photo-01.jpg",
+          "alt": "Visuel de la soirée « La Dancing » : jambes en escarpins rouges jaillissant d'une boule à facettes sur fond orange-rose (contient le logo de la soirée)",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Résultat",
+        "text": [
+          "Un site nocturne et immersif, rapide à consulter, qui prolonge l’ambiance du lieu jusque dans le téléphone."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "src": "/images/etoile-paris/02.jpg",
+          "alt": "Page Agenda : titre XXL, bouton Filtrer et mois en cours",
+          "playback": "auto"
+        },
+        "photo": {
+          "src": "/images/etoile-paris/photo-02.jpg",
+          "alt": "Groupe de musiciens et choristes sur la scène des Étoiles, rideau bleu (petit logo ISEP en bas à droite)",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Brillez sous les étoiles."
+      }
     }
   ],
-  "highlight": "Brillez sous les étoiles.",
   "theme": {
     "background": "#9eb8ff",
     "foreground": "#111111"
@@ -69,50 +128,6 @@
       {
         "role": "Textes",
         "name": "Roboto Condensed"
-      }
-    ]
-  },
-  "media": {
-    "photos": [
-      {
-        "src": "/images/etoile-paris/hero.jpg",
-        "alt": "Pluie de confettis sous lumière bleue au-dessus d'une foule bras levés, ambiance club"
-      },
-      {
-        "src": "/images/etoile-paris/photo-01.jpg",
-        "alt": "Visuel de la soirée « La Dancing » : jambes en escarpins rouges jaillissant d'une boule à facettes sur fond orange-rose (contient le logo de la soirée)"
-      },
-      {
-        "src": "/images/etoile-paris/photo-02.jpg",
-        "alt": "Groupe de musiciens et choristes sur la scène des Étoiles, rideau bleu (petit logo ISEP en bas à droite)"
-      }
-    ],
-    "browser": [
-      {
-        "src": "/images/etoile-paris/cover.jpg",
-        "alt": "Les Étoiles : Accueil : hero vidéo rouge « Brillez sous les étoiles »"
-      },
-      {
-        "src": "/images/etoile-paris/02.jpg",
-        "alt": "Page Agenda : titre XXL, bouton Filtrer et mois en cours"
-      },
-      {
-        "src": "/images/etoile-paris/01.jpg",
-        "alt": "Accueil : section « Les événements à venir » sur fond lavande"
-      },
-      {
-        "src": "/images/etoile-paris/03.jpg",
-        "alt": "Page Galerie : titre sur fond noir et médias décalés"
-      }
-    ],
-    "mobile": [
-      {
-        "src": "/images/etoile-paris/mobile-01.jpg",
-        "alt": "Les Étoiles sur mobile, écran 1"
-      },
-      {
-        "src": "/images/etoile-paris/mobile-02.jpg",
-        "alt": "Les Étoiles sur mobile, écran 2"
       }
     ]
   }

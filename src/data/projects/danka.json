@@ -1,5 +1,4 @@
 {
-  "slug": "danka",
   "title": "Danka",
   "tagline": "Le site d’un studio qui laisse toute la place aux projets.",
   "category": "Studio — Design numérique",
@@ -17,28 +16,88 @@
     "Animations"
   ],
   "image": "/images/danka/hero.jpg",
+  "imageAlt": "Mockup : ordinateur portable affichant le site de la Villa Kujoyama posé sur une table en bois, ambiance sombre (page Studio)",
   "intro": "Danka conçoit depuis 2006 des sites pour des institutions culturelles, publiques et des marques, avec une approche de design numérique responsable. Son propre site devait être une vitrine aussi sobre que ses principes.",
-  "chapters": [
+  "blocks": [
     {
-      "title": "Contexte",
-      "text": [
-        "Une trentaine de références, des secteurs variés et un discours fort sur la sobriété numérique : il fallait présenter beaucoup sans alourdir."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Contexte",
+        "text": [
+          "Une trentaine de références, des secteurs variés et un discours fort sur la sobriété numérique : il fallait présenter beaucoup sans alourdir."
+        ]
+      }
     },
     {
-      "title": "Approche",
-      "text": [
-        "Noir et blanc, grande typographie grotesque, beaucoup d’espace : la couleur vient uniquement des projets, présentés en grandes mises en situation. La navigation tient dans une pastille centrée et les références se parcourent comme un index, par secteur et par type."
-      ]
+      "discriminant": "browser",
+      "value": {
+        "src": "/images/danka/cover.jpg",
+        "alt": "Danka : Accueil : hero plein écran avec le site Villa Kujoyama en mockup",
+        "playback": "auto"
+      }
     },
     {
-      "title": "Résultat",
-      "text": [
-        "Un site léger et direct, où chaque projet respire et où l’approche du studio se lit autant dans la forme que dans le texte."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approche",
+        "text": [
+          "Noir et blanc, grande typographie grotesque, beaucoup d’espace : la couleur vient uniquement des projets, présentés en grandes mises en situation. La navigation tient dans une pastille centrée et les références se parcourent comme un index, par secteur et par type."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "src": "/images/danka/mobile-01.jpg",
+            "alt": "Danka sur mobile, écran 1",
+            "playback": "auto"
+          },
+          {
+            "src": "/images/danka/mobile-02.jpg",
+            "alt": "Danka sur mobile, écran 2",
+            "playback": "auto"
+          }
+        ],
+        "photo": {
+          "src": "/images/danka/photo-01.jpg",
+          "alt": "Mockup : personne consultant le site Unowhy (page Tablettes) sur un MacBook",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Résultat",
+        "text": [
+          "Un site léger et direct, où chaque projet respire et où l’approche du studio se lit autant dans la forme que dans le texte."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "src": "/images/danka/02.jpg",
+          "alt": "Page Projets : liste des 31 références par secteur",
+          "playback": "auto"
+        },
+        "photo": {
+          "src": "/images/danka/photo-02.jpg",
+          "alt": "Visuel carré direction artistique : page événement du site Les Étoiles (June The Girl) sur fond rose",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Moins de bruit, plus de projets."
+      }
     }
   ],
-  "highlight": "Moins de bruit, plus de projets.",
   "theme": {
     "background": "#111111",
     "foreground": "#ffffff"
@@ -60,50 +119,6 @@
       {
         "role": "Titres",
         "name": "FT Kunst Grotesk"
-      }
-    ]
-  },
-  "media": {
-    "photos": [
-      {
-        "src": "/images/danka/hero.jpg",
-        "alt": "Mockup : ordinateur portable affichant le site de la Villa Kujoyama posé sur une table en bois, ambiance sombre (page Studio)"
-      },
-      {
-        "src": "/images/danka/photo-01.jpg",
-        "alt": "Mockup : personne consultant le site Unowhy (page Tablettes) sur un MacBook"
-      },
-      {
-        "src": "/images/danka/photo-02.jpg",
-        "alt": "Visuel carré direction artistique : page événement du site Les Étoiles (June The Girl) sur fond rose"
-      }
-    ],
-    "browser": [
-      {
-        "src": "/images/danka/cover.jpg",
-        "alt": "Danka : Accueil : hero plein écran avec le site Villa Kujoyama en mockup"
-      },
-      {
-        "src": "/images/danka/02.jpg",
-        "alt": "Page Projets : liste des 31 références par secteur"
-      },
-      {
-        "src": "/images/danka/01.jpg",
-        "alt": "Accueil : présentation « Depuis 2006 » et début des projets phares"
-      },
-      {
-        "src": "/images/danka/03.jpg",
-        "alt": "Page Studio : titre et mockup du site Unowhy"
-      }
-    ],
-    "mobile": [
-      {
-        "src": "/images/danka/mobile-01.jpg",
-        "alt": "Danka sur mobile, écran 1"
-      },
-      {
-        "src": "/images/danka/mobile-02.jpg",
-        "alt": "Danka sur mobile, écran 2"
       }
     ]
   }

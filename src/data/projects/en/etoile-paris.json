@@ -1,0 +1,103 @@
+{
+  "project": "etoile-paris",
+  "tagline": "A former Parisian theatre that shines at night.",
+  "category": "Clubbing — Concert venue",
+  "client": "Les Étoiles, Paris 10th arr.",
+  "role": "Front-end developer",
+  "services": [
+    "Integration",
+    "Front-end development",
+    "Animations"
+  ],
+  "imageAlt": "Shower of confetti under blue light above a crowd with raised arms, club atmosphere",
+  "intro": "Les Étoiles is a former theatre in Paris’s 10th arrondissement turned hybrid venue, somewhere between club and live music hall. The website had to capture the feel of its nights and make people want to go out.",
+  "blocks": [
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Context",
+        "text": [
+          "Regular club nights, concerts, private hire: a packed programme for an audience that mostly checks it on mobile, often that same evening."
+        ]
+      }
+    },
+    {
+      "discriminant": "browser",
+      "value": {
+        "alt": "Les Étoiles: Home: red video hero “Brillez sous les étoiles” (Shine under the stars)"
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approach",
+        "text": [
+          "Party videos in red and blue tones, flat lavender backgrounds and poster-style condensed type. The listings can be browsed month by month with filters, and the gallery overlays titles on the images."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "alt": "Les Étoiles on mobile, screen 1"
+          },
+          {
+            "alt": "Les Étoiles on mobile, screen 2"
+          }
+        ],
+        "photo": {
+          "alt": "Visual for the “La Dancing” night: legs in red pumps bursting out of a disco ball on an orange-pink background (includes the night’s logo)"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Outcome",
+        "text": [
+          "A nocturnal, immersive site that is quick to browse and carries the venue’s atmosphere all the way to your phone."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "alt": "Listings page: XXL title, Filter button and current month"
+        },
+        "photo": {
+          "alt": "Band of musicians and backing singers on the Les Étoiles stage, blue curtain (small ISEP logo bottom right)"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Shine under the stars."
+      }
+    }
+  ],
+  "identity": {
+    "colors": [
+      {
+        "name": "Background"
+      },
+      {
+        "name": "Text"
+      },
+      {
+        "name": "Accent"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Headings"
+      },
+      {
+        "role": "Body"
+      }
+    ]
+  }
+}

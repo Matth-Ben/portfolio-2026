@@ -1,5 +1,4 @@
 {
-  "slug": "planetarium-vaulx-en-velin",
   "title": "Planétarium de Vaulx-en-Velin",
   "tagline": "Un site qui donne envie de lever les yeux.",
   "category": "Sciences — Équipement culturel",
@@ -17,28 +16,88 @@
     "Animations"
   ],
   "image": "/images/planetarium-vaulx-en-velin/hero.jpg",
+  "imageAlt": "La Terre projetée au zénith du dôme étoilé, au-dessus des spectateurs dans les gradins (séance Découverte du ciel, photo Laurent Cerino)",
   "intro": "Inauguré en 1995, le Planétarium de Vaulx-en-Velin propose des séances immersives sous un dôme numérique à 360°, des expositions, un observatoire et une offre éducative.",
-  "chapters": [
+  "blocks": [
     {
-      "title": "Contexte",
-      "text": [
-        "Familles, scolaires, groupes, entreprises : chaque public a ses séances et ses modalités. Le site devait les orienter rapidement tout en restant aussi spectaculaire que le dôme."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Contexte",
+        "text": [
+          "Familles, scolaires, groupes, entreprises : chaque public a ses séances et ses modalités. Le site devait les orienter rapidement tout en restant aussi spectaculaire que le dôme."
+        ]
+      }
     },
     {
-      "title": "Approche",
-      "text": [
-        "Un fond noir constellé d’étoiles, des visuels spatiaux saturés et une typographie condensée. Les séances du moment défilent en carrousel, se filtrent par âge, et un indicateur affiche en direct si le lieu est ouvert."
-      ]
+      "discriminant": "browser",
+      "value": {
+        "src": "/images/planetarium-vaulx-en-velin/cover.jpg",
+        "alt": "Planétarium de Vaulx-en-Velin : Accueil : hero vidéo « Cap sur l'Univers ! »",
+        "playback": "auto"
+      }
     },
     {
-      "title": "Résultat",
-      "text": [
-        "Une porte d’entrée immersive vers l’Univers, avec des parcours clairs pour chaque public."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approche",
+        "text": [
+          "Un fond noir constellé d’étoiles, des visuels spatiaux saturés et une typographie condensée. Les séances du moment défilent en carrousel, se filtrent par âge, et un indicateur affiche en direct si le lieu est ouvert."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "src": "/images/planetarium-vaulx-en-velin/mobile-01.jpg",
+            "alt": "Planétarium de Vaulx-en-Velin sur mobile, écran 1",
+            "playback": "auto"
+          },
+          {
+            "src": "/images/planetarium-vaulx-en-velin/mobile-02.jpg",
+            "alt": "Planétarium de Vaulx-en-Velin sur mobile, écran 2",
+            "playback": "auto"
+          }
+        ],
+        "photo": {
+          "src": "/images/planetarium-vaulx-en-velin/photo-01.jpg",
+          "alt": "Constellation de la Grande Ourse dessinée en lumière sur le dôme, ciel de crépuscule orangé, public au premier plan",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Résultat",
+        "text": [
+          "Une porte d’entrée immersive vers l’Univers, avec des parcours clairs pour chaque public."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "src": "/images/planetarium-vaulx-en-velin/02.jpg",
+          "alt": "Page Séances immersives : filtres par âge et grille de séances",
+          "playback": "auto"
+        },
+        "photo": {
+          "src": "/images/planetarium-vaulx-en-velin/photo-02.jpg",
+          "alt": "Voie lactée au-dessus d'un étang et d'arbres en silhouette, lueur du couchant à l'horizon",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Cap sur l’Univers."
+      }
     }
   ],
-  "highlight": "Cap sur l’Univers.",
   "theme": {
     "background": "#060515",
     "foreground": "#ffffff"
@@ -69,46 +128,6 @@
       {
         "role": "Textes",
         "name": "Roboto"
-      }
-    ]
-  },
-  "media": {
-    "photos": [
-      {
-        "src": "/images/planetarium-vaulx-en-velin/hero.jpg",
-        "alt": "La Terre projetée au zénith du dôme étoilé, au-dessus des spectateurs dans les gradins (séance Découverte du ciel, photo Laurent Cerino)"
-      },
-      {
-        "src": "/images/planetarium-vaulx-en-velin/photo-01.jpg",
-        "alt": "Constellation de la Grande Ourse dessinée en lumière sur le dôme, ciel de crépuscule orangé, public au premier plan"
-      },
-      {
-        "src": "/images/planetarium-vaulx-en-velin/photo-02.jpg",
-        "alt": "Voie lactée au-dessus d'un étang et d'arbres en silhouette, lueur du couchant à l'horizon"
-      }
-    ],
-    "browser": [
-      {
-        "src": "/images/planetarium-vaulx-en-velin/cover.jpg",
-        "alt": "Planétarium de Vaulx-en-Velin : Accueil : hero vidéo « Cap sur l'Univers ! »"
-      },
-      {
-        "src": "/images/planetarium-vaulx-en-velin/02.jpg",
-        "alt": "Page Séances immersives : filtres par âge et grille de séances"
-      },
-      {
-        "src": "/images/planetarium-vaulx-en-velin/01.jpg",
-        "alt": "Accueil : carrousel des séances sur fond étoilé"
-      }
-    ],
-    "mobile": [
-      {
-        "src": "/images/planetarium-vaulx-en-velin/mobile-01.jpg",
-        "alt": "Planétarium de Vaulx-en-Velin sur mobile, écran 1"
-      },
-      {
-        "src": "/images/planetarium-vaulx-en-velin/mobile-02.jpg",
-        "alt": "Planétarium de Vaulx-en-Velin sur mobile, écran 2"
       }
     ]
   }

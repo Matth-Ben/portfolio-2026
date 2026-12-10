@@ -1,0 +1,103 @@
+{
+  "project": "planetarium-vaulx-en-velin",
+  "tagline": "A website that makes you look up.",
+  "category": "Science — Cultural venue",
+  "client": "City of Vaulx-en-Velin",
+  "role": "Front-end developer",
+  "services": [
+    "Integration",
+    "Front-end development",
+    "Animations"
+  ],
+  "imageAlt": "Earth projected at the zenith of the starry dome, above the audience in the tiered seating (“Découverte du ciel” show, photo Laurent Cerino)",
+  "intro": "Opened in 1995, the Planétarium de Vaulx-en-Velin offers immersive shows under a 360° digital dome, along with exhibitions, an observatory and an education programme.",
+  "blocks": [
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Context",
+        "text": [
+          "Families, schools, groups, businesses: each audience has its own shows and booking terms. The website had to point them the right way quickly while staying as spectacular as the dome."
+        ]
+      }
+    },
+    {
+      "discriminant": "browser",
+      "value": {
+        "alt": "Planétarium de Vaulx-en-Velin: home page, video hero “Cap sur l'Univers !”"
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approach",
+        "text": [
+          "A star-studded black background, saturated space imagery and condensed typography. Current shows scroll by in a carousel and can be filtered by age, and a live indicator shows whether the venue is open."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "alt": "Planétarium de Vaulx-en-Velin on mobile, screen 1"
+          },
+          {
+            "alt": "Planétarium de Vaulx-en-Velin on mobile, screen 2"
+          }
+        ],
+        "photo": {
+          "alt": "The Big Dipper traced in light on the dome against an orange twilight sky, audience in the foreground"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Outcome",
+        "text": [
+          "An immersive gateway to the Universe, with clear paths for every audience."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "alt": "Immersive shows page: age filters and grid of shows"
+        },
+        "photo": {
+          "alt": "The Milky Way above a pond and silhouetted trees, sunset glow on the horizon"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Next stop: the Universe."
+      }
+    }
+  ],
+  "identity": {
+    "colors": [
+      {
+        "name": "Background"
+      },
+      {
+        "name": "Text"
+      },
+      {
+        "name": "Accent"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Headings"
+      },
+      {
+        "role": "Body"
+      }
+    ]
+  }
+}

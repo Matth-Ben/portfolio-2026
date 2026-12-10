@@ -1,0 +1,102 @@
+{
+  "project": "ensemble-aedes",
+  "tagline": "Luminous gradients for seventeen voices.",
+  "category": "Culture — Vocal ensemble",
+  "role": "Front-end developer",
+  "services": [
+    "Integration",
+    "Front-end development",
+    "Animations"
+  ],
+  "imageAlt": "The Aedes choir arranged in a triangle behind conductor Mathieu Romano, dressed in black against a yellow-to-pink gradient",
+  "intro": "Founded in 2005 by Mathieu Romano, Aedes is a professional choir whose repertoire runs from Baroque to contemporary commissions, often in dialogue with dance, theatre and the visual arts.",
+  "blocks": [
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Context",
+        "text": [
+          "Concerts, programmes, residencies, outreach and recordings: the ensemble needed a bilingual website that reflects its music, demanding yet open."
+        ]
+      }
+    },
+    {
+      "discriminant": "browser",
+      "value": {
+        "alt": "Ensemble Aedes: home page, photo of the choir on a gradient background"
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approach",
+        "text": [
+          "Each section is bathed in a soft-focus gradient that shifts hue (pink, sky blue, lilac, yellow), like stage lighting. The typography is soft and elegant, and the concert calendar can be filtered by genre."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "alt": "Ensemble Aedes on mobile, screen 1"
+          },
+          {
+            "alt": "Ensemble Aedes on mobile, screen 2"
+          }
+        ],
+        "photo": {
+          "alt": "The choir in concert on a church forecourt, seated audience in the foreground"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Outcome",
+        "text": [
+          "A sensitive, colourful website that gives the ensemble a strong visual identity and puts its upcoming concerts front and centre."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "alt": "Calendar page: list of concerts on a pink background with a genre filter"
+        },
+        "photo": {
+          "alt": "Conductor Mathieu Romano, hands raised, against a dark background with bokeh lights (Rocamadour Festival, photo François Le Guen)"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "From Baroque to new music, one colour per page."
+      }
+    }
+  ],
+  "identity": {
+    "colors": [
+      {
+        "name": "Background"
+      },
+      {
+        "name": "Text"
+      },
+      {
+        "name": "Accent"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Headings"
+      },
+      {
+        "role": "Body"
+      }
+    ]
+  }
+}

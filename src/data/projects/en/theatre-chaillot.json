@@ -1,0 +1,99 @@
+{
+  "project": "theatre-chaillot",
+  "tagline": "France’s national dance theatre, laid out like a poster.",
+  "category": "Culture — National theatre",
+  "role": "Front-end developer",
+  "services": [
+    "Integration",
+    "Front-end development",
+    "Animations"
+  ],
+  "imageAlt": "Silhouette of a dancer in motion, hair flying, in front of the Eiffel Tower in shades of violet (photo ldscarla)",
+  "intro": "Housed in the Palais de Chaillot, facing the Eiffel Tower, France’s national dance theatre programmes performances, new works, talks and tours throughout the season.",
+  "blocks": [
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Context",
+        "text": [
+          "An institution with many missions (new work, artist residencies, patronage, archives) and a programme that has to be sortable by date, venue, audience or accessibility."
+        ]
+      }
+    },
+    {
+      "discriminant": "browser",
+      "value": {
+        "alt": "Chaillot: home page, video hero with the violet “chaillot danse” logotype"
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approach",
+        "text": [
+          "Black, white and electric violet, a giant logotype over full-screen video and oversized headlines: every show is presented like a poster. A mega menu organises the many sections without weighing down navigation."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "alt": "Chaillot on mobile, screen 1"
+          },
+          {
+            "alt": "Chaillot on mobile, screen 2"
+          }
+        ],
+        "photo": {
+          "alt": "Dancers on a dark stage: a duo mid-lift and a dancer in a costume of threads, blurred in the foreground (photo Rahi Rezvani)"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Outcome",
+        "text": [
+          "A website worthy of a national stage, expressive in form and precise in use, from discovering a show to booking a seat."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "alt": "Programme page for the 26→27 season, with filters"
+        },
+        "photo": {
+          "alt": "Breakdance battle seen from above: a dancer at the centre of a circle of spectators in the half-light (Chill City / Breakleague)"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Dance, at full scale."
+      }
+    }
+  ],
+  "identity": {
+    "colors": [
+      {
+        "name": "Background"
+      },
+      {
+        "name": "Text"
+      },
+      {
+        "name": "Accent"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Headings"
+      }
+    ]
+  }
+}

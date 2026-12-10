@@ -1,0 +1,100 @@
+{
+  "project": "maison-musique-nanterre",
+  "tagline": "A music season in bold colours.",
+  "category": "Culture — Accredited performing arts venue",
+  "client": "Ville de Nanterre",
+  "role": "Front-end developer",
+  "services": [
+    "Integration",
+    "Front-end development",
+    "Animations"
+  ],
+  "imageAlt": "Hip-hop dance troupe lined up facing the audience on a black stage (Bach Nord show, Looking back page, photo Duy Laurent Tran)",
+  "intro": "The Maison de la musique is the City of Nanterre’s venue dedicated to music, also open to dance, theatre and comedy, with a strong commitment to welcoming every audience.",
+  "blocks": [
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Context",
+        "text": [
+          "A rich season, themed highlights and an external ticketing system: the site had to showcase every show while making the programme easy to explore."
+        ]
+      }
+    },
+    {
+      "discriminant": "browser",
+      "value": {
+        "alt": "Maison de la musique de Nanterre: Home: logotype and magenta and green geometric shapes of the 2026–2027 season"
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approach",
+        "text": [
+          "The season’s identity asserts itself through magenta and green geometric shapes and very bold type. A full-screen carousel puts the current shows in the spotlight, the season can be filtered as a grid, and the highlights get their own pages."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "alt": "Maison de la musique de Nanterre on mobile, screen 1"
+          },
+          {
+            "alt": "Maison de la musique de Nanterre on mobile, screen 2"
+          }
+        ],
+        "photo": {
+          "alt": "Two performers and a double bass on a dark stage beneath a ceiling of spotlights (Gorde – Intimacy show, photo Antoine Jaussaud)"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Outcome",
+        "text": [
+          "A graphic, readable site that brings the season’s identity to life and puts accessibility front and centre."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "alt": "Season 26–27 page: grid of shows with Filter button"
+        },
+        "photo": {
+          "alt": "Portrait of musicians: double bassist in the foreground and a musician with a gong on a grey background (Gorde & Katharina Florentin, photo Michael Breyer)"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Art and creation, for every audience."
+      }
+    }
+  ],
+  "identity": {
+    "colors": [
+      {
+        "name": "Background"
+      },
+      {
+        "name": "Text"
+      },
+      {
+        "name": "Accent"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Headings"
+      }
+    ]
+  }
+}

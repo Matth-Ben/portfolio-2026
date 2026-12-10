@@ -1,5 +1,4 @@
 {
-  "slug": "theatre-chaillot",
   "title": "Chaillot",
   "tagline": "Le Théâtre national de la Danse, mis en page comme une affiche.",
   "category": "Culture — Théâtre national",
@@ -17,28 +16,88 @@
     "Animations"
   ],
   "image": "/images/theatre-chaillot/hero.jpg",
+  "imageAlt": "Silhouette d'une danseuse en mouvement, cheveux au vent, devant la tour Eiffel dans un camaïeu violet (photo ldscarla)",
   "intro": "Installé au Palais de Chaillot, face à la tour Eiffel, le Théâtre national de la Danse programme spectacles, créations, rencontres et visites tout au long de la saison.",
-  "chapters": [
+  "blocks": [
     {
-      "title": "Contexte",
-      "text": [
-        "Une institution aux nombreuses missions (création, accueil d’artistes, mécénat, archives) et une programmation qu’on doit pouvoir trier par date, lieu, public ou accessibilité."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Contexte",
+        "text": [
+          "Une institution aux nombreuses missions (création, accueil d’artistes, mécénat, archives) et une programmation qu’on doit pouvoir trier par date, lieu, public ou accessibilité."
+        ]
+      }
     },
     {
-      "title": "Approche",
-      "text": [
-        "Noir, blanc et violet électrique, un logotype géant sur vidéo plein écran et des titres immenses : chaque spectacle est présenté comme une affiche. Un méga-menu organise les nombreuses rubriques sans alourdir la navigation."
-      ]
+      "discriminant": "browser",
+      "value": {
+        "src": "/images/theatre-chaillot/cover.jpg",
+        "alt": "Chaillot : Accueil : hero vidéo avec logotype violet « chaillot danse »",
+        "playback": "auto"
+      }
     },
     {
-      "title": "Résultat",
-      "text": [
-        "Un site à la hauteur d’une scène nationale, expressif dans sa forme et précis dans l’usage, de la découverte d’un spectacle à la réservation."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approche",
+        "text": [
+          "Noir, blanc et violet électrique, un logotype géant sur vidéo plein écran et des titres immenses : chaque spectacle est présenté comme une affiche. Un méga-menu organise les nombreuses rubriques sans alourdir la navigation."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "src": "/images/theatre-chaillot/mobile-01.jpg",
+            "alt": "Chaillot sur mobile, écran 1",
+            "playback": "auto"
+          },
+          {
+            "src": "/images/theatre-chaillot/mobile-02.jpg",
+            "alt": "Chaillot sur mobile, écran 2",
+            "playback": "auto"
+          }
+        ],
+        "photo": {
+          "src": "/images/theatre-chaillot/photo-01.jpg",
+          "alt": "Danseurs sur un plateau sombre : un duo en portée et une danseuse en costume de fils au premier plan flou (photo Rahi Rezvani)",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Résultat",
+        "text": [
+          "Un site à la hauteur d’une scène nationale, expressif dans sa forme et précis dans l’usage, de la découverte d’un spectacle à la réservation."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "src": "/images/theatre-chaillot/02.jpg",
+          "alt": "Page Programmation saison 26→27 et filtres",
+          "playback": "auto"
+        },
+        "photo": {
+          "src": "/images/theatre-chaillot/photo-02.jpg",
+          "alt": "Battle de breakdance vue d'en haut : un danseur au centre d'un cercle de spectateurs dans la pénombre (Chill City / Breakleague)",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "La danse en grand format."
+      }
     }
   ],
-  "highlight": "La danse en grand format.",
   "theme": {
     "background": "#6e46ff",
     "foreground": "#ffffff"
@@ -65,50 +124,6 @@
       {
         "role": "Titres",
         "name": "Supreme"
-      }
-    ]
-  },
-  "media": {
-    "photos": [
-      {
-        "src": "/images/theatre-chaillot/hero.jpg",
-        "alt": "Silhouette d'une danseuse en mouvement, cheveux au vent, devant la tour Eiffel dans un camaïeu violet (photo ldscarla)"
-      },
-      {
-        "src": "/images/theatre-chaillot/photo-01.jpg",
-        "alt": "Danseurs sur un plateau sombre : un duo en portée et une danseuse en costume de fils au premier plan flou (photo Rahi Rezvani)"
-      },
-      {
-        "src": "/images/theatre-chaillot/photo-02.jpg",
-        "alt": "Battle de breakdance vue d'en haut : un danseur au centre d'un cercle de spectateurs dans la pénombre (Chill City / Breakleague)"
-      }
-    ],
-    "browser": [
-      {
-        "src": "/images/theatre-chaillot/cover.jpg",
-        "alt": "Chaillot : Accueil : hero vidéo avec logotype violet « chaillot danse »"
-      },
-      {
-        "src": "/images/theatre-chaillot/02.jpg",
-        "alt": "Page Programmation saison 26→27 et filtres"
-      },
-      {
-        "src": "/images/theatre-chaillot/01.jpg",
-        "alt": "Accueil : section « À l'affiche » avec bouton Réserver"
-      },
-      {
-        "src": "/images/theatre-chaillot/03.jpg",
-        "alt": "Fiche spectacle : Angelin Preljocaj, « Impressions »"
-      }
-    ],
-    "mobile": [
-      {
-        "src": "/images/theatre-chaillot/mobile-01.jpg",
-        "alt": "Chaillot sur mobile, écran 1"
-      },
-      {
-        "src": "/images/theatre-chaillot/mobile-02.jpg",
-        "alt": "Chaillot sur mobile, écran 2"
       }
     ]
   }

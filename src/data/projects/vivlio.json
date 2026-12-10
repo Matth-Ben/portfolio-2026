@@ -1,5 +1,4 @@
 {
-  "slug": "vivlio",
   "title": "Vivlio",
   "tagline": "Donner envie de lire, sur papier électronique.",
   "category": "Tech — Lecture numérique",
@@ -17,28 +16,88 @@
     "Animations"
   ],
   "image": "/images/vivlio/hero.jpg",
+  "imageAlt": "Main tenant une liseuse Vivlio couleur affichant la bibliothèque de couvertures, sur fond d'ardoise sombre (page Liseuses)",
   "intro": "Vivlio conçoit des liseuses et une plateforme de lecture numérique diffusée avec des réseaux de libraires en Europe. Le site présente tout l’écosystème : liseuses, applications et librairie en ligne.",
-  "chapters": [
+  "blocks": [
     {
-      "title": "Contexte",
-      "text": [
-        "Une marque tech qui défend la librairie : le site devait parler produit sans perdre la chaleur de la lecture, et fonctionner en cinq langues."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Contexte",
+        "text": [
+          "Une marque tech qui défend la librairie : le site devait parler produit sans perdre la chaleur de la lecture, et fonctionner en cinq langues."
+        ]
+      }
     },
     {
-      "title": "Approche",
-      "text": [
-        "Le ton est lifestyle : vidéo plein écran, photos de lecteurs, galerie qui défile à l’horizontale. Sur les pages produit, une liseuse en 3D se manipule du bout du doigt, accompagnée d’un comparateur de modèles."
-      ]
+      "discriminant": "browser",
+      "value": {
+        "src": "/images/vivlio/cover.jpg",
+        "alt": "Vivlio : Accueil : hero vidéo « Lire nous connecte »",
+        "playback": "auto"
+      }
     },
     {
-      "title": "Résultat",
-      "text": [
-        "Une vitrine claire et vivante qui fait le lien entre les liseuses, les applications et la boutique, avec un header discret qui s’efface au scroll pour laisser place aux images."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approche",
+        "text": [
+          "Le ton est lifestyle : vidéo plein écran, photos de lecteurs, galerie qui défile à l’horizontale. Sur les pages produit, une liseuse en 3D se manipule du bout du doigt, accompagnée d’un comparateur de modèles."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "src": "/images/vivlio/mobile-01.jpg",
+            "alt": "Vivlio sur mobile, écran 1",
+            "playback": "auto"
+          },
+          {
+            "src": "/images/vivlio/mobile-02.jpg",
+            "alt": "Vivlio sur mobile, écran 2",
+            "playback": "auto"
+          }
+        ],
+        "photo": {
+          "src": "/images/vivlio/photo-01.jpg",
+          "alt": "Jeune femme lisant sur sa liseuse, assise près d'une fenêtre dans une lumière douce (page Lire en numérique)",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Résultat",
+        "text": [
+          "Une vitrine claire et vivante qui fait le lien entre les liseuses, les applications et la boutique, avec un header discret qui s’efface au scroll pour laisser place aux images."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "src": "/images/vivlio/02.jpg",
+          "alt": "Page Liseuses numériques : hero avec liseuse en main",
+          "playback": "auto"
+        },
+        "photo": {
+          "src": "/images/vivlio/photo-02.jpg",
+          "alt": "Liseuse tenue en main au-dessus d'une pile de livres papier posés sur un drap gris",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Lire nous connecte."
+      }
     }
   ],
-  "highlight": "Lire nous connecte.",
   "theme": {
     "background": "#004a74",
     "foreground": "#ffffff"
@@ -69,50 +128,6 @@
       {
         "role": "Textes",
         "name": "Source Serif 4"
-      }
-    ]
-  },
-  "media": {
-    "photos": [
-      {
-        "src": "/images/vivlio/hero.jpg",
-        "alt": "Main tenant une liseuse Vivlio couleur affichant la bibliothèque de couvertures, sur fond d'ardoise sombre (page Liseuses)"
-      },
-      {
-        "src": "/images/vivlio/photo-01.jpg",
-        "alt": "Jeune femme lisant sur sa liseuse, assise près d'une fenêtre dans une lumière douce (page Lire en numérique)"
-      },
-      {
-        "src": "/images/vivlio/photo-02.jpg",
-        "alt": "Liseuse tenue en main au-dessus d'une pile de livres papier posés sur un drap gris"
-      }
-    ],
-    "browser": [
-      {
-        "src": "/images/vivlio/cover.jpg",
-        "alt": "Vivlio : Accueil : hero vidéo « Lire nous connecte »"
-      },
-      {
-        "src": "/images/vivlio/02.jpg",
-        "alt": "Page Liseuses numériques : hero avec liseuse en main"
-      },
-      {
-        "src": "/images/vivlio/01.jpg",
-        "alt": "Accueil : galerie de photos décalées présentant les atouts de la liseuse"
-      },
-      {
-        "src": "/images/vivlio/03.jpg",
-        "alt": "Aperçu 3D interactif d'une liseuse"
-      }
-    ],
-    "mobile": [
-      {
-        "src": "/images/vivlio/mobile-01.jpg",
-        "alt": "Vivlio sur mobile, écran 1"
-      },
-      {
-        "src": "/images/vivlio/mobile-02.jpg",
-        "alt": "Vivlio sur mobile, écran 2"
       }
     ]
   }

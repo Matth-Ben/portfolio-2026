@@ -15,8 +15,11 @@ import defaultTransition from './transitions/default.js';
 
 import { cleanupScrollTriggers, initPageContent } from './animations.js';
 import { cleanupTextAnimations } from './text-animations.js';
+import { cleanupVideos } from './videos.js';
 import { destroyHomeSlider } from './home-slider.js';
 import { stopProjectScroll } from './project.js';
+import { updateLangSwitch } from './i18n.js';
+import { langFromPath } from '../i18n/index.js';
 
 /**
  * Initialise Barba.js.
@@ -64,11 +67,17 @@ export function initBarba() {
     barba.hooks.after(({ current, next }) => {
         // L'ancien conteneur vient de quitter le DOM
         cleanupTextAnimations(current.container);
+        cleanupVideos(current.container);
         if (current.namespace === 'home' && next.namespace !== 'home') destroyHomeSlider();
         if (current.namespace === 'project-detail' && next.namespace !== 'project-detail') stopProjectScroll();
 
         // Filet de sécurité : sans effet si la transition a déjà animé le contenu
         initPageContent(next.container);
+
+        // Langue de la page affichée (un retour arrière peut ramener une page
+        // dans l'autre langue), puis sélecteur FR / EN à jour
+        document.documentElement.lang = langFromPath(window.location.pathname);
+        updateLangSwitch();
 
         if (import.meta.env.DEV) window.refreshTextAnimationDebugger?.();
     });
