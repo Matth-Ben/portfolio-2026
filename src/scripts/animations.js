@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { initTextAnimations } from './text-animations.js';
+import { initVideos } from './videos.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -62,8 +63,8 @@ export function cleanupScrollTriggers() {
 const initialized = new WeakSet();
 
 /**
- * Point d'entrée unique pour animer le contenu d'une page (textes découpés +
- * éléments `.fade-in`). Sans effet si le conteneur a déjà été initialisé.
+ * Point d'entrée unique pour animer le contenu d'une page (textes découpés,
+ * éléments `.fade-in`, vidéos en lecture automatique). Sans effet si le conteneur a déjà été initialisé.
  * @param {HTMLElement} container - Conteneur Barba de la page
  * @param {{ delay?: number }} [options]
  */
@@ -73,4 +74,5 @@ export function initPageContent(container, { delay = 0 } = {}) {
 
     initPageAnimations(container);
     initTextAnimations(container, { delay });
+    initVideos(container);
 }

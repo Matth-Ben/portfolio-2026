@@ -1,0 +1,102 @@
+{
+  "project": "ramene-lessentiel",
+  "tagline": "A mail club with the scent of fresh paper.",
+  "category": "E-commerce — Subscription",
+  "role": "Front-end developer & art direction",
+  "services": [
+    "Art direction",
+    "Front-end development",
+    "E-commerce"
+  ],
+  "imageAlt": "Breton coastline at sunset: sandy cove, rocks and calm sea under a pastel sky",
+  "intro": "Every month, Ramène l’essentiel posts out a themed envelope, somewhere between creative hobbies and decluttering. I created the art direction and built the website.",
+  "blocks": [
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Context",
+        "text": [
+          "A brand-new venture: it needed an identity, a clear way to explain an unfamiliar concept and a path to subscription, including a pre-order period."
+        ]
+      }
+    },
+    {
+      "discriminant": "browser",
+      "value": {
+        "alt": "Ramène l'essentiel: home page, illustrated hero “Libère toi du superflu”"
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approach",
+        "text": [
+          "The whole world is built around the post: envelopes, illustrated stamps, postmarks, hand-drawn clouds and waves, handwritten headings on a blue, lavender and cream palette. The subscription flow is split into numbered steps, with a plan comparison and a pre-order countdown."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "alt": "Ramène l'essentiel on mobile, screen 1"
+          },
+          {
+            "alt": "Ramène l'essentiel on mobile, screen 2"
+          }
+        ],
+        "photo": {
+          "alt": "Illustration: “Mail Club – Since 2026 – Ramène l'essentiel” postmark and a watercolour stamp of a blue and white lighthouse"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Outcome",
+        "text": [
+          "A warm, consistent shop, from the brand identity all the way to the subscriber area."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "alt": "Home: the 3 plans on offer, with filters"
+        },
+        "photo": {
+          "alt": "Home: introduction to the mail club and its 4-step process"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Free yourself from the clutter."
+      }
+    }
+  ],
+  "identity": {
+    "colors": [
+      {
+        "name": "Background"
+      },
+      {
+        "name": "Text"
+      },
+      {
+        "name": "Accent"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Headings"
+      },
+      {
+        "role": "Body"
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+---
+/**
+ * Un média d'étude de cas : image, ou vidéo si le chemin finit par .mp4/.webm.
+ *
+ * Vidéo, selon `playback` :
+ *   auto   sans son, en boucle, sans contrôles ; lue seulement quand elle est
+ *          à l'écran (scripts/videos.js). Avec « réduire les animations »
+ *          activé dans le système, elle ne démarre pas seule et affiche ses
+ *          contrôles.
+ *   click  contrôles du navigateur, lecture au clic, avec le son.
+ */
+interface Props {
+    media: { src?: string; alt?: string; playback?: string };
+    class?: string;
+}
+
+const { media = {}, class: className } = Astro.props;
+const { src = '', alt = '', playback = 'auto' } = media;
+const isVideo = /\.(mp4|webm)$/i.test(src);
+const type = src.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4';
+---
+
+{isVideo ? (
+    playback === 'click' ? (
+        <video class={className} controls playsinline preload="metadata" aria-label={alt || undefined}>
+            {/* #t=0.1 : le navigateur affiche la première image au lieu d'un cadre noir */}
+            <source src={`${src}#t=0.1`} type={type} />
+        </video>
+    ) : (
+        <video class={className} muted loop playsinline preload="metadata" data-autoplay aria-label={alt || undefined}>
+            <source src={src} type={type} />
+        </video>
+    )
+) : (
+    <img src={src} alt={alt} loading="lazy" class={className} />
+)}

@@ -1,0 +1,101 @@
+{
+  "project": "mf-expert-antipoux",
+  "tagline": "Reassure, explain, make people want to call.",
+  "category": "Local business — Health",
+  "role": "Front-end developer & art direction",
+  "services": [
+    "Art direction",
+    "Front-end development"
+  ],
+  "imageAlt": "Gold brand illustration: two children’s profiles, a comb and a sprig of leaves, centred on the site’s beige background",
+  "intro": "M&F Expert is a head lice clinic offering a manual, mechanical, chemical-free treatment for children and parents alike. I created the art direction and built the website.",
+  "blocks": [
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Context",
+        "text": [
+          "A neighbourhood business opening its doors: it had to build trust on a delicate subject and get families to reach out."
+        ]
+      }
+    },
+    {
+      "discriminant": "browser",
+      "value": {
+        "alt": "M&F Expert: home page, hero “M&F Expert, Espace anti-poux”"
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approach",
+        "text": [
+          "A warm palette of burgundy, khaki and rosy beige, high-contrast serif headings and handwritten touches to soften the message. The method is explained in four simple steps, and calls to action stay visible throughout."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "alt": "M&F Expert on mobile, screen 1"
+          },
+          {
+            "alt": "M&F Expert on mobile, screen 2"
+          }
+        ],
+        "photo": {
+          "alt": ""
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Outcome",
+        "text": [
+          "A clear, reassuring website, designed mobile-first and built to get the phone ringing."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "alt": "Home: four-step method"
+        },
+        "photo": {
+          "alt": "Home: service cards"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "No chemicals, no stress."
+      }
+    }
+  ],
+  "identity": {
+    "colors": [
+      {
+        "name": "Background"
+      },
+      {
+        "name": "Text"
+      },
+      {
+        "name": "Accent"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Headings"
+      },
+      {
+        "role": "Body"
+      }
+    ]
+  }
+}

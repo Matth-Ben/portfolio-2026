@@ -1,12 +1,16 @@
 {
+  "fr": {
     "hero": {
-        "title": "Hey i'm Matthias, a</br>French creative developer",
-        "description": "Lorem ipsum dolor sit amet consectetur. Sit ornare porttitor pretium elit euismod eu morbi. Sed nisi enim pellentesque vitae suspendisse amet. In massa cras nibh congue tincidunt nisi turpis nunc. Tristique sem quisque nunc pretium. Tristique diam lobortis nam sed non sagittis. Ac ut nec egestas est quis non tristique nulla sed."
+      "title": "Salut, moi c’est Matthias,</br>développeur créatif",
+      "description": "Développeur front-end créatif, je conçois des sites qui se ressentent autant qu’ils se lisent : animations GSAP, transitions fluides, shaders WebGL et intégration au pixel près. J’accompagne agences et institutions culturelles (théâtres, musées, salles de concert) pour donner à chaque projet une identité en mouvement, sans sacrifier la performance ni l’accessibilité."
     },
-    "skills": [
-        "Wordpress",
-        "CSS",
-        "HTML",
-        "Backend"
-    ]
+    "skills": ["Front-end sur-mesure", "Animations web", "WebGL", "Expériences immersives"]
+  },
+  "en": {
+    "hero": {
+      "title": "Hey, I’m Matthias,</br>a French creative developer",
+      "description": "Creative front-end developer, I build websites you feel as much as you read: GSAP animation, seamless transitions, WebGL shaders and pixel-perfect integration. I work with agencies and cultural institutions (theatres, museums, concert venues) to give every project an identity in motion, without trading off performance or accessibility."
+    },
+    "skills": ["Bespoke front-end", "Web animation", "WebGL", "Immersive experiences"]
+  }
 }

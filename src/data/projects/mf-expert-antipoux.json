@@ -1,5 +1,4 @@
 {
-  "slug": "mf-expert-antipoux",
   "title": "M&F Expert",
   "tagline": "Rassurer, expliquer, donner envie d’appeler.",
   "category": "Commerce local — Santé",
@@ -13,28 +12,88 @@
     "Développement front-end"
   ],
   "image": "/images/mf-expert-antipoux/hero.jpg",
+  "imageAlt": "Illustration de marque dorée : deux profils d'enfants, un peigne et une branche de feuillage, centrée sur le fond beige du site",
   "intro": "M&F Expert est un espace anti-poux qui propose un traitement manuel et mécanique, sans produits chimiques, pour les enfants comme pour les parents. J’ai conçu la direction artistique et développé le site.",
-  "chapters": [
+  "blocks": [
     {
-      "title": "Contexte",
-      "text": [
-        "Un commerce de proximité qui ouvre ses portes : il fallait inspirer confiance sur un sujet délicat et amener les familles à prendre contact."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Contexte",
+        "text": [
+          "Un commerce de proximité qui ouvre ses portes : il fallait inspirer confiance sur un sujet délicat et amener les familles à prendre contact."
+        ]
+      }
     },
     {
-      "title": "Approche",
-      "text": [
-        "Une palette chaleureuse bordeaux, kaki et beige rosé, des titres en serif contrastée et des touches manuscrites pour adoucir le propos. La méthode est expliquée en quatre étapes simples, et les appels à l’action restent visibles sur tout le parcours."
-      ]
+      "discriminant": "browser",
+      "value": {
+        "src": "/images/mf-expert-antipoux/cover.jpg",
+        "alt": "M&F Expert : Accueil : hero « M&F Expert, Espace anti-poux »",
+        "playback": "auto"
+      }
     },
     {
-      "title": "Résultat",
-      "text": [
-        "Un site rassurant et clair, pensé avant tout pour le mobile et pour déclencher l’appel."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approche",
+        "text": [
+          "Une palette chaleureuse bordeaux, kaki et beige rosé, des titres en serif contrastée et des touches manuscrites pour adoucir le propos. La méthode est expliquée en quatre étapes simples, et les appels à l’action restent visibles sur tout le parcours."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "src": "/images/mf-expert-antipoux/mobile-01.jpg",
+            "alt": "M&F Expert sur mobile, écran 1",
+            "playback": "auto"
+          },
+          {
+            "src": "/images/mf-expert-antipoux/mobile-02.jpg",
+            "alt": "M&F Expert sur mobile, écran 2",
+            "playback": "auto"
+          }
+        ],
+        "photo": {
+          "src": "",
+          "alt": "",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Résultat",
+        "text": [
+          "Un site rassurant et clair, pensé avant tout pour le mobile et pour déclencher l’appel."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "src": "/images/mf-expert-antipoux/02.jpg",
+          "alt": "Accueil : méthode en quatre étapes",
+          "playback": "auto"
+        },
+        "photo": {
+          "src": "/images/mf-expert-antipoux/01.jpg",
+          "alt": "Accueil : cartes des prestations",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Sans produits chimiques, sans stress."
+      }
     }
   ],
-  "highlight": "Sans produits chimiques, sans stress.",
   "theme": {
     "background": "#763b48",
     "foreground": "#ffffff"
@@ -65,42 +124,6 @@
       {
         "role": "Textes",
         "name": "Montserrat Variable"
-      }
-    ]
-  },
-  "media": {
-    "photos": [
-      {
-        "src": "/images/mf-expert-antipoux/hero.jpg",
-        "alt": "Illustration de marque dorée : deux profils d'enfants, un peigne et une branche de feuillage, centrée sur le fond beige du site"
-      }
-    ],
-    "browser": [
-      {
-        "src": "/images/mf-expert-antipoux/cover.jpg",
-        "alt": "M&F Expert : Accueil : hero « M&F Expert, Espace anti-poux »"
-      },
-      {
-        "src": "/images/mf-expert-antipoux/02.jpg",
-        "alt": "Accueil : méthode en quatre étapes"
-      },
-      {
-        "src": "/images/mf-expert-antipoux/01.jpg",
-        "alt": "Accueil : cartes des prestations"
-      },
-      {
-        "src": "/images/mf-expert-antipoux/03.jpg",
-        "alt": "Page Nos prestations : en-tête et cartes"
-      }
-    ],
-    "mobile": [
-      {
-        "src": "/images/mf-expert-antipoux/mobile-01.jpg",
-        "alt": "M&F Expert sur mobile, écran 1"
-      },
-      {
-        "src": "/images/mf-expert-antipoux/mobile-02.jpg",
-        "alt": "M&F Expert sur mobile, écran 2"
       }
     ]
   }

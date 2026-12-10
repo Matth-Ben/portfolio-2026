@@ -1,0 +1,200 @@
+---
+/**
+ * Corps d'une étude de cas : une suite libre de blocs, dans l'ordre du JSON
+ * (`blocks` dans src/data/projects/<slug>.json, éditable dans Keystatic).
+ *
+ * Chaque bloc a la forme { discriminant: type, value: contenu } :
+ *   chapter  chapitre numéroté : titre + paragraphes
+ *   lead     grand paragraphe, comme l'introduction
+ *   quote    phrase-clé en très grand
+ *   browser  capture desktop dans une fenêtre de navigateur, sur fond d'accent
+ *   mobiles  1 à 3 écrans mobiles sur fond d'accent, + une photo facultative
+ *   split    capture large + photo facultative (8 / 4 colonnes)
+ *   image    image ou vidéo pleine largeur, légende facultative
+ *   gallery  images ou vidéos côte à côte (jusqu'à 3 par ligne)
+ *   embed    vidéo YouTube ou Vimeo (lecteur intégré), légende facultative
+ *
+ * Tous les emplacements d'image acceptent aussi une vidéo (.mp4, .webm) :
+ * voir CaseMedia.astro.
+ *
+ * Les chapitres sont numérotés dans leur ordre d'apparition. Une image sans
+ * chemin n'est pas affichée ; un bloc vide non plus.
+ */
+import CaseMedia from './CaseMedia.astro';
+
+interface Props {
+    blocks?: { discriminant: string; value?: any }[];
+    /** Domaine du site, affiché dans la barre de la fenêtre de navigateur */
+    host?: string | null;
+}
+
+const { blocks = [], host } = Astro.props;
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const hasImage = (image?: { src?: string }) => Boolean(image?.src);
+
+// Galerie : largeur de chaque image selon leur nombre (classes écrites en
+// entier pour que Tailwind les génère)
+const GALLERY_SPANS = { 1: 'md:col-span-12', 2: 'md:col-span-6', 3: 'md:col-span-4' };
+
+/**
+ * Lecteur intégré YouTube ou Vimeo à partir du lien de la vidéo.
+ * Lecture automatique : sans son, en boucle, sans interface (vidéo d'ambiance).
+ */
+function embedUrl(url = '', playback = 'click') {
+    const auto = playback === 'auto';
+    const youtube = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(url)?.[1];
+    if (youtube) {
+        const params = new URLSearchParams({ rel: '0', playsinline: '1' });
+        if (auto) {
+            params.set('autoplay', '1');
+            params.set('mute', '1');
+            params.set('loop', '1');
+            params.set('playlist', youtube); // nécessaire à la boucle
+            params.set('controls', '0');
+        }
+        return `https://www.youtube-nocookie.com/embed/${youtube}?${params}`;
+    }
+    const vimeo = /vimeo\.com\/(?:video\/)?(\d+)/.exec(url)?.[1];
+    if (vimeo) {
+        const params = new URLSearchParams({ dnt: '1' });
+        if (auto) params.set('background', '1'); // autoplay, muet, boucle, sans interface
+        return `https://player.vimeo.com/video/${vimeo}?${params}`;
+    }
+    return null;
+}
+
+let chapterNumber = 0;
+---
+
+{blocks.map(({ discriminant, value = {} }) => {
+    if (discriminant === 'chapter') {
+        chapterNumber += 1;
+        const paragraphs = (value.text || []).filter(Boolean);
+        return (
+            <section>
+                <div class="case-pad grid grid-cols-6 md:grid-cols-12 gap-4 case-space">
+                    <h2 class="col-span-6 md:col-span-3 ts-little">
+                        <span class="opacity-50">{pad(chapterNumber)}</span>&ensp;{value.title}
+                    </h2>
+                    <div class="col-span-6 md:col-span-6 md:col-start-7 ts-text flex flex-col gap-4">
+                        {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+                    </div>
+                </div>
+            </section>
+        );
+    }
+
+    if (discriminant === 'lead' && value.text) {
+        return (
+            <div class="case-pad grid grid-cols-6 md:grid-cols-12 gap-4 case-space">
+                <p class="col-span-6 md:col-span-9 md:col-start-4 ts-lead">{value.text}</p>
+            </div>
+        );
+    }
+
+    if (discriminant === 'quote' && value.text) {
+        return (
+            <div class="case-pad case-space">
+                <p class="ts-title case-highlight">{value.text}</p>
+            </div>
+        );
+    }
+
+    if (discriminant === 'browser' && hasImage(value)) {
+        return (
+            <div class="case-pad case-visual">
+                <div class="case-stage">
+                    <div class="case-browser">
+                        <div class="case-browser__bar"><i></i><i></i><i></i><span>{host}</span></div>
+                        <CaseMedia media={value} />
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    if (discriminant === 'mobiles') {
+        const screens = (value.screens || []).filter(hasImage);
+        const photo = hasImage(value.photo) ? value.photo : null;
+        if (!screens.length && !photo) return null;
+        return (
+            <div class="case-pad case-visual grid grid-cols-6 md:grid-cols-12 gap-4">
+                {screens.length > 0 && (
+                    <div class={`case-stage col-span-6 ${photo ? 'md:col-span-7' : 'md:col-span-12'} flex justify-center gap-4 md:gap-8`}>
+                        {screens.map((screen) => (
+                            <div class="case-phone"><CaseMedia media={screen} /></div>
+                        ))}
+                    </div>
+                )}
+                {photo && (
+                    <figure class={`col-span-6 ${screens.length > 0 ? 'md:col-span-5' : 'md:col-span-12'}`}>
+                        <CaseMedia media={photo} class="w-full h-full object-cover" />
+                    </figure>
+                )}
+            </div>
+        );
+    }
+
+    if (discriminant === 'split' && hasImage(value.screen)) {
+        const photo = hasImage(value.photo) ? value.photo : null;
+        return (
+            <div class="case-pad case-visual grid grid-cols-6 md:grid-cols-12 gap-4">
+                <figure class={`col-span-6 ${photo ? 'md:col-span-8' : 'md:col-span-12'}`}>
+                    <CaseMedia media={value.screen} class="w-full h-full object-cover object-top" />
+                </figure>
+                {photo && (
+                    <figure class="col-span-6 md:col-span-4">
+                        <CaseMedia media={photo} class="w-full h-full object-cover" />
+                    </figure>
+                )}
+            </div>
+        );
+    }
+
+    if (discriminant === 'image' && hasImage(value)) {
+        return (
+            <figure class="case-pad case-visual">
+                <CaseMedia media={value} class="w-full h-auto" />
+                {value.caption && <figcaption class="ts-little opacity-50 mt-3">{value.caption}</figcaption>}
+            </figure>
+        );
+    }
+
+    if (discriminant === 'gallery') {
+        const images = (value.images || []).filter(hasImage);
+        if (!images.length) return null;
+        const span = GALLERY_SPANS[Math.min(images.length, 3)];
+        return (
+            <div class="case-pad case-visual grid grid-cols-6 md:grid-cols-12 gap-4">
+                {images.map((image) => (
+                    <figure class={`col-span-6 ${span}`}>
+                        <CaseMedia media={image} class="w-full aspect-[4/3] object-cover" />
+                    </figure>
+                ))}
+            </div>
+        );
+    }
+
+    if (discriminant === 'embed') {
+        const src = embedUrl(value.url, value.playback);
+        if (!src) return null;
+        return (
+            <figure class="case-pad case-visual">
+                <div class="case-embed">
+                    <iframe
+                        src={src}
+                        title={value.title || 'Vidéo'}
+                        loading="lazy"
+                        allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                        allowfullscreen
+                        referrerpolicy="strict-origin-when-cross-origin"
+                    ></iframe>
+                </div>
+                {value.caption && <figcaption class="ts-little opacity-50 mt-3">{value.caption}</figcaption>}
+            </figure>
+        );
+    }
+
+    return null;
+})}

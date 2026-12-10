@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { readSliderState, writeSliderState } from './slider-state.js';
 import { getStage } from './webgl/stage.js';
+import { url } from './i18n.js';
 
 /**
  * Réglages du slider — tout ce qui se "sent" à l'écran est ici.
@@ -474,7 +475,7 @@ class HomeSlider {
                 this.isAnimating = false;
                 this.mode = 'carousel';
                 this._save();
-                this._setToggleLabel('Close');
+                this._setToggleLabel('close');
                 this._startCarousel();
             },
         });
@@ -521,7 +522,7 @@ class HomeSlider {
             this.isAnimating = false;
             this.mode = 'slider';
             this._save();
-            this._setToggleLabel('All projects');
+            this._setToggleLabel('open');
             this.startAutoSlide();
         });
     }
@@ -618,7 +619,7 @@ class HomeSlider {
             gsap.set(item.slide, { xPercent: -50, yPercent: -50 });
         });
         gsap.set(this.navLinks, { y: -20, autoAlpha: 0 });
-        this._setToggleLabel('Close');
+        this._setToggleLabel('close');
 
         this.carouselProgress = this.carouselTarget = -this.currentIndex * this.spacing;
         this._markActive(this.currentIndex, true);
@@ -626,8 +627,22 @@ class HomeSlider {
         this._startCarousel();
     }
 
-    _setToggleLabel(text) {
-        if (this.toggleLabel) this.toggleLabel.textContent = text;
+    /**
+     * Après un changement de langue sans rechargement : le titre, le compteur,
+     * le lien "Discover" et le libellé du bouton suivent le slide et le mode
+     * courants (le balisage de l'autre langue porte ceux du premier slide).
+     */
+    refreshLang() {
+        this._setInfo(this.currentIndex);
+        this._setToggleLabel(this.mode === 'carousel' ? 'close' : 'open');
+    }
+
+    /** Libellé du bouton "Tous les projets" / "Fermer", dans la langue de la page. */
+    _setToggleLabel(state) {
+        if (!this.toggleLabel) return;
+        const button = this.toggleLabel.closest('[data-label-open]');
+        const text = state === 'close' ? button?.dataset.labelClose : button?.dataset.labelOpen;
+        if (text) this.toggleLabel.textContent = text;
     }
 
     // ==========================================
@@ -871,7 +886,7 @@ class HomeSlider {
         const project = this.projects[index];
         if (!project) return;
 
-        if (this.discoverBtn) this.discoverBtn.href = `/${project.slug}`;
+        if (this.discoverBtn) this.discoverBtn.href = url(`/${project.slug}`);
 
         const apply = () => {
             if (this.titleEl) this.titleEl.textContent = project.title;

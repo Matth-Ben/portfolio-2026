@@ -1,0 +1,165 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import ProjectBackground from '../components/ProjectBackground.astro';
+import CaseIntro from '../components/CaseIntro.astro';
+import CaseBlocks from '../components/CaseBlocks.astro';
+import homeData from '../data/home-data.json';
+import { getProject } from '../i18n/content.js';
+import { LOCALES, localizePath, useTranslations } from '../i18n/index.js';
+
+/**
+ * Page projet (étude de cas), rendue pour chaque langue par src/pages/[slug].astro
+ * (français) et src/pages/en/[slug].astro (anglais).
+ * Contenu : `src/data/projects/<slug>.json`, traduit dans `src/data/projects/en/<slug>.json`.
+ *
+ * Déroulé, de haut en bas :
+ *   en-tête (titre, accroche, lien du site) → fiche (client, rôle, année…)
+ *   → image principale → introduction → blocs au choix (chapitres, captures,
+ *   images, phrase-clé… voir CaseBlocks.astro) → identité (couleurs,
+ *   typographies) → projet suivant.
+ * Chaque bloc ne s'affiche que si ses données existent.
+ *
+ * Pour ajouter un projet : un fichier JSON + ses images dans
+ * `public/images/<slug>/`, et une entrée dans `home-data.json` pour le slider.
+ */
+interface Props {
+    slug: string;
+    lang: string;
+}
+
+const { slug, lang } = Astro.props;
+const t = useTranslations(lang);
+const project = getProject(slug, lang);
+const {
+    title,
+    url,
+    image,
+    intro,
+    blocks = [],
+    theme = {},
+    identity = {},
+} = project;
+
+const accentBg = theme.background || '#232323';
+const accentFg = theme.foreground || '#EAE8DE';
+
+// Projet suivant : ordre du slider de la home, en boucle
+const order = homeData.projects;
+const currentIndex = order.findIndex((p) => p.slug === project.slug);
+const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % order.length : 0;
+const next = order[nextIndex];
+const nextProject = next && next.slug !== project.slug ? getProject(next.slug, lang) : null;
+
+const host = url ? new URL(url).host.replace(/^www\./, '') : null;
+const pad = (n) => String(n).padStart(2, '0');
+
+// L'identité prend le numéro qui suit le dernier chapitre
+const chapterCount = blocks.filter((block) => block.discriminant === 'chapter').length;
+---
+
+<MainLayout title={t('meta.project').replace('{title}', title)} namespace="project-detail" lang={lang}>
+    <section class="mainProject fixed z-10 w-full h-dvh top-0 left-0 overflow-hidden">
+      <nav class="relative px-4 md:px-5 py-5">
+        <!-- Trois colonnes : "Retour" reste centré quelle que soit la largeur
+             du groupe de droite (langues + Contact) -->
+        <ul class="grid grid-cols-3 items-center w-full">
+          <li class="justify-self-start"><a class="ts-little transition-link block" href={localizePath('/about', lang)} data-barba>{t('nav.about')}</a></li>
+          <li class="justify-self-center"><a class="ts-little transition-link back-link block" href={localizePath('/', lang)} data-barba>{t('nav.back')}</a></li>
+          <li class="justify-self-end flex items-center gap-6 md:gap-10">
+            <!-- Langues : s'animent comme "Retour" (back-link) et rechargent la page -->
+            <span class="lang-inline ts-little transition-link back-link" aria-label={t('lang.switch')}>
+              {LOCALES.map((locale, index) => (
+                <Fragment>
+                  {index > 0 && <span aria-hidden="true">/</span>}
+                  <a
+                    href={localizePath(`/${project.slug}`, locale)}
+                    hreflang={locale}
+                    lang={locale}
+                    data-lang={locale}
+                    data-barba-prevent
+                    aria-current={locale === lang ? 'true' : undefined}
+                  >{locale.toUpperCase()}</a>
+                </Fragment>
+              ))}
+            </span>
+            <a class="ts-little transition-link block" href={localizePath('/contact', lang)} data-barba>{t('nav.contact')}</a>
+          </li>
+        </ul>
+      </nav>
+
+      <div id="navigation-info" class="relative px-4 md:px-5">
+        <div class="relative">
+          <div class="progress-back relative w-full h-[1px] bg-[#EAE8DE] opacity-30"></div>
+          <!-- progress-project : panneau de contenu qui défile au scroll -->
+          <!-- Le fond crème est porté par .case-body : le bloc "Projet suivant", transparent, laisse voir l'image de fond -->
+          <div class="progress-project absolute top-0 left-0 w-full overflow-hidden" style="height: calc(100dvh - 56px)">
+            <article class="project-content-inner case text-[#3D3D3D]" style={`--case-bg: ${accentBg}; --case-fg: ${accentFg};`}>
+             <div class="case-body">
+
+              <!-- En-tête, fiche, image principale -->
+              <CaseIntro project={project} index={currentIndex} total={order.length} lang={lang} />
+
+              <!-- Introduction -->
+              {intro && (
+                <div class="case-pad grid grid-cols-6 md:grid-cols-12 gap-4 case-space">
+                  <p class="col-span-6 md:col-span-9 md:col-start-4 ts-lead">{intro}</p>
+                </div>
+              )}
+
+              <!-- Corps : blocs au choix, dans l'ordre de la fiche -->
+              <CaseBlocks blocks={blocks} host={host} />
+
+              <!-- Identité -->
+              {(identity.colors?.length > 0 || identity.fonts?.length > 0) && (
+                <section class="case-pad grid grid-cols-6 md:grid-cols-12 gap-4 case-space !mt-0">
+                  <h2 class="col-span-6 md:col-span-3 ts-little"><span class="opacity-50">{pad(chapterCount + 1)}</span>&ensp;{t('case.identity')}</h2>
+                  <div class="col-span-6 md:col-span-9 grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {identity.colors?.map((color) => (
+                      <div class="case-swatch" style={`background: ${color.hex}`}>
+                        <span class="ts-little" style={`color: ${color.on || '#fff'}`}>{color.name}<br />{color.hex}</span>
+                      </div>
+                    ))}
+                    {identity.fonts?.map((font) => (
+                      <div class="case-font">
+                        <span class="ts-little opacity-50">{font.role}</span>
+                        <span class="case-font__name">{font.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+             </div>
+
+              <!-- Projet suivant : une bande transparente laisse voir son image
+                   (.project-bg-next), suivie du haut de sa page. Arrivé en bas,
+                   ce haut de page est exactement à la place qu'il occupe sur la
+                   page suivante : on change de page sans saut (project-to-project.js) -->
+              {nextProject && (
+                <>
+                  <a class="case-next" href={localizePath(`/${nextProject.slug}`, lang)} data-barba-prevent aria-label={`${t('case.next')} : ${nextProject.title}`}>
+                    <span class="case-next__top ts-little">
+                      <span>{t('case.next')}</span>
+                      <span>{pad(nextIndex + 1)} / {pad(order.length)}</span>
+                    </span>
+                  </a>
+                  <div class="case-body case-preview" aria-hidden="true" inert>
+                    <CaseIntro project={nextProject} index={nextIndex} total={order.length} lang={lang} preview />
+                  </div>
+                </>
+              )}
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ProjectBackground slug={project.slug} title={title} fallback={image} />
+
+    {nextProject && (
+      <div class="project-bg-next fixed inset-0 z-0 pointer-events-none" style="clip-path: inset(100% 0 0 0)" aria-hidden="true">
+        <img src={next.image} alt="" loading="lazy" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-[#00000066]"></div>
+      </div>
+    )}
+</MainLayout>

@@ -1,0 +1,101 @@
+{
+  "project": "transbordeur",
+  "tagline": "A legendary venue, a gig-poster identity, a listings page you flip through.",
+  "category": "Culture — Concert venue",
+  "client": "Le Transbordeur, Villeurbanne",
+  "role": "Front-end developer",
+  "services": [
+    "Integration",
+    "Front-end development",
+    "Animations"
+  ],
+  "imageAlt": "Guitarist seen from behind facing the crowd at an open-air concert, strings of colourful bunting (Our projects page)",
+  "intro": "Since 1989, the Transbordeur has been rocking the Lyon area from a former industrial building. The website had to carry that energy while remaining an efficient tool for finding a date and booking tickets.",
+  "blocks": [
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Context",
+        "text": [
+          "Concerts, Club Transbo nights, archives, private hire: the venue publishes a lot and speaks to very different audiences. The previous site no longer reflected the image of a place that has hosted generations of artists."
+        ]
+      }
+    },
+    {
+      "discriminant": "browser",
+      "value": {
+        "alt": "Le Transbordeur: Home: typographic hero “Music Pop-Culture since 1989” on a yellow background"
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approach",
+        "text": [
+          "The art direction draws on gig posters: a cream-yellow and teal duo, duotone photos, heavy all-caps typography and scrolling marquees.",
+          "On the front end, the challenge was keeping this expressive look smooth on every screen: loader, marquees, tilted images and a listings page filterable by genre, browsable by show or by artist."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "alt": "Le Transbordeur on mobile, screen 1"
+          },
+          {
+            "alt": "Le Transbordeur on mobile, screen 2"
+          }
+        ],
+        "photo": {
+          "alt": "Black and white photo of an electronic artist on stage in beams of light, crowd in the foreground (Wall of fame page)"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Outcome",
+        "text": [
+          "A site with the personality of a poster, with ticketing always within reach and editorial content (photo reports, the venue’s history, a playlist) that extends the experience."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "alt": "Listings page: XXL title and tilted concert photo"
+        },
+        "photo": {
+          "alt": "The main hall packed during Soulwax’s concert (January 2024), seen from the back of the pit (photo Brice Robert)"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Music × Pop-culture since 1989."
+      }
+    }
+  ],
+  "identity": {
+    "colors": [
+      {
+        "name": "Background"
+      },
+      {
+        "name": "Text"
+      },
+      {
+        "name": "Accent"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Headings"
+      }
+    ]
+  }
+}

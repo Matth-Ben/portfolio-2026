@@ -102,54 +102,8 @@ export const initTextAnimations = async (root = document, { delay = 0 } = {}) =>
 
     scope.querySelectorAll('[data-text-split]').forEach((element) => {
         if (registry.has(element)) return;
-
-        const splitType = SPLIT_TYPES[element.dataset.textSplit || 'chars'];
-        if (!splitType) {
-            console.warn('Invalid split type:', element.dataset.textSplit, 'for element:', element);
-            return;
-        }
-
-        // Mouvement réduit demandé par l'utilisateur : un simple fondu
-        const name = prefersReducedMotion() ? 'fade' : element.dataset.textAnimation;
-        const preset = { ...DEFAULTS, ...(ANIMATIONS[name] || ANIMATIONS.fade) };
-
-        const entry = {
-            split: null,
-            targets: [],
-            preset,
-            stagger: parseFloat(element.dataset.textStagger) || preset.stagger,
-            duration: parseFloat(element.dataset.textDuration) || preset.duration,
-            delay: parseFloat(element.dataset.textDelay) || 0,
-            tween: null,
-            observer: null,
-            revealed: false,
-        };
-
-        entry.split = SplitText.create(element, {
-            type: splitType,
-            mask: preset.mask ? splitType : undefined,
-            linesClass: 'split-line',
-            wordsClass: 'split-word',
-            charsClass: 'split-char',
-            // Les lignes sont redécoupées quand la largeur change (resize)
-            autoSplit: splitType === 'lines',
-            onSplit: (self) => {
-                entry.targets = self[splitType] || [];
-                // Tant que le texte n'a pas été révélé, il reste dans son état initial
-                if (!entry.revealed) gsap.set(entry.targets, preset.hidden);
-            },
-        });
-
-        if (!entry.targets.length) {
-            console.warn('SplitText failed - no elements found for type:', splitType, element);
-            entry.split.revert();
-            return;
-        }
-
-        registry.set(element, entry);
-
-        // Les cibles sont masquées : l'élément lui-même peut devenir visible
-        element.classList.add('split-ready');
+        const entry = setupElement(element);
+        if (!entry) return;
 
         if ((element.dataset.textTrigger || 'scroll') === 'load') {
             reveal(entry, delay + entry.delay);
@@ -158,6 +112,115 @@ export const initTextAnimations = async (root = document, { delay = 0 } = {}) =>
         }
     });
 };
+
+/**
+ * Découpe un élément et l'enregistre, ses morceaux dans leur état initial.
+ * @returns l'entrée du registre, ou null si le découpage a échoué
+ */
+function setupElement(element) {
+    const splitType = SPLIT_TYPES[element.dataset.textSplit || 'chars'];
+    if (!splitType) {
+        console.warn('Invalid split type:', element.dataset.textSplit, 'for element:', element);
+        return null;
+    }
+
+    // Mouvement réduit demandé par l'utilisateur : un simple fondu
+    const name = prefersReducedMotion() ? 'fade' : element.dataset.textAnimation;
+    const preset = { ...DEFAULTS, ...(ANIMATIONS[name] || ANIMATIONS.fade) };
+
+    const entry = {
+        split: null,
+        targets: [],
+        preset,
+        stagger: parseFloat(element.dataset.textStagger) || preset.stagger,
+        duration: parseFloat(element.dataset.textDuration) || preset.duration,
+        delay: parseFloat(element.dataset.textDelay) || 0,
+        tween: null,
+        observer: null,
+        revealed: false,
+    };
+
+    entry.split = SplitText.create(element, {
+        type: splitType,
+        mask: preset.mask ? splitType : undefined,
+        linesClass: 'split-line',
+        wordsClass: 'split-word',
+        charsClass: 'split-char',
+        // Les lignes sont redécoupées quand la largeur change (resize)
+        autoSplit: splitType === 'lines',
+        onSplit: (self) => {
+            entry.targets = self[splitType] || [];
+            // Tant que le texte n'a pas été révélé, il reste dans son état initial
+            if (!entry.revealed) gsap.set(entry.targets, preset.hidden);
+        },
+    });
+
+    if (!entry.targets.length) {
+        console.warn('SplitText failed - no elements found for type:', splitType, element);
+        entry.split.revert();
+        return null;
+    }
+
+    registry.set(element, entry);
+
+    // Les cibles sont masquées : l'élément lui-même peut devenir visible
+    element.classList.add('split-ready');
+    return entry;
+}
+
+/** L'élément est-il découpé par ce module ? (son contenu ne doit pas être modifié directement) */
+export function isSplitElement(element) {
+    return registry.has(element);
+}
+
+/**
+ * Remplace le texte d'un élément découpé (changement de langue) : les morceaux
+ * actuels sortent, le nouveau texte est découpé à son tour et entre.
+ * Un texte pas encore révélé (plus bas dans la page) est remplacé sans animation
+ * et attend toujours son tour.
+ * @param {HTMLElement} element
+ * @param {string} html - nouveau contenu
+ * @returns {Promise<void>} résolue une fois le nouveau texte en place
+ */
+export async function swapSplitText(element, html) {
+    const entry = registry.get(element);
+    if (!entry) {
+        element.innerHTML = html;
+        return;
+    }
+
+    const wasRevealed = entry.revealed;
+    if (wasRevealed && entry.targets.length) {
+        await gsap.to(entry.targets, {
+            ...entry.preset.exit,
+            duration: 0.35,
+            ease: entry.preset.exitEase,
+            overwrite: true,
+            stagger: { amount: Math.min(0.15, 0.02 * entry.targets.length) },
+        });
+    }
+
+    dispose(entry);
+    entry.split?.revert();
+    registry.delete(element);
+    element.innerHTML = html;
+
+    const next = setupElement(element);
+    if (!next) return;
+
+    if (wasRevealed) {
+        next.revealed = true;
+        next.tween = gsap.to(next.targets, {
+            ...next.preset.visible,
+            duration: Math.min(next.duration, 0.8),
+            stagger: { amount: Math.min(0.3, next.stagger * next.targets.length) },
+            ease: next.preset.ease,
+            overwrite: true,
+        });
+    } else {
+        observe(element, next);
+    }
+}
 
 /**
  * Anime la sortie des textes déjà découpés d'un conteneur.

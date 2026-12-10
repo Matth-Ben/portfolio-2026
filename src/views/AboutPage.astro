@@ -1,0 +1,98 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import aboutContent from "../data/about-data.json";
+import { pick } from "../i18n/content.js";
+import { localizePath, useTranslations } from "../i18n/index.js";
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const aboutData = pick(aboutContent, lang);
+---
+
+<MainLayout title={t("meta.about")} namespace="about" lang={lang}>
+  <!-- Hero Section
+       Desktop : grille 12 colonnes, la 12e est laissée à la bande image.
+       Mobile  : une colonne, la bande est réservée par un padding. -->
+  <section
+    class="relative h-dvh flex flex-col justify-between p-6 max-md:pr-[calc(var(--sidebar-width)+1.5rem)] overflow-hidden"
+  >
+    <div class="grid md:grid-cols-12 gap-6">
+      <div class="md:col-span-11 text-center">
+        <!-- Une seule ligne de texte (pas de flex) : le découpage lettre par
+             lettre garde les espaces et ne coupe pas les mots -->
+        <p
+          class="ts-body"
+          data-text-split="chars"
+          data-text-animation="reveal"
+          data-text-trigger="load"
+          data-text-duration="0.9"
+          data-text-stagger="0.012"
+          data-text-delay="0.35"
+        >
+          {aboutData.skills.join(" / ")}
+        </p>
+      </div>
+    </div>
+    <div
+      class="md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-full"
+    >
+      <div class="md:grid md:grid-cols-12 md:gap-6">
+        <div class="md:col-span-11">
+          <h1
+            class="ts-big text-center"
+            data-text-split="lines"
+            data-text-animation="reveal"
+            data-text-trigger="load"
+            data-text-duration="1.2"
+            data-text-stagger="0.1"
+          >
+            <Fragment set:html={aboutData.hero.title} />
+          </h1>
+        </div>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-12 gap-6">
+      <div class="md:col-span-3 md:col-start-5">
+        <p
+          class="ts-little text-center"
+          data-text-split="lines"
+          data-text-animation="reveal"
+          data-text-trigger="load"
+          data-text-duration="0.9"
+          data-text-stagger="0.05"
+          data-text-delay="0.45"
+        >
+          {aboutData.hero.description}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="transition-section absolute inset-0 w-full h-screen m-auto overflow-hidden"
+    style="left: calc(100% - var(--sidebar-width)); height: var(--sidebar-height); width: var(--sidebar-width);"
+  >
+    <nav class="absolute top-1/2 left-4 right-0 z-20 pr-4 md:pr-5 -translate-y-full pb-5">
+        <ul class="flex items-center justify-start w-full">
+            <li>
+            <a class="ts-little transition-link block" href={localizePath("/", lang)} data-barba>{t("nav.back")}</a
+            >
+            </li>
+        </ul>
+    </nav>
+    <div class="progress-back absolute top-1/2 z-20 left-5 md:left-5 right-0 h-[1px] bg-white translate-y-1/2"></div>
+    <div class="relative w-full h-full">
+      <div class="absolute inset-0 w-full h-full bg-[#00000033]"></div>
+      <img
+        id="transition-image"
+        src="/images/chaillot/e242fbc5805242d87b1ede75387c2de2d13c0fbd_3908f48bc3.png"
+        alt="Project"
+        class="w-full h-full object-cover"
+      />
+    </div>
+  </section>
+</MainLayout>

@@ -1,5 +1,4 @@
 {
-  "slug": "transbordeur",
   "title": "Le Transbordeur",
   "tagline": "Une salle mythique, une identité d’affiche, un agenda qui se feuillette.",
   "category": "Culture — Salle de concerts",
@@ -17,29 +16,89 @@
     "Animations"
   ],
   "image": "/images/transbordeur/hero.jpg",
+  "imageAlt": "Guitariste de dos face au public lors d'un concert en plein air, guirlandes de fanions colorées (page Nos projets)",
   "intro": "Depuis 1989, le Transbordeur fait vibrer la métropole lyonnaise dans un ancien bâtiment industriel. Le site devait transmettre cette énergie tout en restant un outil efficace pour trouver une date et réserver.",
-  "chapters": [
+  "blocks": [
     {
-      "title": "Contexte",
-      "text": [
-        "Concerts, soirées du Club Transbo, archives, privatisations : la salle publie beaucoup et s’adresse à des publics très différents. Le site précédent ne reflétait plus l’image d’un lieu qui a accueilli des générations d’artistes."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Contexte",
+        "text": [
+          "Concerts, soirées du Club Transbo, archives, privatisations : la salle publie beaucoup et s’adresse à des publics très différents. Le site précédent ne reflétait plus l’image d’un lieu qui a accueilli des générations d’artistes."
+        ]
+      }
     },
     {
-      "title": "Approche",
-      "text": [
-        "La direction artistique s’inspire des affiches de concert : un duo jaune crème et vert canard, des photos passées en bichromie, une typographie très grasse en capitales et des bandeaux qui défilent.",
-        "Côté front, l’enjeu était de garder ce rendu expressif fluide sur tous les écrans : loader, marquees, images inclinées et un agenda filtrable par genre, consultable par spectacle ou par artiste."
-      ]
+      "discriminant": "browser",
+      "value": {
+        "src": "/images/transbordeur/cover.jpg",
+        "alt": "Le Transbordeur : Accueil : hero typographique « Music Pop-Culture since 1989 » sur fond jaune",
+        "playback": "auto"
+      }
     },
     {
-      "title": "Résultat",
-      "text": [
-        "Un site qui a la personnalité d’une affiche, avec la billetterie toujours à portée de main et des contenus éditoriaux (reports photo, histoire de la salle, playlist) qui prolongent l’expérience."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approche",
+        "text": [
+          "La direction artistique s’inspire des affiches de concert : un duo jaune crème et vert canard, des photos passées en bichromie, une typographie très grasse en capitales et des bandeaux qui défilent.",
+          "Côté front, l’enjeu était de garder ce rendu expressif fluide sur tous les écrans : loader, marquees, images inclinées et un agenda filtrable par genre, consultable par spectacle ou par artiste."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "src": "/images/transbordeur/mobile-01.jpg",
+            "alt": "Le Transbordeur sur mobile, écran 1",
+            "playback": "auto"
+          },
+          {
+            "src": "/images/transbordeur/mobile-02.jpg",
+            "alt": "Le Transbordeur sur mobile, écran 2",
+            "playback": "auto"
+          }
+        ],
+        "photo": {
+          "src": "/images/transbordeur/photo-01.jpg",
+          "alt": "Photo noir et blanc d'un artiste électro sur scène dans les faisceaux de lumière, foule au premier plan (page Wall of fame)",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Résultat",
+        "text": [
+          "Un site qui a la personnalité d’une affiche, avec la billetterie toujours à portée de main et des contenus éditoriaux (reports photo, histoire de la salle, playlist) qui prolongent l’expérience."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "src": "/images/transbordeur/02.jpg",
+          "alt": "Page Agenda : titre XXL et photo de concert inclinée",
+          "playback": "auto"
+        },
+        "photo": {
+          "src": "/images/transbordeur/photo-02.jpg",
+          "alt": "La grande salle pleine pendant le concert de Soulwax (janvier 2024), vue depuis le fond de la fosse (photo Brice Robert)",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Music × Pop-culture depuis 1989."
+      }
     }
   ],
-  "highlight": "Music × Pop-culture depuis 1989.",
   "theme": {
     "background": "#105655",
     "foreground": "#ffffff"
@@ -66,50 +125,6 @@
       {
         "role": "Titres",
         "name": "Jost"
-      }
-    ]
-  },
-  "media": {
-    "photos": [
-      {
-        "src": "/images/transbordeur/hero.jpg",
-        "alt": "Guitariste de dos face au public lors d'un concert en plein air, guirlandes de fanions colorées (page Nos projets)"
-      },
-      {
-        "src": "/images/transbordeur/photo-01.jpg",
-        "alt": "Photo noir et blanc d'un artiste électro sur scène dans les faisceaux de lumière, foule au premier plan (page Wall of fame)"
-      },
-      {
-        "src": "/images/transbordeur/photo-02.jpg",
-        "alt": "La grande salle pleine pendant le concert de Soulwax (janvier 2024), vue depuis le fond de la fosse (photo Brice Robert)"
-      }
-    ],
-    "browser": [
-      {
-        "src": "/images/transbordeur/cover.jpg",
-        "alt": "Le Transbordeur : Accueil : hero typographique « Music Pop-Culture since 1989 » sur fond jaune"
-      },
-      {
-        "src": "/images/transbordeur/02.jpg",
-        "alt": "Page Agenda : titre XXL et photo de concert inclinée"
-      },
-      {
-        "src": "/images/transbordeur/01.jpg",
-        "alt": "Accueil : bandeau défilant « À venir » et cartes concerts en bichromie"
-      },
-      {
-        "src": "/images/transbordeur/03.jpg",
-        "alt": "Agenda : liste par mois, bascule Spectacles/Artistes et bouton Filtrer"
-      }
-    ],
-    "mobile": [
-      {
-        "src": "/images/transbordeur/mobile-01.jpg",
-        "alt": "Le Transbordeur sur mobile, écran 1"
-      },
-      {
-        "src": "/images/transbordeur/mobile-02.jpg",
-        "alt": "Le Transbordeur sur mobile, écran 2"
       }
     ]
   }

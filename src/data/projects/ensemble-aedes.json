@@ -1,5 +1,4 @@
 {
-  "slug": "ensemble-aedes",
   "title": "Ensemble Aedes",
   "tagline": "Des dégradés lumineux pour dix-sept voix.",
   "category": "Culture — Ensemble vocal",
@@ -17,28 +16,88 @@
     "Animations"
   ],
   "image": "/images/ensemble-aedes/hero.jpg",
+  "imageAlt": "Le chœur Aedes disposé en triangle derrière son chef Mathieu Romano, en noir sur fond dégradé jaune-rose",
   "intro": "Fondé en 2005 par Mathieu Romano, Aedes est un chœur professionnel qui chante du baroque à la création contemporaine, souvent en dialogue avec la danse, le théâtre et les arts visuels.",
-  "chapters": [
+  "blocks": [
     {
-      "title": "Contexte",
-      "text": [
-        "Concerts, programmes, résidences, actions culturelles et discographie : l’ensemble avait besoin d’un site bilingue à l’image de sa musique, à la fois exigeante et ouverte."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Contexte",
+        "text": [
+          "Concerts, programmes, résidences, actions culturelles et discographie : l’ensemble avait besoin d’un site bilingue à l’image de sa musique, à la fois exigeante et ouverte."
+        ]
+      }
     },
     {
-      "title": "Approche",
-      "text": [
-        "Chaque rubrique est baignée dans un dégradé flou dont la teinte change (rose, bleu ciel, lilas, jaune), comme une lumière de scène. La typographie est douce et élégante, l’agenda se filtre par genre."
-      ]
+      "discriminant": "browser",
+      "value": {
+        "src": "/images/ensemble-aedes/cover.jpg",
+        "alt": "Ensemble Aedes : Accueil : photo du chœur sur fond dégradé",
+        "playback": "auto"
+      }
     },
     {
-      "title": "Résultat",
-      "text": [
-        "Un site sensible et coloré qui donne une identité visuelle forte à l’ensemble et met ses prochains concerts au premier plan."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approche",
+        "text": [
+          "Chaque rubrique est baignée dans un dégradé flou dont la teinte change (rose, bleu ciel, lilas, jaune), comme une lumière de scène. La typographie est douce et élégante, l’agenda se filtre par genre."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "src": "/images/ensemble-aedes/mobile-01.jpg",
+            "alt": "Ensemble Aedes sur mobile, écran 1",
+            "playback": "auto"
+          },
+          {
+            "src": "/images/ensemble-aedes/mobile-02.jpg",
+            "alt": "Ensemble Aedes sur mobile, écran 2",
+            "playback": "auto"
+          }
+        ],
+        "photo": {
+          "src": "/images/ensemble-aedes/photo-01.jpg",
+          "alt": "Concert du chœur sur le parvis d'une église, public assis au premier plan",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Résultat",
+        "text": [
+          "Un site sensible et coloré qui donne une identité visuelle forte à l’ensemble et met ses prochains concerts au premier plan."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "src": "/images/ensemble-aedes/02.jpg",
+          "alt": "Page Agenda : liste des concerts sur fond rose avec filtre Genre",
+          "playback": "auto"
+        },
+        "photo": {
+          "src": "/images/ensemble-aedes/photo-02.jpg",
+          "alt": "Le chef Mathieu Romano dirigeant, mains levées, sur fond sombre avec lumières bokeh (Festival de Rocamadour, photo François Le Guen)",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Du baroque à la création, une couleur par page."
+      }
     }
   ],
-  "highlight": "Du baroque à la création, une couleur par page.",
   "theme": {
     "background": "#e2e4fe",
     "foreground": "#111111"
@@ -69,50 +128,6 @@
       {
         "role": "Textes",
         "name": "Basel Grotesk"
-      }
-    ]
-  },
-  "media": {
-    "photos": [
-      {
-        "src": "/images/ensemble-aedes/hero.jpg",
-        "alt": "Le chœur Aedes disposé en triangle derrière son chef Mathieu Romano, en noir sur fond dégradé jaune-rose"
-      },
-      {
-        "src": "/images/ensemble-aedes/photo-01.jpg",
-        "alt": "Concert du chœur sur le parvis d'une église, public assis au premier plan"
-      },
-      {
-        "src": "/images/ensemble-aedes/photo-02.jpg",
-        "alt": "Le chef Mathieu Romano dirigeant, mains levées, sur fond sombre avec lumières bokeh (Festival de Rocamadour, photo François Le Guen)"
-      }
-    ],
-    "browser": [
-      {
-        "src": "/images/ensemble-aedes/cover.jpg",
-        "alt": "Ensemble Aedes : Accueil : photo du chœur sur fond dégradé"
-      },
-      {
-        "src": "/images/ensemble-aedes/02.jpg",
-        "alt": "Page Agenda : liste des concerts sur fond rose avec filtre Genre"
-      },
-      {
-        "src": "/images/ensemble-aedes/01.jpg",
-        "alt": "Accueil : citation du directeur artistique sur fond bleu ciel"
-      },
-      {
-        "src": "/images/ensemble-aedes/03.jpg",
-        "alt": "Page Programmes : grille de la saison sur fond lilas"
-      }
-    ],
-    "mobile": [
-      {
-        "src": "/images/ensemble-aedes/mobile-01.jpg",
-        "alt": "Ensemble Aedes sur mobile, écran 1"
-      },
-      {
-        "src": "/images/ensemble-aedes/mobile-02.jpg",
-        "alt": "Ensemble Aedes sur mobile, écran 2"
       }
     ]
   }

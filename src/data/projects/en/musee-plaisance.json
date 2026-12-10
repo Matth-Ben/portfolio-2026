@@ -1,0 +1,99 @@
+{
+  "project": "musee-plaisance",
+  "tagline": "Seventy years of pleasure boating, to explore online.",
+  "category": "Heritage — Virtual museum",
+  "role": "Front-end developer (main website)",
+  "services": [
+    "Integration",
+    "Front-end development",
+    "Animations"
+  ],
+  "imageAlt": "White sailing yacht at anchor in a turquoise cove, inflatable tender astern, rocks in the foreground (story “40 ans d'Oceanis”)",
+  "intro": "Backed by the Beneteau Foundation, the Musée de la Plaisance is an entirely online museum telling the story of pleasure boating in France, from the 1950s to the present day. I developed the main website.",
+  "blocks": [
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Context",
+        "text": [
+          "No walls, no display cases: the entire museum lives on the website. It had to make people want to explore stories, portraits and archives, in French and English."
+        ]
+      }
+    },
+    {
+      "discriminant": "browser",
+      "value": {
+        "alt": "Musée de la Plaisance: home page, video hero “Embarquez pour un voyage à travers l'histoire de la plaisance”"
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approach",
+        "text": [
+          "A maritime mood in navy and white, an opening video blending archive and contemporary footage, and stories filterable by theme (boats, experiences, portraits), complemented by podcasts."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "alt": "Musée de la Plaisance on mobile, screen 1"
+          },
+          {
+            "alt": "Musée de la Plaisance on mobile, screen 2"
+          }
+        ],
+        "photo": {
+          "alt": "Aerial view of a boat tracing its wake across a dark, glittering sea (About page)"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Outcome",
+        "text": [
+          "A museum you browse like a magazine, linked to an immersive 3D timeline built by another team."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "alt": "Timeline: “Découvrir la plaisance” entry screen over an ocean of particles"
+        },
+        "photo": {
+          "alt": "Black-and-white archive photo of a classic Guido Abbate mahogany runabout on the water (story on the Abbate dynasty)"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Set sail on a journey through the history of pleasure boating."
+      }
+    }
+  ],
+  "identity": {
+    "colors": [
+      {
+        "name": "Background"
+      },
+      {
+        "name": "Text"
+      },
+      {
+        "name": "Accent"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Headings"
+      }
+    ]
+  }
+}

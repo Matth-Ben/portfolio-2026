@@ -6,6 +6,7 @@ import { resetScroll } from '../lenis.js';
 import { getProjectOffset, initProjectScroll, stopProjectScroll } from '../project.js';
 import { initHomeSlider, getHomeSlider } from '../home-slider.js';
 import { hideHomeUI, animateHomeUIIn } from '../home-ui.js';
+import { url } from '../i18n.js';
 
 /**
  * Briques partagées par les transitions Barba.
@@ -69,7 +70,7 @@ export async function prepareSidebarPage(container) {
     gsap.set(container.querySelectorAll('.progress-back'), { scaleX: 0, opacity: 0 });
 
     // En venant d'un projet, "Back" y retourne ; sinon il ramène à la home
-    if (backLink) backLink.setAttribute('href', state.projectUrl || '/');
+    if (backLink) backLink.setAttribute('href', url(state.projectUrl || '/'));
 
     if (image && state.image && image.getAttribute('src') !== state.image) {
         if (section) gsap.set(section, { autoAlpha: 0 });

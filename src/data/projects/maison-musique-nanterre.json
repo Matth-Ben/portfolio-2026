@@ -1,5 +1,4 @@
 {
-  "slug": "maison-musique-nanterre",
   "title": "Maison de la musique de Nanterre",
   "tagline": "Une saison musicale aux couleurs franches.",
   "category": "Culture — Scène conventionnée",
@@ -17,28 +16,88 @@
     "Animations"
   ],
   "image": "/images/maison-musique-nanterre/hero.jpg",
+  "imageAlt": "Troupe de danseurs hip-hop alignés face au public sur un plateau noir (spectacle Bach Nord, page Retour sur, photo Duy Laurent Tran)",
   "intro": "La Maison de la musique est la scène de la Ville de Nanterre dédiée à la musique, ouverte aussi à la danse, au théâtre et à l’humour, avec une forte attention à l’accueil de tous les publics.",
-  "chapters": [
+  "blocks": [
     {
-      "title": "Contexte",
-      "text": [
-        "Une saison riche, des temps forts thématiques et une billetterie externe : le site devait mettre en valeur chaque spectacle tout en rendant la programmation facile à explorer."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Contexte",
+        "text": [
+          "Une saison riche, des temps forts thématiques et une billetterie externe : le site devait mettre en valeur chaque spectacle tout en rendant la programmation facile à explorer."
+        ]
+      }
     },
     {
-      "title": "Approche",
-      "text": [
-        "L’identité de saison s’affirme en formes géométriques magenta et vert, avec une typographie très grasse. Un carrousel plein écran met les spectacles à l’affiche, la saison se filtre en grille et les temps forts ont leurs propres pages."
-      ]
+      "discriminant": "browser",
+      "value": {
+        "src": "/images/maison-musique-nanterre/cover.jpg",
+        "alt": "Maison de la musique de Nanterre : Accueil : logotype et formes géométriques magenta et vert de la saison 2026-2027",
+        "playback": "auto"
+      }
     },
     {
-      "title": "Résultat",
-      "text": [
-        "Un site graphique et lisible, qui fait vivre l’identité de la saison et valorise l’accessibilité."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approche",
+        "text": [
+          "L’identité de saison s’affirme en formes géométriques magenta et vert, avec une typographie très grasse. Un carrousel plein écran met les spectacles à l’affiche, la saison se filtre en grille et les temps forts ont leurs propres pages."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "src": "/images/maison-musique-nanterre/mobile-01.jpg",
+            "alt": "Maison de la musique de Nanterre sur mobile, écran 1",
+            "playback": "auto"
+          },
+          {
+            "src": "/images/maison-musique-nanterre/mobile-02.jpg",
+            "alt": "Maison de la musique de Nanterre sur mobile, écran 2",
+            "playback": "auto"
+          }
+        ],
+        "photo": {
+          "src": "/images/maison-musique-nanterre/photo-01.jpg",
+          "alt": "Deux artistes et une contrebasse sur une scène sombre sous un plafond de projecteurs (spectacle Gorde – Intimacy, photo Antoine Jaussaud)",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Résultat",
+        "text": [
+          "Un site graphique et lisible, qui fait vivre l’identité de la saison et valorise l’accessibilité."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "src": "/images/maison-musique-nanterre/02.jpg",
+          "alt": "Page Saison 26-27 : grille de spectacles avec bouton Filtrer",
+          "playback": "auto"
+        },
+        "photo": {
+          "src": "/images/maison-musique-nanterre/photo-02.jpg",
+          "alt": "Portrait de musiciens : contrebassiste au premier plan et musicienne avec gong sur fond gris (Gorde & Katharina Florentin, photo Michael Breyer)",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Art et création, pour tous les publics."
+      }
     }
   ],
-  "highlight": "Art et création, pour tous les publics.",
   "theme": {
     "background": "#ff10b5",
     "foreground": "#ffffff"
@@ -65,50 +124,6 @@
       {
         "role": "Titres",
         "name": "BVH Eddi Grotesk"
-      }
-    ]
-  },
-  "media": {
-    "photos": [
-      {
-        "src": "/images/maison-musique-nanterre/hero.jpg",
-        "alt": "Troupe de danseurs hip-hop alignés face au public sur un plateau noir (spectacle Bach Nord, page Retour sur, photo Duy Laurent Tran)"
-      },
-      {
-        "src": "/images/maison-musique-nanterre/photo-01.jpg",
-        "alt": "Deux artistes et une contrebasse sur une scène sombre sous un plafond de projecteurs (spectacle Gorde – Intimacy, photo Antoine Jaussaud)"
-      },
-      {
-        "src": "/images/maison-musique-nanterre/photo-02.jpg",
-        "alt": "Portrait de musiciens : contrebassiste au premier plan et musicienne avec gong sur fond gris (Gorde & Katharina Florentin, photo Michael Breyer)"
-      }
-    ],
-    "browser": [
-      {
-        "src": "/images/maison-musique-nanterre/cover.jpg",
-        "alt": "Maison de la musique de Nanterre : Accueil : logotype et formes géométriques magenta et vert de la saison 2026-2027"
-      },
-      {
-        "src": "/images/maison-musique-nanterre/02.jpg",
-        "alt": "Page Saison 26-27 : grille de spectacles avec bouton Filtrer"
-      },
-      {
-        "src": "/images/maison-musique-nanterre/01.jpg",
-        "alt": "Accueil : carrousel plein écran d'un spectacle musique / danse"
-      },
-      {
-        "src": "/images/maison-musique-nanterre/03.jpg",
-        "alt": "Page temps fort « Peut-on (f)rire de tout ? »"
-      }
-    ],
-    "mobile": [
-      {
-        "src": "/images/maison-musique-nanterre/mobile-01.jpg",
-        "alt": "Maison de la musique de Nanterre sur mobile, écran 1"
-      },
-      {
-        "src": "/images/maison-musique-nanterre/mobile-02.jpg",
-        "alt": "Maison de la musique de Nanterre sur mobile, écran 2"
       }
     ]
   }

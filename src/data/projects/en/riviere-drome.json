@@ -1,0 +1,103 @@
+{
+  "project": "riviere-drome",
+  "tagline": "Making the management of a river and its territory easy to grasp.",
+  "category": "Public service — Environment",
+  "client": "Syndicat mixte de la rivière Drôme and Commission locale de l’eau",
+  "role": "Front-end developer",
+  "services": [
+    "Integration",
+    "Front-end development",
+    "Animations"
+  ],
+  "imageAlt": "Top-down aerial view of the turquoise river winding between gravel bars and golden vegetation (home page)",
+  "intro": "Two public bodies look after the Drôme river and its water resources. They share one website to explain their missions and inform residents, elected officials and partners.",
+  "blocks": [
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Context",
+        "text": [
+          "Flooding, climate change, water sharing: technical subjects, two separate organisations and very different audiences to guide."
+        ]
+      }
+    },
+    {
+      "discriminant": "browser",
+      "value": {
+        "alt": "Rivière Drôme: Home: hero “Gérer et préserver l'eau et la rivière Drôme” (Managing and protecting water and the Drôme river)"
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approach",
+        "text": [
+          "Each organisation has its own colour code within a natural palette of blues, yellows and turquoises. Profile-based paths (resident, riverside owner, elected official, teacher) lead everyone to the right content, and an illustrated map presents the river basin."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "alt": "Rivière Drôme on mobile, screen 1"
+          },
+          {
+            "alt": "Rivière Drôme on mobile, screen 2"
+          }
+        ],
+        "photo": {
+          "alt": "Drone view of the Drôme valley at its confluence with the Roanne: pebble riverbed, fields, villages and mountains under a cloudy sky (photo Cyril Crespeau)"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Outcome",
+        "text": [
+          "A gentle, accessible site that makes complex material understandable, with a resource centre for those who want to dig deeper."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "alt": "River basin page: title, introduction and table of contents"
+        },
+        "photo": {
+          "alt": "Meanders of the Drôme in autumn, white pebble bars and yellow trees in front of the mountains (River basin page)"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Managing and protecting water, together."
+      }
+    }
+  ],
+  "identity": {
+    "colors": [
+      {
+        "name": "Background"
+      },
+      {
+        "name": "Text"
+      },
+      {
+        "name": "Accent"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Headings"
+      },
+      {
+        "role": "Body"
+      }
+    ]
+  }
+}

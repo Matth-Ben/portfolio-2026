@@ -1,5 +1,4 @@
 {
-  "slug": "ramene-lessentiel",
   "title": "Ramène l'essentiel",
   "tagline": "Un mail club qui sent bon le papier.",
   "category": "E-commerce — Abonnement",
@@ -14,28 +13,88 @@
     "E-commerce"
   ],
   "image": "/images/ramene-lessentiel/hero.jpg",
+  "imageAlt": "Côte bretonne au coucher du soleil : crique de sable, rochers et mer calme sous un ciel pastel",
   "intro": "Ramène l’essentiel envoie chaque mois une enveloppe thématique par la poste, entre loisirs créatifs et désencombrement. J’ai conçu la direction artistique et développé le site.",
-  "chapters": [
+  "blocks": [
     {
-      "title": "Contexte",
-      "text": [
-        "Un projet qui se lance : il fallait une identité, expliquer un concept nouveau et convertir vers l’abonnement, avec une période de pré-commande."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Contexte",
+        "text": [
+          "Un projet qui se lance : il fallait une identité, expliquer un concept nouveau et convertir vers l’abonnement, avec une période de pré-commande."
+        ]
+      }
     },
     {
-      "title": "Approche",
-      "text": [
-        "L’univers part du courrier : enveloppes, timbres illustrés, tampons, nuages et vagues dessinés, titres manuscrits sur une palette bleue, lavande et crème. Le parcours d’abonnement est découpé en étapes numérotées, avec un comparateur de formules et un compte à rebours de pré-commande."
-      ]
+      "discriminant": "browser",
+      "value": {
+        "src": "/images/ramene-lessentiel/cover.jpg",
+        "alt": "Ramène l'essentiel : Accueil : hero illustré « Libère toi du superflu »",
+        "playback": "auto"
+      }
     },
     {
-      "title": "Résultat",
-      "text": [
-        "Une boutique chaleureuse et cohérente, de l’identité à l’espace abonné."
-      ]
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approche",
+        "text": [
+          "L’univers part du courrier : enveloppes, timbres illustrés, tampons, nuages et vagues dessinés, titres manuscrits sur une palette bleue, lavande et crème. Le parcours d’abonnement est découpé en étapes numérotées, avec un comparateur de formules et un compte à rebours de pré-commande."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "src": "/images/ramene-lessentiel/mobile-01.jpg",
+            "alt": "Ramène l'essentiel sur mobile, écran 1",
+            "playback": "auto"
+          },
+          {
+            "src": "/images/ramene-lessentiel/mobile-02.jpg",
+            "alt": "Ramène l'essentiel sur mobile, écran 2",
+            "playback": "auto"
+          }
+        ],
+        "photo": {
+          "src": "/images/ramene-lessentiel/photo-01.jpg",
+          "alt": "Illustration : cachet postal « Mail Club – Since 2026 – Ramène l'essentiel » et timbre aquarelle représentant un phare bleu et blanc",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Résultat",
+        "text": [
+          "Une boutique chaleureuse et cohérente, de l’identité à l’espace abonné."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "src": "/images/ramene-lessentiel/02.jpg",
+          "alt": "Accueil : les 3 formules à découvrir avec filtres",
+          "playback": "auto"
+        },
+        "photo": {
+          "src": "/images/ramene-lessentiel/01.jpg",
+          "alt": "Accueil : présentation du mail club et étapes en 4 temps",
+          "playback": "auto"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Libère-toi du superflu."
+      }
     }
   ],
-  "highlight": "Libère-toi du superflu.",
   "theme": {
     "background": "#3f5fa8",
     "foreground": "#ffffff"
@@ -66,46 +125,6 @@
       {
         "role": "Textes",
         "name": "Comic Neue"
-      }
-    ]
-  },
-  "media": {
-    "photos": [
-      {
-        "src": "/images/ramene-lessentiel/hero.jpg",
-        "alt": "Côte bretonne au coucher du soleil : crique de sable, rochers et mer calme sous un ciel pastel"
-      },
-      {
-        "src": "/images/ramene-lessentiel/photo-01.jpg",
-        "alt": "Illustration : cachet postal « Mail Club – Since 2026 – Ramène l'essentiel » et timbre aquarelle représentant un phare bleu et blanc"
-      }
-    ],
-    "browser": [
-      {
-        "src": "/images/ramene-lessentiel/cover.jpg",
-        "alt": "Ramène l'essentiel : Accueil : hero illustré « Libère toi du superflu »"
-      },
-      {
-        "src": "/images/ramene-lessentiel/02.jpg",
-        "alt": "Accueil : les 3 formules à découvrir avec filtres"
-      },
-      {
-        "src": "/images/ramene-lessentiel/01.jpg",
-        "alt": "Accueil : présentation du mail club et étapes en 4 temps"
-      },
-      {
-        "src": "/images/ramene-lessentiel/03.jpg",
-        "alt": "Page Mail club : hero et jauge de pré-commandes"
-      }
-    ],
-    "mobile": [
-      {
-        "src": "/images/ramene-lessentiel/mobile-01.jpg",
-        "alt": "Ramène l'essentiel sur mobile, écran 1"
-      },
-      {
-        "src": "/images/ramene-lessentiel/mobile-02.jpg",
-        "alt": "Ramène l'essentiel sur mobile, écran 2"
       }
     ]
   }

@@ -1,0 +1,103 @@
+{
+  "project": "vivlio",
+  "tagline": "Making people want to read, on e-paper.",
+  "category": "Tech — Digital reading",
+  "client": "Vivlio, Lyon",
+  "role": "Front-end developer",
+  "services": [
+    "Integration",
+    "Front-end development",
+    "Animations"
+  ],
+  "imageAlt": "Hand holding a colour Vivlio e-reader showing a library of book covers, against dark slate (E-readers page)",
+  "intro": "Vivlio designs e-readers and a digital reading platform distributed through bookshop networks across Europe. The website presents the whole ecosystem: e-readers, apps and online bookstore.",
+  "blocks": [
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Context",
+        "text": [
+          "A tech brand that stands up for bookshops: the site had to talk product without losing the warmth of reading, and work in five languages."
+        ]
+      }
+    },
+    {
+      "discriminant": "browser",
+      "value": {
+        "alt": "Vivlio: Home: video hero “Lire nous connecte” (Reading connects us)"
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approach",
+        "text": [
+          "The tone is lifestyle: full-screen video, photos of readers, a horizontally scrolling gallery. On product pages, a 3D e-reader can be handled with a fingertip, alongside a model comparison tool."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "alt": "Vivlio on mobile, screen 1"
+          },
+          {
+            "alt": "Vivlio on mobile, screen 2"
+          }
+        ],
+        "photo": {
+          "alt": "Young woman reading on her e-reader, sitting by a window in soft light (Reading digitally page)"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Outcome",
+        "text": [
+          "A clear, lively showcase linking the e-readers, the apps and the store, with a discreet header that fades away on scroll to make room for the images."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "alt": "E-readers page: hero with an e-reader in hand"
+        },
+        "photo": {
+          "alt": "E-reader held above a stack of paper books lying on a grey sheet"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Reading connects us."
+      }
+    }
+  ],
+  "identity": {
+    "colors": [
+      {
+        "name": "Background"
+      },
+      {
+        "name": "Text"
+      },
+      {
+        "name": "Accent"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Headings"
+      },
+      {
+        "role": "Body"
+      }
+    ]
+  }
+}

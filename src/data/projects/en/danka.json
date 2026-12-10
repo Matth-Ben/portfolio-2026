@@ -1,0 +1,97 @@
+{
+  "project": "danka",
+  "tagline": "The website of a studio that lets its projects take centre stage.",
+  "category": "Studio — Digital design",
+  "client": "Danka, Lyon",
+  "role": "Front-end developer",
+  "services": [
+    "Integration",
+    "Front-end development",
+    "Animations"
+  ],
+  "imageAlt": "Mockup: laptop showing the Villa Kujoyama website on a wooden table, dark mood (Studio page)",
+  "intro": "Since 2006, Danka has been designing websites for cultural and public institutions and brands, with a responsible approach to digital design. Its own site had to be a showcase as restrained as its principles.",
+  "blocks": [
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Context",
+        "text": [
+          "Some thirty references, a wide range of sectors and a strong stance on digital sobriety: the site had to show a lot without getting heavy."
+        ]
+      }
+    },
+    {
+      "discriminant": "browser",
+      "value": {
+        "alt": "Danka: Home: full-screen hero with the Villa Kujoyama website as a mockup"
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Approach",
+        "text": [
+          "Black and white, large grotesque type, plenty of space: colour comes only from the projects, shown in large mockups. Navigation fits into a centred pill, and references can be browsed like an index, by sector and by type."
+        ]
+      }
+    },
+    {
+      "discriminant": "mobiles",
+      "value": {
+        "screens": [
+          {
+            "alt": "Danka on mobile, screen 1"
+          },
+          {
+            "alt": "Danka on mobile, screen 2"
+          }
+        ],
+        "photo": {
+          "alt": "Mockup: person browsing the Unowhy website (Tablets page) on a MacBook"
+        }
+      }
+    },
+    {
+      "discriminant": "chapter",
+      "value": {
+        "title": "Outcome",
+        "text": [
+          "A light, straightforward site where every project can breathe and the studio’s approach comes through in the form as much as in the words."
+        ]
+      }
+    },
+    {
+      "discriminant": "split",
+      "value": {
+        "screen": {
+          "alt": "Projects page: list of 31 references by sector"
+        },
+        "photo": {
+          "alt": "Square art direction visual: event page from the Les Étoiles website (June The Girl) on a pink background"
+        }
+      }
+    },
+    {
+      "discriminant": "quote",
+      "value": {
+        "text": "Less noise, more projects."
+      }
+    }
+  ],
+  "identity": {
+    "colors": [
+      {
+        "name": "Background"
+      },
+      {
+        "name": "Text"
+      }
+    ],
+    "fonts": [
+      {
+        "role": "Headings"
+      }
+    ]
+  }
+}

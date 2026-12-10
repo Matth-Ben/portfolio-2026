@@ -1,10 +1,14 @@
 ---
+import { LANG_STORAGE_KEY, LOCALES, localizePath, useTranslations } from "../i18n/index.js";
+
 interface Props {
   title: string;
   namespace: string;
+  lang?: string;
 }
 
-const { title, namespace } = Astro.props;
+const { title, namespace, lang = "fr" } = Astro.props;
+const t = useTranslations(lang);
 
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
@@ -15,13 +19,36 @@ import "../styles/loader.css";
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
+
+    <!-- Langue : au premier passage, on suit la langue principale du
+         navigateur (français → version française, toute autre → anglais).
+         Le choix fait ensuite avec le sélecteur FR / EN est mémorisé.
+         Exécuté avant l'affichage pour éviter de montrer la mauvaise version. -->
+    <script is:inline define:vars={{ storageKey: LANG_STORAGE_KEY }}>
+      (function () {
+        if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) return;
+        var path = location.pathname;
+        var current = /^\/en(\/|$)/.test(path) ? "en" : "fr";
+        var preferred;
+        try { preferred = localStorage.getItem(storageKey); } catch (e) {}
+        if (preferred !== "fr" && preferred !== "en") {
+          var browser = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+          preferred = browser.indexOf("fr") === 0 ? "fr" : "en";
+          try { localStorage.setItem(storageKey, preferred); } catch (e) {}
+        }
+        if (preferred === current) return;
+        var base = path.replace(/^\/en(?=\/|$)/, "") || "/";
+        var target = preferred === "en" ? (base === "/" ? "/en/" : "/en" + base) : base;
+        location.replace(target + location.search + location.hash);
+      })();
+    </script>
 
     <!-- Preload critical fonts -->
     <link
@@ -63,6 +90,28 @@ import "../styles/loader.css";
         <feColorMatrix type="saturate" values="0" />
       </filter>
     </svg>
+
+    <!-- Sélecteur de langue : hors du conteneur Barba, ses liens sont mis à
+         jour à chaque navigation (scripts/i18n.js) et rechargent la page -->
+    <nav class="lang-switch ts-little" aria-label={t("lang.switch")}>
+      {
+        LOCALES.map((locale, index) => (
+          <Fragment>
+            {index > 0 && <span aria-hidden="true">/</span>}
+            <a
+              href={localizePath(Astro.url.pathname, locale)}
+              hreflang={locale}
+              lang={locale}
+              data-lang={locale}
+              data-barba-prevent
+              aria-current={locale === lang ? "true" : undefined}
+            >
+              {locale.toUpperCase()}
+            </a>
+          </Fragment>
+        ))
+      }
+    </nav>
 
     <div data-barba="wrapper">
       <!-- Container Barba pour le contenu des pages -->
