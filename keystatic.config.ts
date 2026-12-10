@@ -13,6 +13,7 @@
  */
 import { config, collection, singleton, fields } from '@keystatic/core';
 import { mediaField } from './keystatic/media-field.ts';
+import { colorField } from './keystatic/color-field.ts';
 
 /** Textes d'une traduction : mêmes éléments, dans le même ordre que le français. */
 const SAME_ORDER = 'Autant d’éléments que dans la version française, dans le même ordre (laisser vide pour garder le français).';
@@ -43,11 +44,15 @@ const playback = () =>
 const media = (label: string, { optional = false } = {}) =>
     fields.object(
         { src: mediaField('Image ou vidéo', { optional }), alt: alt(), playback: playback() },
-        { label },
+        { label, layout: MEDIA_LAYOUT },
     );
 
 /** Champs d'un média, à plat (pour les blocs qui n'ont qu'un média). */
 const mediaFields = (label = 'Image ou vidéo') => ({ src: mediaField(label), alt: alt(), playback: playback() });
+
+/** Grille (12 colonnes) : le fichier sur toute la largeur, puis description et lecture côte à côte. */
+const MEDIA_LAYOUT = [12, 8, 4];
+const mediaObject = (label?: string) => fields.object(mediaFields(label), { layout: MEDIA_LAYOUT });
 
 const mediaLabel = (src: string) => src.split('/').pop() || 'Média';
 
@@ -83,13 +88,13 @@ const blocksFr = fields.blocks(
         browser: {
             label: 'Capture desktop (fenêtre de navigateur)',
             itemLabel: (props) => `Capture desktop — ${mediaLabel(props.fields.src.value)}`,
-            schema: fields.object(mediaFields('Capture (image ou vidéo)')),
+            schema: mediaObject('Capture (image ou vidéo)'),
         },
         mobiles: {
             label: 'Écrans mobiles (+ photo)',
             itemLabel: (props) => `Écrans mobiles — ${props.fields.screens.elements.length} écran(s)`,
             schema: fields.object({
-                screens: fields.array(fields.object(mediaFields('Écran (image ou vidéo)')), {
+                screens: fields.array(mediaObject('Écran (image ou vidéo)'), {
                     label: 'Écrans (1 à 3)',
                     validation: { length: { min: 1, max: 3 } },
                     itemLabel: (props) => mediaLabel(props.fields.src.value),
@@ -108,10 +113,10 @@ const blocksFr = fields.blocks(
         image: {
             label: 'Image ou vidéo pleine largeur',
             itemLabel: (props) => `Pleine largeur — ${mediaLabel(props.fields.src.value)}`,
-            schema: fields.object({
-                ...mediaFields(),
-                caption: fields.text({ label: 'Légende (facultative)' }),
-            }),
+            schema: fields.object(
+                { ...mediaFields(), caption: fields.text({ label: 'Légende (facultative)' }) },
+                { layout: [...MEDIA_LAYOUT, 12] },
+            ),
         },
         embed: {
             label: 'Vidéo YouTube / Vimeo',
@@ -132,13 +137,13 @@ const blocksFr = fields.blocks(
                     defaultValue: 'click',
                 }),
                 caption: fields.text({ label: 'Légende (facultative)' }),
-            }),
+            }, { layout: [12, 7, 5, 12] }),
         },
         gallery: {
             label: 'Galerie (jusqu’à 3 médias par ligne)',
             itemLabel: (props) => `Galerie — ${props.fields.images.elements.length} média(s)`,
             schema: fields.object({
-                images: fields.array(fields.object(mediaFields()), {
+                images: fields.array(mediaObject(), {
                     label: 'Images ou vidéos',
                     validation: { length: { min: 1 } },
                     itemLabel: (props) => mediaLabel(props.fields.src.value),
@@ -156,30 +161,30 @@ const blocksFr = fields.blocks(
  * Blocs de la traduction anglaise : uniquement les textes. Chaque bloc traduit
  * celui de la fiche française au même rang, s'il est du même type.
  */
-const altEn = () => fields.text({ label: 'Alt text' });
+const altEn = () => fields.text({ label: 'Description (texte alternatif)' });
 const blocksEn = fields.blocks(
     {
         chapter: {
             label: 'Chapitre',
             itemLabel: (props) => `Chapitre — ${props.fields.title.value || '(français)'}`,
             schema: fields.object({
-                title: fields.text({ label: 'Title' }),
-                text: fields.array(fields.text({ label: 'Paragraph', multiline: true }), {
-                    label: 'Paragraphs',
+                title: fields.text({ label: 'Titre' }),
+                text: fields.array(fields.text({ label: 'Paragraphe', multiline: true }), {
+                    label: 'Paragraphes',
                     description: SAME_ORDER,
-                    itemLabel: (props) => shorten(props.value) || 'Paragraph',
+                    itemLabel: (props) => shorten(props.value) || 'Paragraphe',
                 }),
             }),
         },
         lead: {
             label: 'Grand paragraphe',
             itemLabel: (props) => `Grand paragraphe — ${shorten(props.fields.text.value) || '(français)'}`,
-            schema: fields.object({ text: fields.text({ label: 'Text', multiline: true }) }),
+            schema: fields.object({ text: fields.text({ label: 'Texte', multiline: true }) }),
         },
         quote: {
             label: 'Phrase-clé',
             itemLabel: (props) => `Phrase-clé — ${shorten(props.fields.text.value) || '(français)'}`,
-            schema: fields.object({ text: fields.text({ label: 'Highlight' }) }),
+            schema: fields.object({ text: fields.text({ label: 'Phrase' }) }),
         },
         browser: {
             label: 'Capture desktop',
@@ -190,7 +195,7 @@ const blocksEn = fields.blocks(
             label: 'Écrans mobiles',
             itemLabel: () => 'Écrans mobiles',
             schema: fields.object({
-                screens: fields.array(fields.object({ alt: altEn() }), { label: 'Screens (alt text)', description: SAME_ORDER, itemLabel: (props) => props.fields.alt.value || 'Screen' }),
+                screens: fields.array(fields.object({ alt: altEn() }), { label: 'Écrans', description: SAME_ORDER, itemLabel: (props) => shorten(props.fields.alt.value) || 'Écran' }),
                 photo: fields.object({ alt: altEn() }, { label: 'Photo' }),
             }),
         },
@@ -198,25 +203,25 @@ const blocksEn = fields.blocks(
             label: 'Capture large + photo',
             itemLabel: () => 'Capture + photo',
             schema: fields.object({
-                screen: fields.object({ alt: altEn() }, { label: 'Screenshot' }),
+                screen: fields.object({ alt: altEn() }, { label: 'Capture' }),
                 photo: fields.object({ alt: altEn() }, { label: 'Photo' }),
             }),
         },
         image: {
             label: 'Image ou vidéo pleine largeur',
             itemLabel: () => 'Pleine largeur',
-            schema: fields.object({ alt: altEn(), caption: fields.text({ label: 'Caption' }) }),
+            schema: fields.object({ alt: altEn(), caption: fields.text({ label: 'Légende' }) }),
         },
         embed: {
             label: 'Vidéo YouTube / Vimeo',
             itemLabel: (props) => `Vidéo en ligne — ${props.fields.title.value || '(français)'}`,
-            schema: fields.object({ title: fields.text({ label: 'Video title' }), caption: fields.text({ label: 'Caption' }) }),
+            schema: fields.object({ title: fields.text({ label: 'Titre de la vidéo' }), caption: fields.text({ label: 'Légende' }) }),
         },
         gallery: {
             label: 'Galerie',
             itemLabel: () => 'Galerie',
             schema: fields.object({
-                images: fields.array(fields.object({ alt: altEn() }), { label: 'Images (alt text)', description: SAME_ORDER, itemLabel: (props) => props.fields.alt.value || 'Image' }),
+                images: fields.array(fields.object({ alt: altEn() }), { label: 'Images ou vidéos', description: SAME_ORDER, itemLabel: (props) => shorten(props.fields.alt.value) || 'Média' }),
             }),
         },
     },
@@ -228,6 +233,7 @@ const blocksEn = fields.blocks(
 
 export default config({
     storage: { kind: 'local' },
+    locale: 'fr-FR',
 
     ui: {
         brand: { name: 'Portfolio — Matthias Benoit' },
@@ -243,7 +249,8 @@ export default config({
             path: 'src/data/projects/*',
             format: { data: 'json' },
             slugField: 'title',
-            columns: ['title', 'year'],
+            columns: ['title', 'category', 'year'],
+            previewUrl: '/{slug}',
             schema: {
                 title: fields.slug({
                     name: { label: 'Titre' },
@@ -258,7 +265,7 @@ export default config({
                         name: fields.text({ label: 'Nom' }),
                         url: fields.url({ label: 'Site' }),
                     },
-                    { label: 'Agence' },
+                    { label: 'Agence', layout: [6, 6] },
                 ),
                 client: fields.text({ label: 'Client' }),
                 role: fields.text({ label: 'Rôle' }),
@@ -272,26 +279,32 @@ export default config({
                 blocks: blocksFr,
                 theme: fields.object(
                     {
-                        background: fields.text({ label: 'Couleur d’accent (fond)', description: 'Ex. : #6e46ff' }),
-                        foreground: fields.text({ label: 'Couleur du texte sur l’accent', description: 'Ex. : #ffffff' }),
+                        background: colorField('Couleur d’accent (fond)'),
+                        foreground: colorField('Texte sur l’accent'),
                     },
-                    { label: 'Couleurs de la page' },
+                    { label: 'Couleurs de la page', layout: [6, 6] },
                 ),
                 identity: fields.object(
                     {
                         colors: fields.array(
-                            fields.object({
-                                name: fields.text({ label: 'Nom' }),
-                                hex: fields.text({ label: 'Couleur', description: 'Ex. : #6e46ff' }),
-                                on: fields.text({ label: 'Couleur du texte dessus', description: 'Ex. : #ffffff' }),
-                            }),
+                            fields.object(
+                                {
+                                    name: fields.text({ label: 'Nom' }),
+                                    hex: colorField('Couleur'),
+                                    on: colorField('Texte dessus'),
+                                },
+                                { layout: [4, 4, 4] },
+                            ),
                             { label: 'Couleurs', itemLabel: (props) => `${props.fields.name.value} ${props.fields.hex.value}` },
                         ),
                         fonts: fields.array(
-                            fields.object({
-                                role: fields.text({ label: 'Usage', description: 'Ex. : Titres' }),
-                                name: fields.text({ label: 'Typographie' }),
-                            }),
+                            fields.object(
+                                {
+                                    role: fields.text({ label: 'Usage', description: 'Ex. : Titres' }),
+                                    name: fields.text({ label: 'Typographie' }),
+                                },
+                                { layout: [5, 7] },
+                            ),
                             { label: 'Typographies', itemLabel: (props) => props.fields.name.value || 'Typographie' },
                         ),
                     },
@@ -305,6 +318,8 @@ export default config({
             path: 'src/data/projects/en/*',
             format: { data: 'json' },
             slugField: 'project',
+            columns: ['title'],
+            previewUrl: '/en/{slug}',
             schema: {
                 project: fields.slug({
                     name: { label: 'Projet traduit' },
@@ -314,32 +329,32 @@ export default config({
                     },
                 }),
                 title: fields.text({ label: 'Titre', description: 'Vide = titre français' }),
-                tagline: fields.text({ label: 'Tagline' }),
-                category: fields.text({ label: 'Category' }),
+                tagline: fields.text({ label: 'Accroche' }),
+                category: fields.text({ label: 'Catégorie' }),
                 client: fields.text({ label: 'Client' }),
-                role: fields.text({ label: 'Role' }),
+                role: fields.text({ label: 'Rôle' }),
                 services: fields.array(fields.text({ label: 'Service' }), {
                     label: 'Services',
                     description: SAME_ORDER,
                     itemLabel: (props) => props.value,
                 }),
-                imageAlt: fields.text({ label: 'Main image alt text' }),
-                intro: fields.text({ label: 'Intro', multiline: true }),
+                imageAlt: fields.text({ label: 'Description de l’image principale (texte alternatif)' }),
+                intro: fields.text({ label: 'Introduction', multiline: true }),
                 blocks: blocksEn,
                 identity: fields.object(
                     {
-                        colors: fields.array(fields.object({ name: fields.text({ label: 'Name' }) }), {
-                            label: 'Colour names',
+                        colors: fields.array(fields.object({ name: fields.text({ label: 'Nom' }) }), {
+                            label: 'Noms des couleurs',
                             description: SAME_ORDER,
-                            itemLabel: (props) => props.fields.name.value || 'Colour',
+                            itemLabel: (props) => props.fields.name.value || 'Couleur',
                         }),
                         fonts: fields.array(fields.object({ role: fields.text({ label: 'Usage' }) }), {
-                            label: 'Font usages',
+                            label: 'Usages des typographies',
                             description: SAME_ORDER,
-                            itemLabel: (props) => props.fields.role.value || 'Font',
+                            itemLabel: (props) => props.fields.role.value || 'Typographie',
                         }),
                     },
-                    { label: 'Identity' },
+                    { label: 'Identité' },
                 ),
             },
         }),
@@ -349,14 +364,18 @@ export default config({
         home: singleton({
             label: 'Accueil (slider)',
             path: 'src/data/home-data',
+            previewUrl: '/',
             format: { data: 'json' },
             schema: {
                 projects: fields.array(
-                    fields.object({
-                        title: fields.text({ label: 'Titre affiché' }),
-                        slug: fields.text({ label: 'Identifiant du projet', description: 'Ex. : theatre-chaillot' }),
-                        image: image('Image du slide'),
-                    }),
+                    fields.object(
+                        {
+                            title: fields.text({ label: 'Titre affiché' }),
+                            slug: fields.relationship({ label: 'Projet', collection: 'projects', validation: { isRequired: true } }),
+                            image: image('Image du slide'),
+                        },
+                        { layout: [6, 6, 12] },
+                    ),
                     {
                         label: 'Projets du slider (dans l’ordre)',
                         description: 'Cet ordre sert aussi à la numérotation et au « Projet suivant ».',
@@ -369,6 +388,7 @@ export default config({
         about: singleton({
             label: 'À propos',
             path: 'src/data/about-data',
+            previewUrl: '/about',
             format: { data: 'json' },
             schema: Object.fromEntries(
                 ['fr', 'en'].map((lang) => [
@@ -393,14 +413,18 @@ export default config({
         contact: singleton({
             label: 'Contact',
             path: 'src/data/contact-data',
+            previewUrl: '/contact',
             format: { data: 'json' },
             schema: {
                 email: fields.text({ label: 'Adresse e-mail' }),
                 contacts: fields.array(
-                    fields.object({
-                        label: fields.text({ label: 'Libellé' }),
-                        link: fields.url({ label: 'Lien' }),
-                    }),
+                    fields.object(
+                        {
+                            label: fields.text({ label: 'Libellé' }),
+                            link: fields.url({ label: 'Lien' }),
+                        },
+                        { layout: [4, 8] },
+                    ),
                     { label: 'Réseaux', itemLabel: (props) => props.fields.label.value || 'Lien' },
                 ),
                 ...Object.fromEntries(

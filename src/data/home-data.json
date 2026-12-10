@@ -1,64 +1,64 @@
 {
-    "projects": [
-        {
-            "title": "Le Transbordeur",
-            "slug": "transbordeur",
-            "image": "/images/transbordeur/hero.jpg"
-        },
-        {
-            "title": "Danka",
-            "slug": "danka",
-            "image": "/images/danka/hero.jpg"
-        },
-        {
-            "title": "Vivlio",
-            "slug": "vivlio",
-            "image": "/images/vivlio/hero.jpg"
-        },
-        {
-            "title": "Les Étoiles",
-            "slug": "etoile-paris",
-            "image": "/images/etoile-paris/hero.jpg"
-        },
-        {
-            "title": "Rivière Drôme",
-            "slug": "riviere-drome",
-            "image": "/images/riviere-drome/hero.jpg"
-        },
-        {
-            "title": "Maison de la musique de Nanterre",
-            "slug": "maison-musique-nanterre",
-            "image": "/images/maison-musique-nanterre/hero.jpg"
-        },
-        {
-            "title": "Chaillot",
-            "slug": "theatre-chaillot",
-            "image": "/images/theatre-chaillot/hero.jpg"
-        },
-        {
-            "title": "Ensemble Aedes",
-            "slug": "ensemble-aedes",
-            "image": "/images/ensemble-aedes/hero.jpg"
-        },
-        {
-            "title": "Ramène l'essentiel",
-            "slug": "ramene-lessentiel",
-            "image": "/images/ramene-lessentiel/hero.jpg"
-        },
-        {
-            "title": "M&F Expert",
-            "slug": "mf-expert-antipoux",
-            "image": "/images/mf-expert-antipoux/hero.jpg"
-        },
-        {
-            "title": "Musée de la Plaisance",
-            "slug": "musee-plaisance",
-            "image": "/images/musee-plaisance/hero.jpg"
-        },
-        {
-            "title": "Planétarium de Vaulx-en-Velin",
-            "slug": "planetarium-vaulx-en-velin",
-            "image": "/images/planetarium-vaulx-en-velin/hero.jpg"
-        }
-    ]
+  "projects": [
+    {
+      "title": "Le Transbordeur",
+      "slug": "transbordeur",
+      "image": "/images/transbordeur/hero.jpg"
+    },
+    {
+      "title": "Danka",
+      "slug": "danka",
+      "image": "/images/danka/hero.jpg"
+    },
+    {
+      "title": "Vivlio",
+      "slug": "vivlio",
+      "image": "/images/vivlio/hero.jpg"
+    },
+    {
+      "title": "Les Étoiles",
+      "slug": "etoile-paris",
+      "image": "/images/etoile-paris/hero.jpg"
+    },
+    {
+      "title": "Rivière Drôme",
+      "slug": "riviere-drome",
+      "image": "/images/riviere-drome/hero.jpg"
+    },
+    {
+      "title": "Maison de la musique de Nanterre",
+      "slug": "maison-musique-nanterre",
+      "image": "/images/maison-musique-nanterre/hero.jpg"
+    },
+    {
+      "title": "Chaillot",
+      "slug": "theatre-chaillot",
+      "image": "/images/theatre-chaillot/hero.jpg"
+    },
+    {
+      "title": "Ensemble Aedes",
+      "slug": "ensemble-aedes",
+      "image": "/images/ensemble-aedes/hero.jpg"
+    },
+    {
+      "title": "Ramène l'essentiel",
+      "slug": "ramene-lessentiel",
+      "image": "/images/ramene-lessentiel/hero.jpg"
+    },
+    {
+      "title": "M&F Expert",
+      "slug": "mf-expert-antipoux",
+      "image": "/images/mf-expert-antipoux/hero.jpg"
+    },
+    {
+      "title": "Musée de la Plaisance",
+      "slug": "musee-plaisance",
+      "image": "/images/musee-plaisance/hero.jpg"
+    },
+    {
+      "title": "Planétarium de Vaulx-en-Velin",
+      "slug": "planetarium-vaulx-en-velin",
+      "image": "/images/planetarium-vaulx-en-velin/hero.jpg"
+    }
+  ]
 }

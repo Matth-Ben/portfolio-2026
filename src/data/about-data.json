@@ -4,13 +4,23 @@
       "title": "Salut, moi c’est Matthias,</br>développeur créatif",
       "description": "Développeur front-end créatif, je conçois des sites qui se ressentent autant qu’ils se lisent : animations GSAP, transitions fluides, shaders WebGL et intégration au pixel près. J’accompagne agences et institutions culturelles (théâtres, musées, salles de concert) pour donner à chaque projet une identité en mouvement, sans sacrifier la performance ni l’accessibilité."
     },
-    "skills": ["Front-end sur-mesure", "Animations web", "WebGL", "Expériences immersives"]
+    "skills": [
+      "Front-end sur-mesure",
+      "Animations web",
+      "WebGL",
+      "Expériences immersives"
+    ]
   },
   "en": {
     "hero": {
       "title": "Hey, I’m Matthias,</br>a French creative developer",
       "description": "Creative front-end developer, I build websites you feel as much as you read: GSAP animation, seamless transitions, WebGL shaders and pixel-perfect integration. I work with agencies and cultural institutions (theatres, museums, concert venues) to give every project an identity in motion, without trading off performance or accessibility."
     },
-    "skills": ["Bespoke front-end", "Web animation", "WebGL", "Immersive experiences"]
+    "skills": [
+      "Bespoke front-end",
+      "Web animation",
+      "WebGL",
+      "Immersive experiences"
+    ]
   }
 }
