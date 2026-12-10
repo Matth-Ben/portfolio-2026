@@ -6,6 +6,8 @@ interface Props {
 
 const { title, namespace } = Astro.props;
 
+import Analytics from '@vercel/analytics/astro';
+
 // Import CSS files - Astro will handle bundling and correct paths
 import "../styles/global.css";
 import "../styles/loader.css";
@@ -28,6 +30,9 @@ import "../styles/loader.css";
       type="font/woff2"
       crossorigin
     />
+
+    <!-- Vercel Web Analytics : mesure des visites sur le déploiement Vercel -->
+    <Analytics />
   </head>
   <body class="bg-[#232323] text-[#EAE8DE] uppercase">
     <!-- Sans JavaScript : pas de loader, contenu visible -->
