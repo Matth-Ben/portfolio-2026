@@ -63,8 +63,20 @@ const t = useTranslations(lang);
             <div
               class="project-info flex items-start justify-between gap-4 w-full"
             >
-              <div class="project-title flex-1" data-lang-keep>
-                {homeData.projects[0].title || "Projet sans titre"}
+              {/* Tous les titres sont empilés, invisibles, dans la même case
+                  que le titre affiché : la zone prend la hauteur du plus long,
+                  et rien ne bouge en dessous quand le titre change */}
+              <div class="project-title-box grid flex-1" data-lang-keep>
+                {
+                  homeData.projects.map((project) => (
+                    <span class="invisible [grid-area:1/1]" aria-hidden="true">
+                      {project.title || "Projet sans titre"}
+                    </span>
+                  ))
+                }
+                <div class="project-title [grid-area:1/1]" data-lang-keep>
+                  {homeData.projects[0].title || "Projet sans titre"}
+                </div>
               </div>
               <p class="project-counter ts-body" data-lang-keep>
                 01 / {String(homeData.projects.length).padStart(2, "0")}

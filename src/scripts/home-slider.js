@@ -23,8 +23,23 @@ export const SLIDER_CONFIG = {
     // Repli sans WebGL : balayage par masque
     fallbackTransition: { duration: 0.7, ease: 'power2.inOut' },
 
+    // Compteur "01 / 12" : défilement des chiffres qui changent
+    counter: { duration: 0.6, ease: 'power3.inOut' },
+
+    // Mode slider : molette / trackpad et glisser (tactile ou souris)
+    slider: {
+        wheelThreshold: 30, // px de molette cumulés pour changer de slide (un seul changement par geste)
+        swipeThreshold: 50, // px de glisser pour changer de slide
+    },
+
+    // En dessous de ce déplacement (px), un appui est un clic : il ouvre le projet
+    clickTolerance: 6,
+
     carousel: {
         damping: 5, // vitesse de rattrapage de la position (1/s)
+        dragDamping: 18, // rattrapage pendant un glisser (l'image suit le pointeur de près)
+        dragInertia: 160, // ms d'élan conservées au lâcher
+        maxDragVelocity: 4, // px/ms : plafond de l'élan (≈ 1 slide de plus pour un geste vif)
         wheelSpeed: 1.4, // px de défilement par px de molette
         snapThreshold: 0.12, // fraction d'un slide à dépasser pour passer au suivant
         enterOffset: 150, // px de décalage des slides à l'entrée / la sortie
@@ -39,7 +54,7 @@ export const SLIDER_CONFIG = {
     },
 };
 
-const { carousel: CAROUSEL, overlay: OVERLAY } = SLIDER_CONFIG;
+const { carousel: CAROUSEL, overlay: OVERLAY, slider: SLIDER } = SLIDER_CONFIG;
 const DEG2RAD = Math.PI / 180;
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -71,6 +86,9 @@ export function measureCarousel(parent = document.body) {
  * - "slider"   : une image plein écran, changement par shader WebGL
  * - "carousel" : carrousel infini, positionné à partir d'une progression
  *
+ * Molette, trackpad ou glisser changent de slide (slider) ou font défiler
+ * le carrousel ; un clic sur une image ouvre son projet.
+ *
  * Le DOM porte la mise en page dans les deux modes. Quand WebGL est disponible,
  * les images sont dessinées dans un canvas qui suit les rectangles du DOM
  * (voir webgl/stage.js) ; sinon les <img> restent visibles et tout fonctionne
@@ -99,6 +117,7 @@ class HomeSlider {
         this.counterEl = container.querySelector('.project-counter');
         this.discoverBtn = container.querySelector('.discover-btn');
         this.toggleBtn = container.querySelector('.all-projects-btn');
+        this.section = container.querySelector('.mainHome');
         this.toggleLabel = container.querySelector('.all-projects-label');
         this.navLinks = container.querySelectorAll('.mainHome nav .transition-link');
         this.progressBar = container.querySelector('.progress-bar');
@@ -121,6 +140,10 @@ class HomeSlider {
         this._toggleTl = null;
         this._infoTl = null;
 
+        // Compteur "01 / 12" : un emplacement par chiffre, qui défile quand le chiffre change
+        this._counterSlots = [];
+        this._counterIndex = -1;
+
         // Moteur du carrousel
         this.carouselRunning = false;
         this.carouselProgress = 0;
@@ -134,6 +157,13 @@ class HomeSlider {
         this._wheelStart = 0;
         this._wheelTimeout = 0;
         this._pinned = false;
+
+        // Molette en mode slider, glisser, ouverture d'un projet au clic
+        this._wheelAccum = 0;
+        this._wheelLock = false;
+        this._sliderWheelTimeout = 0;
+        this._drag = null;
+        this._pendingOpen = false;
 
         this._abort = new AbortController();
         this._tick = this._tick.bind(this);
@@ -160,6 +190,7 @@ class HomeSlider {
         this.mode = saved.mode === 'carousel' ? 'carousel' : 'slider';
 
         this._layoutSlider();
+        this._buildCounter();
         this._setInfo(this.currentIndex);
         this._save();
         this._bindEvents();
@@ -205,10 +236,15 @@ class HomeSlider {
             { signal }
         );
 
-        // En mode carrousel, cliquer un slide le ramène au centre
-        this.items.forEach((item, index) => {
-            item.slide.addEventListener('click', () => this._carouselGoTo(index), { signal });
-        });
+        // Glisser (souris, tactile) et clic sur une image : écoutés sur toute
+        // la section, car le texte et le canvas WebGL recouvrent les slides
+        const area = this.section || this.wrapper;
+        area.addEventListener('pointerdown', (event) => this._onPointerDown(event), { signal });
+        window.addEventListener('pointermove', (event) => this._onPointerMove(event), { signal });
+        window.addEventListener('pointerup', (event) => this._onPointerUp(event), { signal });
+        window.addEventListener('pointercancel', () => this._cancelDrag(), { signal });
+        // Un glisser de souris ne doit pas déclencher le « glisser-déposer » natif des images
+        area.addEventListener('dragstart', (event) => event.preventDefault(), { signal });
 
         window.addEventListener('wheel', (event) => this._onWheel(event), { signal, passive: false });
         window.addEventListener('resize', () => this._onResize(), { signal });
@@ -698,17 +734,31 @@ class HomeSlider {
     _stopCarousel() {
         this.carouselRunning = false;
         this._wheeling = false;
+        this._pendingOpen = false;
+        this._drag = null;
+        this.section?.classList.remove('is-dragging');
         window.clearTimeout(this._wheelTimeout);
         if (this.stage) this.stage.skew = 0;
     }
 
-    _onWheel(event) {
-        if (!this.carouselRunning) return;
-        event.preventDefault();
-
+    /** Déplacement de molette en px, horizontal ou vertical (le plus grand des deux). */
+    _wheelDelta(event) {
         let delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
         if (event.deltaMode === 1) delta *= 16;
         if (event.deltaMode === 2) delta *= window.innerHeight;
+        return delta;
+    }
+
+    _onWheel(event) {
+        if (this.mode === 'slider' && !this.wrapper.classList.contains('carousel-mode')) {
+            this._onSliderWheel(event);
+            return;
+        }
+        if (!this.carouselRunning) return;
+        event.preventDefault();
+
+        const delta = this._wheelDelta(event);
+        this._pendingOpen = false;
 
         if (!this._wheeling) {
             this._wheeling = true;
@@ -719,6 +769,169 @@ class HomeSlider {
         // Fin du geste (inertie du trackpad comprise) : on s'aligne sur un slide
         window.clearTimeout(this._wheelTimeout);
         this._wheelTimeout = window.setTimeout(() => this._snapCarousel(), 120);
+    }
+
+    /**
+     * Mode slider : un geste de molette ou de trackpad = un changement de slide.
+     * Le geste (inertie du trackpad comprise) reste verrouillé tant que des
+     * événements arrivent, pour ne pas enchaîner plusieurs slides d'un coup.
+     */
+    _onSliderWheel(event) {
+        if (this.leaving || this.destroyed || this.isAnimating) {
+            this._wheelAccum = 0;
+            return;
+        }
+        event.preventDefault();
+
+        window.clearTimeout(this._sliderWheelTimeout);
+        this._sliderWheelTimeout = window.setTimeout(() => {
+            this._wheelLock = false;
+            this._wheelAccum = 0;
+        }, 200);
+
+        if (this._wheelLock) return;
+
+        this._wheelAccum += this._wheelDelta(event);
+        if (Math.abs(this._wheelAccum) < SLIDER.wheelThreshold) return;
+
+        this._wheelLock = true;
+        this.navigate(this._wheelAccum > 0 ? 'next' : 'prev');
+        this._wheelAccum = 0;
+    }
+
+    // ==========================================
+    // Glisser & clic
+    // ==========================================
+
+    _onPointerDown(event) {
+        if (event.button !== 0 || !event.isPrimary || this.leaving || this.destroyed) return;
+        // Liens et boutons gardent leur comportement
+        if (event.target.closest('a, button, input, label')) return;
+
+        const carousel = this.carouselRunning;
+        this._drag = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            lastX: event.clientX,
+            lastTime: event.timeStamp,
+            velocity: 0, // px/ms, moyenne glissante
+            startTarget: this.carouselTarget,
+            carousel,
+            moved: false,
+        };
+
+        if (carousel) {
+            window.clearTimeout(this._wheelTimeout);
+            this._wheeling = false;
+            this._pendingOpen = false;
+        }
+    }
+
+    _onPointerMove(event) {
+        const drag = this._drag;
+        if (!drag || event.pointerId !== drag.pointerId) return;
+
+        const dx = event.clientX - drag.startX;
+        const dy = event.clientY - drag.startY;
+        if (!drag.moved && Math.hypot(dx, dy) > SLIDER_CONFIG.clickTolerance) {
+            drag.moved = true;
+            if (drag.carousel) this.section?.classList.add('is-dragging');
+        }
+
+        // Vitesse (px/ms) : intervalle minimal de 8 ms et plafond, pour que
+        // deux événements quasi simultanés ne donnent pas un élan démesuré
+        const dt = Math.max(event.timeStamp - drag.lastTime, 8);
+        const instant = gsap.utils.clamp(-CAROUSEL.maxDragVelocity, CAROUSEL.maxDragVelocity, (event.clientX - drag.lastX) / dt);
+        drag.velocity = drag.velocity * 0.6 + instant * 0.4;
+        drag.lastX = event.clientX;
+        drag.lastTime = event.timeStamp;
+
+        if (drag.carousel && drag.moved && this.carouselRunning) {
+            this.carouselTarget = drag.startTarget + dx;
+        }
+    }
+
+    _onPointerUp(event) {
+        const drag = this._drag;
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        this._drag = null;
+        this.section?.classList.remove('is-dragging');
+
+        const dx = event.clientX - drag.startX;
+        const dy = event.clientY - drag.startY;
+
+        // Simple clic : ouvre le projet sous le pointeur
+        if (!drag.moved) {
+            const index = this._slideIndexAt(event.clientX, event.clientY);
+            if (index !== -1) this._openProject(index);
+            return;
+        }
+
+        if (drag.carousel) {
+            if (!this.carouselRunning) return;
+            // Un pointeur immobile avant le lâcher n'a plus d'élan
+            const velocity = event.timeStamp - drag.lastTime > 80 ? 0 : drag.velocity;
+            this.carouselTarget += velocity * CAROUSEL.dragInertia;
+            this._wheelStart = drag.startTarget;
+            this._wheeling = true;
+            this._snapCarousel();
+            return;
+        }
+
+        // Mode slider : un glisser franc change de slide (vers la gauche ou le haut = suivant)
+        const horizontal = Math.abs(dx) >= Math.abs(dy);
+        const distance = horizontal ? dx : dy;
+        if (Math.abs(distance) >= SLIDER.swipeThreshold) {
+            this.navigate(distance < 0 ? 'next' : 'prev');
+        }
+    }
+
+    _cancelDrag() {
+        const drag = this._drag;
+        this._drag = null;
+        this.section?.classList.remove('is-dragging');
+        if (drag?.carousel && drag.moved && this.carouselRunning) {
+            this._wheelStart = drag.startTarget;
+            this._wheeling = true;
+            this._snapCarousel();
+        }
+    }
+
+    /** Slide sous un point de l'écran (-1 si aucun). */
+    _slideIndexAt(x, y) {
+        if (!this.wrapper.classList.contains('carousel-mode')) return this.currentIndex;
+        return this.items.findIndex(({ slide }) => {
+            const rect = slide.getBoundingClientRect();
+            return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+        });
+    }
+
+    /**
+     * Ouvre la page d'un projet. En mode carrousel, un slide qui n'est pas au
+     * centre y glisse d'abord, puis la transition part de lui.
+     */
+    _openProject(index) {
+        if (this.leaving || this.destroyed || this.isAnimating) return;
+
+        if (this.mode === 'carousel' && this.carouselRunning) {
+            const settled = Math.abs(this.carouselTarget - this.carouselProgress) < 2;
+            if (index !== this.currentIndex || !settled || Math.abs(this._positionOf(index)) > 2) {
+                this._carouselGoTo(index);
+                this._pendingOpen = true;
+                return;
+            }
+        } else if (this.mode !== 'slider' || index !== this.currentIndex) {
+            return;
+        }
+
+        this._visitProject();
+    }
+
+    /** Suit le lien « Découvrir » (tenu à jour sur le projet courant) : Barba fait la transition. */
+    _visitProject() {
+        if (!this.discoverBtn) return;
+        this.discoverBtn.click();
     }
 
     _snapCarousel() {
@@ -742,6 +955,7 @@ class HomeSlider {
     }
 
     _carouselStep(direction) {
+        this._pendingOpen = false;
         window.clearTimeout(this._wheelTimeout);
         this._wheeling = false;
         const step = direction === 'next' ? -1 : 1;
@@ -777,8 +991,9 @@ class HomeSlider {
         if (Math.abs(diff) < 0.05) {
             this.carouselProgress = this.carouselTarget;
         } else {
-            // Amortissement indépendant du framerate
-            this.carouselProgress += diff * (1 - Math.exp(-CAROUSEL.damping * dt));
+            // Amortissement indépendant du framerate (plus serré pendant un glisser)
+            const damping = this._drag?.moved ? CAROUSEL.dragDamping : CAROUSEL.damping;
+            this.carouselProgress += diff * (1 - Math.exp(-damping * dt));
         }
 
         this._renderCarousel();
@@ -796,6 +1011,12 @@ class HomeSlider {
             this._markActive(index);
             this._setInfo(index, true);
             this._save();
+        }
+
+        // Slide cliqué arrivé au centre : on ouvre son projet
+        if (this._pendingOpen && Math.abs(this.carouselTarget - this.carouselProgress) < 2) {
+            this._pendingOpen = false;
+            this._visitProject();
         }
     }
 
@@ -881,23 +1102,22 @@ class HomeSlider {
         writeSliderState({ index: this.currentIndex, mode: this.mode, image: this._activeImage() });
     }
 
-    /** Met à jour titre, compteur et lien "Discover" (avec un fondu si `animate`). */
+    /**
+     * Met à jour titre, compteur et lien "Discover" : fondu du titre et
+     * défilement des chiffres du compteur si `animate`.
+     */
     _setInfo(index, animate = false) {
         const project = this.projects[index];
         if (!project) return;
 
         if (this.discoverBtn) this.discoverBtn.href = url(`/${project.slug}`);
+        this._setCounter(index, animate);
 
         const apply = () => {
             if (this.titleEl) this.titleEl.textContent = project.title;
-            if (this.counterEl) {
-                const current = String(index + 1).padStart(2, '0');
-                const total = String(this.projects.length).padStart(2, '0');
-                this.counterEl.textContent = `${current} / ${total}`;
-            }
         };
 
-        const targets = [this.titleEl, this.counterEl].filter(Boolean);
+        const targets = [this.titleEl].filter(Boolean);
         this._infoTl?.kill();
         this._infoTl = null;
 
@@ -917,6 +1137,82 @@ class HomeSlider {
             );
     }
 
+    /**
+     * Compteur : le numéro courant devient une suite d'emplacements (un par
+     * chiffre, masqués en hauteur) suivie du total, qui ne bouge pas.
+     * Rendu identique au texte d'origine ("01 / 12").
+     */
+    _buildCounter() {
+        if (!this.counterEl) return;
+        const total = String(this.projects.length || this.items.length).padStart(2, '0');
+
+        const current = document.createElement('span');
+        current.className = 'project-counter__current';
+        this._counterSlots = Array.from(total, () => {
+            const slot = document.createElement('span');
+            slot.className = 'project-counter__slot';
+            slot.append(this._counterDigit(''));
+            current.append(slot);
+            return slot;
+        });
+
+        this.counterEl.replaceChildren(current, document.createTextNode(` / ${total}`));
+        this._counterIndex = -1;
+    }
+
+    _counterDigit(char) {
+        const digit = document.createElement('span');
+        digit.className = 'project-counter__digit';
+        digit.textContent = char;
+        return digit;
+    }
+
+    /**
+     * Affiche le numéro d'un slide. Seuls les chiffres qui changent défilent :
+     * vers le haut en avançant, vers le bas en reculant (12 → 01 avance).
+     */
+    _setCounter(index, animate = false) {
+        if (!this._counterSlots.length) return;
+
+        const total = this.items.length;
+        const previous = this._counterIndex;
+        this._counterIndex = index;
+
+        const text = String(index + 1).padStart(this._counterSlots.length, '0');
+        const forward = previous === -1 || (index - previous + total) % total <= total / 2;
+        const shift = forward ? 100 : -100;
+        const roll = animate && previous !== -1 && !prefersReducedMotion();
+
+        this._counterSlots.forEach((slot, i) => {
+            const char = text[i];
+            // Un défilement déjà en cours se termine net
+            Array.from(slot.children)
+                .slice(0, -1)
+                .forEach((digit) => {
+                    gsap.killTweensOf(digit);
+                    digit.remove();
+                });
+
+            const current = slot.lastElementChild;
+            if (current.textContent === char) return;
+
+            if (!roll) {
+                gsap.killTweensOf(current);
+                gsap.set(current, { clearProps: 'transform' });
+                current.textContent = char;
+                return;
+            }
+
+            const next = this._counterDigit(char);
+            current.setAttribute('aria-hidden', 'true');
+            slot.append(next);
+
+            const { duration, ease } = SLIDER_CONFIG.counter;
+            gsap.to(current, { yPercent: -shift, duration, ease, onComplete: () => current.remove() });
+            gsap.fromTo(next, { yPercent: shift }, { yPercent: 0, duration, ease });
+        });
+    }
+
     // ==========================================
     // Nettoyage
     // ==========================================
@@ -927,12 +1223,14 @@ class HomeSlider {
 
         this._abort.abort();
         this._stopCarousel();
+        window.clearTimeout(this._sliderWheelTimeout);
         gsap.ticker.remove(this._tick);
 
         this.progressTween?.kill();
         this._slideTl?.kill();
         this._toggleTl?.kill();
         this._infoTl?.kill();
+        this._counterSlots.forEach((slot) => gsap.killTweensOf(slot.children));
 
         if (this.progressBar) gsap.killTweensOf(this.progressBar);
         gsap.killTweensOf(this.navLinks);
