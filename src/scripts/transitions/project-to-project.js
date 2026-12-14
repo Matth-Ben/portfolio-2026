@@ -3,6 +3,7 @@ import { initPageContent } from '../animations.js';
 import { lockScroll, scrollToImmediate, unlockScroll } from '../lenis.js';
 import { getProjectOffset, initProjectScroll, stopProjectScroll } from '../project.js';
 import { prepareProjectPage } from './utils.js';
+import { playProjectArrival } from '../project-background.js';
 
 /**
  * Transition : Projet → Projet suivant
@@ -38,6 +39,7 @@ export default {
         initProjectScroll(container);
         scrollToImmediate(getProjectOffset(container));
         initPageContent(container);
+        playProjectArrival(container);
 
         // Court temps mort : les impulsions de molette déjà en route sont
         // ignorées, le défilement reprend ensuite normalement

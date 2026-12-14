@@ -88,3 +88,39 @@ vec4 transition(vec2 uv, float p, float dir) {
     color = mix(color, dotB.rgb, dotB.a);
     return vec4(color, 1.0);
 }
+
+// Vague (plane.frag) : position du front, et trame avec décalage rouge / bleu
+#define HAS_TRANSITION_FRONT
+
+float transitionFront(vec2 uv, float p, float dir) {
+    float h = htProgress(uv, p, dir);
+    return 4.0 * h * (1.0 - h); // 1 au cœur du front, 0 ailleurs
+}
+
+// Même trame que transition(), mais les canaux rouge et bleu sont lus décalés
+// de ±shift. Les masques des points ne sont calculés qu'une fois.
+vec4 transitionRGB(vec2 uv, float p, float dir, vec2 shift) {
+    vec2 size = uRect.zw;
+    float cell = max(size.x, size.y) / HT_COLUMNS;
+    vec2 px = uv * size;
+    vec2 centerA = (floor(px / cell) + 0.5) * cell;
+    vec2 centerB = floor(px / cell + 0.5) * cell;
+    vec2 uvA = centerA / size;
+    vec2 uvB = centerB / size;
+    float amA = 1.0 - htProgress(uvA, p, dir);
+    float amB = htProgress(uvB, p, dir);
+
+    vec4 dotA = htDot(px, centerA, cell, amA, fromTex(uvA, HT_BIAS).rgb, fromTex(uv).rgb);
+    vec4 dotB = htDot(px, centerB, cell, amB, toTex(uvB, HT_BIAS).rgb, toTex(uv).rgb);
+    vec3 rA = htDot(px, centerA, cell, amA, fromTex(uvA + shift, HT_BIAS).rgb, fromTex(uv + shift).rgb).rgb;
+    vec3 bA = htDot(px, centerA, cell, amA, fromTex(uvA - shift, HT_BIAS).rgb, fromTex(uv - shift).rgb).rgb;
+    vec3 rB = htDot(px, centerB, cell, amB, toTex(uvB + shift, HT_BIAS).rgb, toTex(uv + shift).rgb).rgb;
+    vec3 bB = htDot(px, centerB, cell, amB, toTex(uvB - shift, HT_BIAS).rgb, toTex(uv - shift).rgb).rgb;
+    dotA.rgb = vec3(rA.r, dotA.g, bA.b);
+    dotB.rgb = vec3(rB.r, dotB.g, bB.b);
+
+    vec3 color = HT_PAPER;
+    color = mix(color, dotA.rgb, dotA.a);
+    color = mix(color, dotB.rgb, dotB.a);
+    return vec4(color, 1.0);
+}

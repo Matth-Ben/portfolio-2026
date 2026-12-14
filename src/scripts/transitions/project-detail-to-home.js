@@ -1,6 +1,7 @@
 import gsap from 'gsap';
-import { measureCarousel } from '../home-slider.js';
+import { measureCarousel, sliderZoomRest } from '../home-slider.js';
 import { readSliderState } from '../slider-state.js';
+import { settleProjectBackground } from '../project-background.js';
 import { OVERLAY_LIGHT, outroProjectPage, prepareHomePage, introHomePage } from './utils.js';
 
 /**
@@ -32,6 +33,17 @@ export default {
 
         // L'image retrouve le voile clair de la home
         tl.to(container.querySelectorAll('.project-bg__overlay'), { backgroundColor: OVERLAY_LIGHT, duration: 0.5, ease: 'power2.out' }, '<');
+
+        // La vague se calme avant le changement de page : l'image passe ensuite
+        // de la page projet à la home sans saut, et la home la relance en douceur
+        const settle = settleProjectBackground(container, 0.6);
+        if (settle) tl.add(settle, 0.1);
+
+        // Retour au slider : l'image prend le léger agrandissement qu'elle a dans la home
+        const image = projectBg?.querySelector('img');
+        if (!returningToCarousel && image) {
+            tl.to(image, { scale: sliderZoomRest(), duration: 0.6, ease: 'power2.inOut' }, 0.1);
+        }
 
         if (returningToCarousel && projectBg) {
             // `inset: 0` + `margin: auto` gardent le bloc centré pendant qu'il rétrécit

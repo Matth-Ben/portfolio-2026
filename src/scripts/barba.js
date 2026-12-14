@@ -18,6 +18,7 @@ import { cleanupTextAnimations } from './text-animations.js';
 import { cleanupVideos } from './videos.js';
 import { destroyHomeSlider } from './home-slider.js';
 import { stopProjectScroll } from './project.js';
+import { destroyProjectBackground } from './project-background.js';
 import { updateLangSwitch } from './i18n.js';
 import { langFromPath } from '../i18n/index.js';
 
@@ -70,6 +71,7 @@ export function initBarba() {
         cleanupVideos(current.container);
         if (current.namespace === 'home' && next.namespace !== 'home') destroyHomeSlider();
         if (current.namespace === 'project-detail' && next.namespace !== 'project-detail') stopProjectScroll();
+        if (current.namespace === 'project-detail') destroyProjectBackground(current.container);
 
         // Filet de sécurité : sans effet si la transition a déjà animé le contenu
         initPageContent(next.container);

@@ -1,8 +1,9 @@
 import gsap from 'gsap';
-import { getHomeSlider } from '../home-slider.js';
+import { getHomeSlider, sliderZoomRest } from '../home-slider.js';
 import { animateHomeUIOut } from '../home-ui.js';
 import { readSliderState, writeSliderState } from '../slider-state.js';
 import { resetScroll } from '../lenis.js';
+import { settleProjectBackground } from '../project-background.js';
 import {
     SIDES,
     OVERLAY_LIGHT,
@@ -76,6 +77,9 @@ export function createSidebarToHome(namespace) {
             const tl = gsap.timeline();
             tl.add(outroSidebarPage(current.container, namespace), 0);
             tl.add(expandSidebar(current.container, namespace), 0.3);
+            // L'image prend le léger agrandissement qu'elle a dans le slider de la home
+            const image = current.container.querySelector('.transition-section img');
+            if (image) tl.to(image, { scale: sliderZoomRest(), duration: 0.8, ease: 'power3.inOut' }, 0.3);
             await tl;
         },
 
@@ -117,7 +121,10 @@ export function createProjectToSidebar(namespace) {
             tl.to(container.querySelector('.mainProject'), { opacity: 0, duration: 0.3, ease: 'power2.in' }, '>-0.15');
 
             if (projectBg) {
+                // La bande d'À propos / Contact est immobile : la vague s'arrête
                 tl.add(shrinkToSidebar(projectBg, namespace, { fixed: true }), '>-0.1');
+                const settle = settleProjectBackground(container, 0.8);
+                if (settle) tl.add(settle, '<');
                 tl.to(projectBg.querySelector('.project-bg__overlay'), { backgroundColor: OVERLAY_LIGHT, duration: 0.6, ease: 'power2.out' }, '<');
             }
 
