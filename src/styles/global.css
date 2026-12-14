@@ -120,12 +120,13 @@ h6 {
 
     /* Libellés : un trait se dessine sous le texte depuis la gauche et se
        retire vers la droite. C'est un pseudo-élément : il ne touche ni au
-       `transform` ni à l'`opacity` du lien, que GSAP anime. */
-    :is(.transition-link, .carousel-btn, .discover-label, .all-projects-label) {
+       `transform` ni à l'`opacity` du lien, que GSAP anime.
+       (Discover et All projects ont leur propre survol, plus bas.) */
+    :is(.transition-link, .carousel-btn) {
         position: relative;
     }
 
-    :is(.transition-link, .carousel-btn, .discover-label, .all-projects-label)::after {
+    :is(.transition-link, .carousel-btn)::after {
         content: "";
         position: absolute;
         right: 0;
@@ -139,25 +140,121 @@ h6 {
         transition: transform var(--hover-duration) var(--hover-ease);
     }
 
-    /* Icônes : la flèche de Discover avance, le carré d'All projects pivote */
+    /* Discover et All projects : un carré clignotant (8 × 10 px, comme celui
+       d'All projects) prend la place de l'icône de l'autre côté du texte.
+         Discover      : la flèche s'efface, le texte glisse à sa place (vers
+                         la gauche), le carré apparaît à droite du texte.
+         All projects  : le carré de droite s'efface, le texte glisse vers la
+                         droite, le carré apparaît à gauche du texte.
+       Le carré qui apparaît est un pseudo-élément du libellé : il suit son
+       déplacement et ne change pas la largeur du bouton. */
+    .discover-btn,
+    .all-projects-btn {
+        --square-width: 8px;
+        --square-height: 10px;
+    }
+
+    .discover-btn {
+        --icon-width: 10px; /* largeur du SVG */
+        --icon-gap: 0.5rem; /* gap-2 */
+    }
+
+    .all-projects-btn {
+        --icon-width: var(--square-width);
+        --icon-gap: 1rem; /* gap-4 */
+        --square-color: #fff; /* comme le carré d'origine (bg-white) */
+    }
+
     .discover-icon,
-    .all-projects-icon {
-        transition: transform var(--hover-duration) var(--hover-ease);
+    .all-projects-icon,
+    .discover-label,
+    .all-projects-label {
+        transition:
+            transform var(--hover-duration) var(--hover-ease),
+            opacity var(--hover-duration) var(--hover-ease);
     }
 
+    .discover-label,
+    .all-projects-label {
+        position: relative;
+    }
+
+    .discover-label::after,
+    .all-projects-label::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        width: var(--square-width);
+        height: var(--square-height);
+        margin-top: calc(var(--square-height) / -2);
+        background: var(--square-color, currentColor);
+        pointer-events: none;
+        opacity: var(--hover, 0);
+        transition: opacity var(--hover-duration) var(--hover-ease);
+    }
+
+    /* Discover : la flèche sort par la gauche, le texte prend sa place */
     .discover-icon {
-        transform: translateX(calc(var(--hover, 0) * 0.25rem));
+        opacity: calc(1 - var(--hover, 0));
+        transform: translateX(calc(var(--hover, 0) * -0.5rem));
     }
 
+    .discover-label {
+        transform: translateX(calc(var(--hover, 0) * -1 * (var(--icon-width) + var(--icon-gap))));
+    }
+
+    .discover-label::after {
+        left: calc(100% + var(--icon-gap));
+    }
+
+    /* All projects : le carré de droite s'efface, le texte glisse vers la droite */
     .all-projects-icon {
-        transform: rotate(calc(var(--hover, 0) * 90deg));
+        opacity: calc(1 - var(--hover, 0));
+        transform: scaleX(calc(1 - var(--hover, 0)));
+        transform-origin: right center;
+    }
+
+    .all-projects-label {
+        transform: translateX(calc(var(--hover, 0) * (var(--icon-width) + var(--icon-gap))));
+    }
+
+    .all-projects-label::before {
+        right: calc(100% + var(--icon-gap));
+    }
+
+    /* Le carré clignote une fois en place */
+    @keyframes square-blink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+    }
+
+    @media (hover: hover) {
+        .discover-btn:hover .discover-label::after,
+        .all-projects-btn:hover .all-projects-label::before {
+            animation: square-blink 0.9s var(--hover-duration) infinite;
+        }
+    }
+
+    .discover-btn:focus-visible .discover-label::after,
+    .all-projects-btn:focus-visible .all-projects-label::before {
+        animation: square-blink 0.9s var(--hover-duration) infinite;
     }
 
     @media (prefers-reduced-motion: reduce) {
-        :is(.transition-link, .carousel-btn, .discover-label, .all-projects-label)::after,
+        :is(.transition-link, .carousel-btn)::after,
         .discover-icon,
-        .all-projects-icon {
+        .all-projects-icon,
+        .discover-label,
+        .all-projects-label,
+        .discover-label::after,
+        .all-projects-label::before {
             transition-duration: 0.01s;
+        }
+
+        /* Pas de clignotement : le carré reste allumé */
+        .discover-label::after,
+        .all-projects-label::before {
+            animation: none !important;
         }
     }
 }
@@ -234,8 +331,36 @@ h6 {
     aspect-ratio: var(--carousel-item-ratio);
 }
 
-.wrapperProjects.carousel-mode .slider-slide:not(.active) {
+/* Compteur "01 / 12" de la home : chaque chiffre a son emplacement, masqué
+   en hauteur ; l'ancien et le nouveau chiffre s'y croisent en défilant
+   (voir _setCounter dans scripts/home-slider.js) */
+.project-counter {
+    font-variant-numeric: tabular-nums; /* largeur fixe : " / 12" ne bouge pas */
+}
+
+.project-counter__slot {
+    display: inline-grid;
+    overflow: hidden;
+}
+
+.project-counter__digit {
+    grid-area: 1 / 1;
+}
+
+/* Home : l'image ouvre le projet au clic ; le carrousel se fait glisser */
+.mainHome {
     cursor: pointer;
+    touch-action: none; /* le glisser tactile change de slide au lieu de faire défiler */
+}
+
+.mainHome:has(.carousel-mode) {
+    cursor: grab;
+}
+
+.mainHome.is-dragging,
+.mainHome.is-dragging * {
+    cursor: grabbing !important;
+    user-select: none;
 }
 
 /* Sans WebGL : mêmes voile et niveaux de gris, en CSS */
