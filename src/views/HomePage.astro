@@ -112,18 +112,22 @@ const t = useTranslations(lang);
           {/* Boutons de navigation */}
           <div class="w-full mt-4">
             <div class="flex items-center justify-between">
+              {/* Survol : le texte glisse et un carré entre par le bord
+                  extérieur du bouton (global.css, « Previous / Next ») */}
               <button
                 class="carousel-btn carousel-btn-prev ts-body"
                 aria-label={t("home.previousAria")}
               >
-                {t("home.previous")}
+                <span class="carousel-btn__square" aria-hidden="true"></span>
+                <span class="carousel-btn__label">{t("home.previous")}</span>
               </button>
 
               <button
                 class="carousel-btn carousel-btn-next ts-body"
                 aria-label={t("home.nextAria")}
               >
-                {t("home.next")}
+                <span class="carousel-btn__label">{t("home.next")}</span>
+                <span class="carousel-btn__square" aria-hidden="true"></span>
               </button>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { SplitText } from 'gsap/SplitText';
 import { readSliderState, writeSliderState } from './slider-state.js';
 import { getStage } from './webgl/stage.js';
 import { url } from './i18n.js';
@@ -11,6 +12,12 @@ export const SLIDER_CONFIG = {
     // c'est le temps que met la barre de progression à se remplir
     autoSlideDelay: 2.3,
 
+    // Barre de progression au changement de slide : si elle n'était pas pleine
+    // (clic, clavier, molette, glisser), elle finit de se remplir (`complete`),
+    // puis elle se replie vers la droite (`retract`). Le remplissage suivant ne
+    // part qu'une fois la barre repliée. power2 = courbe cubique de la maquette.
+    progress: { complete: 0.5, completeEase: 'power2.out', retract: 1.4, retractEase: 'power2.inOut' },
+
     // false : tout passe par le DOM (balayage par masque, voiles et gris en CSS)
     webgl: true,
 
@@ -20,11 +27,30 @@ export const SLIDER_CONFIG = {
     // (elle entre par un bord et sort par l'autre, un ease la ferait traîner sur les bords).
     // Sa largeur se règle dans halftone.glsl (HT_BAND, HT_WOBBLE)
     transition: { effect: 'halftone', duration: 1, ease: 'none' },
+    // Vague façon tissu (WebGL) : l'image ondule légèrement au repos (slider,
+    // carrousel et fond des pages projet), et la vague accélère pendant le
+    // changement de slide (×`boost` à mi-parcours). `speed` en rad/s.
+    // Amplitudes et décalage rouge / bleu : constantes de plane.frag.
+    // Arrivée sur une page projet : la vague s'amplifie (`peak` × l'ondulation
+    // au repos) et accélère en `rise` s, puis revient au calme en `settle` s.
+    // `fadeIn` : durée d'installation de la vague quand la home passe en WebGL.
+    // Pas de vague avec « réduire les animations ».
+    wave: { speed: 2.2, boost: 4, fadeIn: 1, arrival: { peak: 3.5, rise: 0.5, settle: 1.4 } },
     // Repli sans WebGL : balayage par masque
     fallbackTransition: { duration: 0.7, ease: 'power2.inOut' },
 
-    // Compteur "01 / 12" : défilement des chiffres qui changent
-    counter: { duration: 0.6, ease: 'power3.inOut' },
+    // Léger zoom des images en mode slider (1 = cadrage `object-fit: cover` exact).
+    // Au repos l'image est à `rest`, un peu agrandie. Au changement, celle qui part
+    // revient à `outTo` pendant la transition ; celle qui arrive descend de
+    // `inFrom` à `rest`, un peu plus longtemps que la transition, pour finir en douceur.
+    // Pas de zoom avec « réduire les animations ».
+    zoom: { rest: 1.06, outTo: 1, outEase: 'power2.inOut', inFrom: 1.21, inDuration: 1.8, inEase: 'power2.out' },
+
+    // Titre et compteur au changement de projet. Titre : chaque ligne sort vers
+    // le haut, en cascade (`stagger` par ligne), puis les nouvelles entrent par
+    // le bas. Compteur : seuls les chiffres qui changent défilent.
+    // power2.inOut = cubic-bezier(.65, 0, .35, 1), la courbe des survols
+    text: { duration: 0.45, stagger: 0.09, ease: 'power2.inOut' },
 
     // Mode slider : molette / trackpad et glisser (tactile ou souris)
     slider: {
@@ -45,6 +71,12 @@ export const SLIDER_CONFIG = {
         enterOffset: 150, // px de décalage des slides à l'entrée / la sortie
         skew: 0.006, // inclinaison (degrés) par px de retard — 0 pour désactiver
         maxSkew: 6,
+        // Ondulation des images au défilement (molette, glisser), en WebGL :
+        // effet maximal à `speed` px/s, lissé par `damping` (1/s).
+        // `bend` : courbure (fraction de la largeur), `wave` : hauteur des vagues
+        // (fraction de la hauteur), `split` : décalage rouge / bleu (fraction de
+        // la largeur). `bend: 0, wave: 0, split: 0` pour désactiver.
+        flow: { speed: 2500, damping: 8, bend: 0.06, wave: 0.03, split: 0.01 },
     },
 
     // Voiles posés sur les images (rgb 0..1 + opacité) — identiques au CSS
@@ -54,9 +86,20 @@ export const SLIDER_CONFIG = {
     },
 };
 
-const { carousel: CAROUSEL, overlay: OVERLAY, slider: SLIDER } = SLIDER_CONFIG;
+const { carousel: CAROUSEL, overlay: OVERLAY, slider: SLIDER, zoom: ZOOM, text: TEXT } = SLIDER_CONFIG;
+
+gsap.registerPlugin(SplitText);
 const DEG2RAD = Math.PI / 180;
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Agrandissement de l'image au repos en mode slider. Les transitions qui
+ * amènent une image vers la home (loader, retour d'un projet, d'À propos ou
+ * de Contact) l'animent jusqu'à cette valeur, pour un raccord sans saut.
+ */
+export function sliderZoomRest() {
+    return prefersReducedMotion() ? 1 : SLIDER_CONFIG.zoom.rest;
+}
 
 /**
  * Taille d'un item du carrousel et espacement, lus depuis les variables CSS
@@ -106,6 +149,7 @@ class HomeSlider {
                 img: mask?.querySelector('img'),
                 overlay: slide.querySelector('.slider-slide__overlay'),
                 plane: null,
+                zoom: { value: 1 }, // agrandissement de l'image (voir SLIDER_CONFIG.zoom)
                 setX: gsap.quickSetter(slide, 'x', 'px'),
                 opacity: -1,
             };
@@ -165,6 +209,17 @@ class HomeSlider {
         this._drag = null;
         this._pendingOpen = false;
 
+        // Zoom : l'image entrante d'une transition WebGL est dessinée par le plan sortant
+        this._zoomOutgoing = null;
+        this._zoomIncoming = null;
+        this._titleSplit = null;
+
+        // Barre de progression : 'fill' (remplissage), 'complete' (fin du
+        // remplissage après un clic), 'retract' (repli vers la droite)
+        this._barPhase = 'fill';
+        this._barExitTl = null;
+        this._leaveWave = 0; // force de la vague en quittant la home (voir prepareLeave)
+
         this._abort = new AbortController();
         this._tick = this._tick.bind(this);
 
@@ -190,6 +245,7 @@ class HomeSlider {
         this.mode = saved.mode === 'carousel' ? 'carousel' : 'slider';
 
         this._layoutSlider();
+        this._setZoomAll(this.mode === 'carousel' ? 1 : this._zoomRest());
         this._buildCounter();
         this._setInfo(this.currentIndex);
         this._save();
@@ -259,20 +315,27 @@ class HomeSlider {
         if (!stage) return;
 
         this.stage = stage;
-        stage.mount(this.wrapper);
+        stage.mount(this.wrapper, this);
         stage.setEffect(prefersReducedMotion() ? 'fade' : SLIDER_CONFIG.transition.effect);
         stage.onContextLost = () => this._disableGL();
+        stage.waveSpeed = SLIDER_CONFIG.wave.speed;
+        stage.waveBoost = SLIDER_CONFIG.wave.boost;
+        stage.flowBend = CAROUSEL.flow.bend;
+        stage.flowWave = CAROUSEL.flow.wave;
+        stage.flowSplit = CAROUSEL.flow.split;
 
         const loads = this.items.map((item) => {
-            item.plane = stage.addPlane(item.slide);
+            const plane = stage.addPlane(item.slide);
+            item.plane = plane;
+            this._applyZoom(item);
             return stage.loadTexture(item.img.currentSrc || item.img.src).then((texture) => {
-                item.plane.texture = texture;
+                plane.texture = texture;
             });
         });
 
         Promise.all(loads)
             .then(() => {
-                if (this.destroyed) return;
+                if (this.destroyed || this._released) return;
                 this.glReady = true;
                 this._enableGLWhenIdle();
             })
@@ -281,13 +344,37 @@ class HomeSlider {
 
     /** Le passage DOM → WebGL se fait hors d'un balayage DOM, pour être invisible. */
     _enableGLWhenIdle() {
-        if (!this.glReady || this.glActive || this.destroyed || this._slideTl) return;
+        if (!this.glReady || this.glActive || this.destroyed || this._released || this._slideTl) return;
 
         this.glActive = true;
         this._syncPlanes();
+        // Les <img> sont immobiles : la vague part de zéro et s'installe en
+        // douceur, sinon l'image saute au passage DOM → WebGL
+        const wave = this._waveAmount();
+        if (wave > 0) {
+            this.items.forEach((item) => {
+                if (!item.plane) return;
+                item.plane.wave = 0;
+                gsap.to(item.plane, { wave, duration: SLIDER_CONFIG.wave.fadeIn, ease: 'power1.inOut', overwrite: 'auto' });
+            });
+        }
         // Première image dessinée avant de masquer les <img>
         this.stage.render(gsap.ticker.time, true);
         this.wrapper.classList.add('is-gl');
+    }
+
+    /**
+     * Une page projet reprend le canvas pendant la transition : la home
+     * repasse sur ses <img> (même image, même zoom, même voile) jusqu'à sa
+     * disparition.
+     */
+    releaseStage() {
+        this._released = true;
+        if (this.stage) this.items.forEach((item) => item.plane && this.stage.removePlane(item.plane));
+        this.items.forEach((item) => {
+            item.plane = null;
+        });
+        this._disableGL();
     }
 
     _disableGL() {
@@ -296,7 +383,17 @@ class HomeSlider {
         this.wrapper.classList.remove('is-gl');
     }
 
-    /** Aligne l'état des plans (visibilité, voile, gris) sur le mode courant. */
+    /**
+     * Force de la vague (slider et carrousel ; 0 avec « réduire les animations »).
+     * En quittant la home : celle choisie par prepareLeave (la page projet ondule
+     * aussi, les autres pages sont immobiles).
+     */
+    _waveAmount() {
+        if (prefersReducedMotion()) return 0;
+        return this.leaving ? this._leaveWave : 1;
+    }
+
+    /** Aligne l'état des plans (visibilité, voile, gris, vague) sur le mode courant. */
     _syncPlanes() {
         const carousel = this.wrapper.classList.contains('carousel-mode');
         this.items.forEach((item, index) => {
@@ -311,13 +408,16 @@ class HomeSlider {
             plane.progress = 0;
             plane.nextTexture = null;
             plane.gray = carousel && !active ? 1 : 0;
+            plane.wave = this._waveAmount();
             Object.assign(plane.dim, carousel && !active ? OVERLAY.inactive : OVERLAY.base);
         });
     }
 
     _tick(time, deltaMs) {
         if (this.carouselRunning) this._updateCarousel(Math.min(deltaMs, 100) / 1000);
-        if (this.glActive) this.stage.render(time);
+        // Pendant une transition vers une page projet, celle-ci a repris le canvas
+        // et le dessine (plans de la home compris)
+        if (this.glActive && this.stage.owner === this) this.stage.render(time);
     }
 
     // ==========================================
@@ -348,7 +448,7 @@ class HomeSlider {
         const prevIndex = this.currentIndex;
         this.currentIndex = nextIndex;
 
-        this._exitProgressBar(direction);
+        this._exitProgressBar();
         this._setInfo(nextIndex, true);
         this._save();
 
@@ -370,19 +470,27 @@ class HomeSlider {
         const to = this.items[nextIndex].plane;
         const { duration, ease } = SLIDER_CONFIG.transition;
 
+        const time = prefersReducedMotion() ? 0.5 : duration;
+
         from.nextTexture = to.texture;
         from.direction = direction === 'prev' ? -1 : 1;
         from.progress = 0;
+        this._zoomOutgoing = this.items[prevIndex];
+        this._zoomIncoming = this.items[nextIndex];
+        this._slideZoom(prevIndex, nextIndex, time);
 
         return gsap
             .timeline()
-            .to(from, { progress: 1, duration: prefersReducedMotion() ? 0.5 : duration, ease })
+            .to(from, { progress: 1, duration: time, ease })
             .add(() => {
                 // Le plan sortant affiche déjà la nouvelle image : on passe le relais
                 to.enabled = true;
                 from.enabled = false;
                 from.progress = 0;
                 from.nextTexture = null;
+                from.nextScale = 1;
+                to.direction = from.direction; // la vague garde le sens du dernier balayage
+                this._zoomOutgoing = this._zoomIncoming = null;
                 this._layoutSlider();
             });
     }
@@ -391,6 +499,7 @@ class HomeSlider {
         const next = this.items[nextIndex];
         const prev = this.items[prevIndex];
         const enter = direction === 'prev' ? -100 : 100;
+        this._slideZoom(prevIndex, nextIndex, SLIDER_CONFIG.fallbackTransition.duration);
 
         return gsap
             .timeline({ defaults: SLIDER_CONFIG.fallbackTransition })
@@ -398,6 +507,61 @@ class HomeSlider {
             .fromTo(next.img, { xPercent: -enter }, { xPercent: 0 }, 0)
             .fromTo(prev.mask, { xPercent: 0 }, { xPercent: -enter }, 0)
             .fromTo(prev.img, { xPercent: 0 }, { xPercent: enter }, 0);
+    }
+
+    // ==========================================
+    // Zoom des images (mode slider)
+    // ==========================================
+
+    /** Agrandissement de l'image au repos en mode slider. */
+    _zoomRest() {
+        return sliderZoomRest();
+    }
+
+    /** Agrandissement actuel de l'image active (repris par la page projet). */
+    get activeZoom() {
+        return this.activeItem?.zoom.value ?? 1;
+    }
+
+    /** Reporte l'agrandissement d'un slide sur son plan WebGL et son <img>. */
+    _applyZoom(item) {
+        const scale = item.zoom.value;
+        if (item.plane) item.plane.scale = scale;
+        if (item.img) gsap.set(item.img, { scale });
+        // Pendant une transition WebGL, l'image entrante est dessinée par le plan sortant
+        if (item === this._zoomIncoming && this._zoomOutgoing?.plane) {
+            this._zoomOutgoing.plane.nextScale = scale;
+        }
+    }
+
+    _setZoom(item, value) {
+        gsap.killTweensOf(item.zoom);
+        item.zoom.value = value;
+        this._applyZoom(item);
+    }
+
+    _setZoomAll(value) {
+        this.items.forEach((item) => this._setZoom(item, value));
+    }
+
+    _zoomTo(item, value, vars) {
+        return gsap.to(item.zoom, { value, ...vars, overwrite: true, onUpdate: () => this._applyZoom(item) });
+    }
+
+    /**
+     * Changement de slide : l'image qui part revient au cadrage exact pendant
+     * la transition (depuis sa taille du moment), celle qui arrive se pose.
+     */
+    _slideZoom(prevIndex, nextIndex, duration) {
+        if (prefersReducedMotion()) return;
+        const prev = this.items[prevIndex];
+        const next = this.items[nextIndex];
+        this._zoomTo(prev, ZOOM.outTo, { duration, ease: ZOOM.outEase });
+        gsap.fromTo(
+            next.zoom,
+            { value: ZOOM.inFrom },
+            { value: ZOOM.rest, duration: ZOOM.inDuration, ease: ZOOM.inEase, overwrite: true, onUpdate: () => this._applyZoom(next) }
+        );
     }
 
     /** État de repos du mode slider : seul le slide actif est dans le cadre. */
@@ -414,7 +578,8 @@ class HomeSlider {
     // ==========================================
 
     startAutoSlide() {
-        this.stopAutoSlide(true);
+        this.progressTween?.kill();
+        this.progressTween = null;
         if (this.mode !== 'slider' || this.leaving || this.destroyed) return;
 
         const next = () => {
@@ -428,16 +593,35 @@ class HomeSlider {
             return;
         }
 
+        // La barre se remplit une fois repliée (le repli peut durer plus que le changement d'image)
+        const exit = this._barExitTl;
+        const wait = exit?.isActive() ? exit.duration() - exit.time() : 0;
+        if (!wait) {
+            this._barExitTl?.kill();
+            this._barExitTl = null;
+            this._barPhase = 'fill';
+        }
+
         this.progressTween = gsap.fromTo(
             this.progressBar,
             { scaleX: 0, transformOrigin: 'left center' },
-            { scaleX: 1, duration: SLIDER_CONFIG.autoSlideDelay, ease: 'none', onComplete: next }
+            {
+                scaleX: 1,
+                duration: SLIDER_CONFIG.autoSlideDelay,
+                ease: 'none',
+                delay: wait,
+                immediateRender: !wait,
+                onComplete: next,
+            }
         );
     }
 
     stopAutoSlide(resetVisually = true) {
         this.progressTween?.kill();
         this.progressTween = null;
+        this._barExitTl?.kill();
+        this._barExitTl = null;
+        this._barPhase = 'fill';
 
         if (this.progressBar) {
             gsap.killTweensOf(this.progressBar);
@@ -445,26 +629,41 @@ class HomeSlider {
         }
     }
 
-    /** Vide la barre : vers la droite pour "suivant", vers la gauche pour "précédent". */
-    _exitProgressBar(direction) {
+    /**
+     * Changement de slide : la barre finit de se remplir si besoin, puis se
+     * replie vers la droite (dans les deux sens de navigation, comme la maquette).
+     * Un nouveau changement pendant le remplissage final le laisse finir ;
+     * pendant le repli, le repli repart de là où il en était.
+     */
+    _exitProgressBar() {
         this.progressTween?.kill();
         this.progressTween = null;
         if (!this.progressBar) return;
+        if (this._barPhase === 'complete' && this._barExitTl?.isActive()) return;
 
+        this._barExitTl?.kill();
         gsap.killTweensOf(this.progressBar);
-        const tl = gsap.timeline();
+        const { complete, completeEase, retract, retractEase } = SLIDER_CONFIG.progress;
+        const tl = gsap.timeline({
+            onComplete: () => {
+                this._barPhase = 'fill';
+            },
+        });
+        this._barExitTl = tl;
 
-        if (direction === 'prev') {
-            tl.to(this.progressBar, { scaleX: 0, duration: 0.3, ease: 'power2.inOut' });
-            return;
-        }
-
+        const filling = this._barPhase !== 'retract';
         const remaining = 1 - gsap.getProperty(this.progressBar, 'scaleX');
-        if (remaining > 0.001) {
-            tl.to(this.progressBar, { scaleX: 1, duration: 0.1 + 0.15 * remaining, ease: 'power2.out' });
+        if (filling && remaining > 0.001) {
+            this._barPhase = 'complete';
+            tl.to(this.progressBar, { scaleX: 1, duration: complete, ease: completeEase });
         }
+        tl.add(() => {
+            this._barPhase = 'retract';
+        });
+        // Repli : l'extrémité gauche rattrape la droite (la barre est pleine
+        // ou déjà ancrée à droite : changer l'origine ne la fait pas bouger)
         tl.set(this.progressBar, { transformOrigin: 'right center' });
-        tl.to(this.progressBar, { scaleX: 0, duration: 0.4, ease: 'power2.inOut' });
+        tl.to(this.progressBar, { scaleX: 0, duration: retract, ease: retractEase });
     }
 
     // ==========================================
@@ -502,6 +701,7 @@ class HomeSlider {
         this.items.forEach((item) => {
             gsap.set([item.mask, item.img], { xPercent: 0 });
             if (item.plane) item.plane.enabled = true;
+            if (item !== active) this._setZoom(item, 1);
         });
 
         const tl = gsap.timeline({
@@ -519,6 +719,11 @@ class HomeSlider {
 
         tl.to(this.navLinks, { y: -20, autoAlpha: 0, duration: 0.4, ease: 'power2.inOut' }, 0);
         tl.to(active.slide, { width: this.itemWidth, height: this.itemHeight, duration: 0.8, ease: 'power3.inOut' }, 0);
+        // Le carrousel montre les images au cadrage exact
+        tl.add(this._zoomTo(active, 1, { duration: 0.8, ease: 'power3.inOut' }), 0);
+        this.items.forEach((item) => {
+            if (item.plane) item.plane.wave = this._waveAmount();
+        });
 
         // Les voisins entrent en cascade, du plus proche au plus éloigné
         const reach = window.innerWidth / 2 + this.itemWidth;
@@ -550,9 +755,14 @@ class HomeSlider {
 
         const tl = this._buildCarouselExit({ expandDuration: 0.8 });
         this._toggleTl = tl;
+        const active = this.activeItem;
+        const rest = this._zoomRest();
 
+        // L'image reprend son léger zoom en même temps qu'elle s'agrandit
+        tl.add(this._zoomTo(active, rest, { duration: 0.8, ease: 'power3.inOut' }), 0.3);
         tl.to(this.navLinks, { y: 0, autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, '-=0.35');
         tl.add(() => {
+            this.items.forEach((item) => item !== active && this._setZoom(item, rest));
             this._finishCarouselExit();
             this._toggleTl = null;
             this.isAnimating = false;
@@ -738,7 +948,11 @@ class HomeSlider {
         this._drag = null;
         this.section?.classList.remove('is-dragging');
         window.clearTimeout(this._wheelTimeout);
-        if (this.stage) this.stage.skew = 0;
+        this._lastCarouselProgress = null;
+        if (this.stage) {
+            this.stage.skew = 0;
+            this.stage.flow = 0;
+        }
     }
 
     /** Déplacement de molette en px, horizontal ou vertical (le plus grand des deux). */
@@ -996,7 +1210,11 @@ class HomeSlider {
             this.carouselProgress += diff * (1 - Math.exp(-damping * dt));
         }
 
+        const moved = this.carouselProgress - (this._lastCarouselProgress ?? this.carouselProgress);
+        this._lastCarouselProgress = this.carouselProgress;
+
         this._renderCarousel();
+        this._updateFlow(moved, dt);
 
         if (this.stage && CAROUSEL.skew) {
             const degrees = gsap.utils.clamp(-CAROUSEL.maxSkew, CAROUSEL.maxSkew, diff * CAROUSEL.skew);
@@ -1018,6 +1236,18 @@ class HomeSlider {
             this._pendingOpen = false;
             this._visitProject();
         }
+    }
+
+    /**
+     * Vitesse du défilement → ondulation des images (stage.flow, plane.vert).
+     * @param {number} moved - déplacement des images depuis la frame précédente (px)
+     */
+    _updateFlow(moved, dt) {
+        if (!this.stage || !dt) return;
+        const { speed, damping } = CAROUSEL.flow;
+        const target = prefersReducedMotion() ? 0 : gsap.utils.clamp(-1, 1, moved / dt / speed);
+        const flow = this.stage.flow + (target - this.stage.flow) * (1 - Math.exp(-damping * dt));
+        this.stage.flow = Math.abs(flow) < 0.002 && target === 0 ? 0 : flow;
     }
 
     _renderCarousel(force = false) {
@@ -1057,16 +1287,30 @@ class HomeSlider {
     /**
      * Fige le slider avant de quitter la home : termine vite l'animation en
      * cours et, en mode carrousel, isole le slide actif.
-     * @param {{ expand?: boolean }} options - expand: false laisse le slide actif
-     *        à sa taille carrousel (à agrandir ensuite avec expandActive())
+     * @param {{ expand?: boolean, keepZoom?: boolean }} options
+     *        expand: false laisse le slide actif à sa taille carrousel (à agrandir
+     *        ensuite avec expandActive())
+     *        keepZoom: true garde l'agrandissement de l'image (la page suivante le
+     *        reprend, voir activeZoom) ; sinon il revient à 1
+     *        keepWave: true laisse l'image onduler (la page projet ondule aussi) ;
+     *        sinon elle s'immobilise
      */
-    async prepareLeave({ expand = true } = {}) {
+    async prepareLeave({ expand = true, keepZoom = false, keepWave = false } = {}) {
         if (this.destroyed) return;
+        this._leaveWave = keepWave ? 1 : 0;
         this.leaving = true;
         this.stopAutoSlide(false);
 
         if (this._slideTl) await this._slideTl.timeScale(4);
         if (this._toggleTl) await this._toggleTl.timeScale(3);
+
+        // Le zoom revient au cadrage exact, sauf si la page suivante le reprend
+        if (this.mode === 'slider' && this.activeItem && !keepZoom) {
+            this._zoomTo(this.activeItem, 1, { duration: 0.6, ease: 'power2.inOut' });
+        }
+        // La vague s'arrête si la page suivante est immobile
+        const plane = this.activeItem?.plane;
+        if (plane) gsap.to(plane, { wave: this._waveAmount(), duration: 0.6, ease: 'power2.inOut', overwrite: 'auto' });
 
         if (this.mode === 'carousel' && this.wrapper.classList.contains('carousel-mode')) {
             await this._buildCarouselExit({ expand, expandDuration: 0.6 });
@@ -1103,8 +1347,10 @@ class HomeSlider {
     }
 
     /**
-     * Met à jour titre, compteur et lien "Discover" : fondu du titre et
-     * défilement des chiffres du compteur si `animate`.
+     * Met à jour titre, compteur et lien "Discover". Si `animate` : les lignes
+     * du titre sortent vers le haut en cascade puis les nouvelles entrent par
+     * le bas (chaque ligne dans son masque), et les chiffres du compteur qui
+     * changent défilent.
      */
     _setInfo(index, animate = false) {
         const project = this.projects[index];
@@ -1113,28 +1359,49 @@ class HomeSlider {
         if (this.discoverBtn) this.discoverBtn.href = url(`/${project.slug}`);
         this._setCounter(index, animate);
 
-        const apply = () => {
-            if (this.titleEl) this.titleEl.textContent = project.title;
-        };
-
-        const targets = [this.titleEl].filter(Boolean);
         this._infoTl?.kill();
         this._infoTl = null;
+        if (!this.titleEl) return;
 
-        if (!animate || !targets.length) {
+        const apply = () => {
+            this._unsplitTitle();
+            this.titleEl.textContent = project.title;
+        };
+
+        if (!animate || prefersReducedMotion()) {
             apply();
             return;
         }
 
-        this._infoTl = gsap
-            .timeline()
-            .to(targets, { y: -6, opacity: 0, duration: 0.18, ease: 'power2.in' })
-            .add(apply)
-            .fromTo(
-                targets,
-                { y: 6, opacity: 0 },
-                { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out', stagger: 0.04, immediateRender: false }
-            );
+        const { duration, stagger, ease } = TEXT;
+        this._infoTl = gsap.to(this._splitTitle(), {
+            yPercent: -100,
+            opacity: 0,
+            duration,
+            stagger,
+            ease,
+            onComplete: () => {
+                apply();
+                this._infoTl = gsap.fromTo(
+                    this._splitTitle(),
+                    { yPercent: 100, opacity: 0 },
+                    { yPercent: 0, opacity: 1, duration, stagger, ease, onComplete: () => this._unsplitTitle() }
+                );
+            },
+        });
+    }
+
+    /** Découpe le titre affiché en lignes, chacune dans un masque. */
+    _splitTitle() {
+        this._unsplitTitle();
+        this._titleSplit = SplitText.create(this.titleEl, { type: 'lines', mask: 'lines' });
+        return this._titleSplit.lines;
+    }
+
+    /** Rend au titre son texte d'un seul bloc (il se recoupe seul au redimensionnement). */
+    _unsplitTitle() {
+        this._titleSplit?.revert();
+        this._titleSplit = null;
     }
 
     /**
@@ -1207,7 +1474,7 @@ class HomeSlider {
             current.setAttribute('aria-hidden', 'true');
             slot.append(next);
 
-            const { duration, ease } = SLIDER_CONFIG.counter;
+            const { duration, ease } = TEXT;
             gsap.to(current, { yPercent: -shift, duration, ease, onComplete: () => current.remove() });
             gsap.fromTo(next, { yPercent: shift }, { yPercent: 0, duration, ease });
         });
@@ -1227,22 +1494,27 @@ class HomeSlider {
         gsap.ticker.remove(this._tick);
 
         this.progressTween?.kill();
+        this._barExitTl?.kill();
         this._slideTl?.kill();
         this._toggleTl?.kill();
         this._infoTl?.kill();
+        this._unsplitTitle();
         this._counterSlots.forEach((slot) => gsap.killTweensOf(slot.children));
 
         if (this.progressBar) gsap.killTweensOf(this.progressBar);
         gsap.killTweensOf(this.navLinks);
         this.items.forEach((item) => {
-            gsap.killTweensOf([item.slide, item.mask, item.img, item.overlay].filter(Boolean));
+            gsap.killTweensOf([item.slide, item.mask, item.img, item.overlay, item.zoom].filter(Boolean));
             if (item.plane) {
                 gsap.killTweensOf(item.plane);
                 gsap.killTweensOf(item.plane.dim);
             }
         });
 
-        this.stage?.unmount();
+        if (this.stage) {
+            this.items.forEach((item) => item.plane && this.stage.removePlane(item.plane));
+            this.stage.unmount(this);
+        }
         this.stage = null;
         this.glActive = false;
     }

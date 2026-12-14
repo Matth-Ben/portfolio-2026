@@ -5,6 +5,7 @@ import { readSliderState, writeSliderState } from '../slider-state.js';
 import { resetScroll } from '../lenis.js';
 import { getProjectOffset, initProjectScroll, stopProjectScroll } from '../project.js';
 import { initHomeSlider, getHomeSlider } from '../home-slider.js';
+import { initProjectBackground, playProjectArrival } from '../project-background.js';
 import { hideHomeUI, animateHomeUIIn } from '../home-ui.js';
 import { url } from '../i18n.js';
 
@@ -177,6 +178,9 @@ export function prepareProjectPage(container, { panelClosed = false, linksHidden
     const background = container.querySelector('.project-bg');
     const overlay = container.querySelector('.project-bg__overlay');
 
+    // Fond WebGL (vague façon tissu) : il reprend le canvas dès maintenant
+    initProjectBackground(container);
+
     // Le slider de la home se cale sur ce projet : au retour, l'image de fond
     // et le slide actif sont les mêmes (y compris en arrivant directement ici)
     const sliderIndex = parseInt(background?.dataset.sliderIndex, 10);
@@ -209,6 +213,7 @@ export function introProjectPage(container) {
     const tl = gsap.timeline();
 
     resetScroll();
+    playProjectArrival(container);
 
     tl.to(container.querySelectorAll('.transition-link'), { opacity: 1, y: 0, yPercent: 0, duration: 0.4, stagger: 0.08, ease: 'power2.out' }, 0);
     tl.to(container.querySelectorAll('.progress-back'), { scaleX: 1, duration: 0.6, ease: 'power2.out' }, 0);

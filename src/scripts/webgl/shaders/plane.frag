@@ -4,6 +4,8 @@ uniform sampler2D uTexA;   // image courante
 uniform sampler2D uTexB;   // image suivante (pendant une transition)
 uniform vec2 uCoverA;      // échelle UV reproduisant `object-fit: cover`
 uniform vec2 uCoverB;
+uniform float uZoomA;      // échelle UV de l'image courante (< 1 = agrandie)
+uniform float uZoomB;      // échelle UV de l'image entrante
 uniform float uProgress;   // 0 → 1 pendant une transition
 uniform float uDir;        // +1 = suivant, -1 = précédent
 uniform float uTime;       // secondes
@@ -12,26 +14,31 @@ uniform float uGray;       // 0 = couleur, 1 = niveaux de gris
 uniform vec4 uDim;         // voile coloré par-dessus l'image (rgb + opacité)
 uniform vec4 uRect;
 uniform float uDpr;
+uniform float uWave;       // phase de la vague (avancée par le stage, accélère pendant une transition)
+uniform float uWaveAmount; // 0 = image immobile, 1 = ondulation complète (mode slider)
+uniform float uFlow;       // vitesse normalisée du défilement du carrousel (voir plane.vert)
+uniform float uFlowSplit;  // décalage rouge / bleu max au défilement, en largeur d'image
 
 varying vec2 vUv;
 varying vec2 vPx;
+varying float vFlowShade;  // pente des vagues du défilement (plane.vert)
 
 vec4 fromTex(vec2 uv) {
-    return texture2D(uTexA, (uv - 0.5) * uCoverA + 0.5);
+    return texture2D(uTexA, (uv - 0.5) * uZoomA * uCoverA + 0.5);
 }
 
 vec4 toTex(vec2 uv) {
-    return texture2D(uTexB, (uv - 0.5) * uCoverB + 0.5);
+    return texture2D(uTexB, (uv - 0.5) * uZoomB * uCoverB + 0.5);
 }
 
 // Variantes floues : `bias` décale le niveau de mipmap lu (sans effet en WebGL1,
 // où les textures n'ont pas de mipmaps)
 vec4 fromTex(vec2 uv, float bias) {
-    return texture2D(uTexA, (uv - 0.5) * uCoverA + 0.5, bias);
+    return texture2D(uTexA, (uv - 0.5) * uZoomA * uCoverA + 0.5, bias);
 }
 
 vec4 toTex(vec2 uv, float bias) {
-    return texture2D(uTexB, (uv - 0.5) * uCoverB + 0.5, bias);
+    return texture2D(uTexB, (uv - 0.5) * uZoomB * uCoverB + 0.5, bias);
 }
 
 float hash(vec2 p) {
@@ -63,20 +70,66 @@ float fbm(vec2 p) {
     return value;
 }
 
+// Vague façon tissu : des plis larges, déformés par le bruit, traversent l'image
+// dans le sens du dernier balayage. Très légère au repos (l'image continue de
+// bouger une fois apparue), plus forte pendant une transition.
+const float FABRIC_AMP = 0.008;     // amplitude des plis pendant la transition, en largeur d'image (≈ 12 px à 1440)
+const float FABRIC_SHADE = 0.05;    // ombrage des plis pendant la transition (0 = aucun)
+const float IDLE_AMP = 0.003;       // ondulation au repos (≈ 4 px à 1440)
+const float IDLE_SHADE = 0.015;     // ombrage des plis au repos
+const float RGB_SPLIT = 0.004;      // décalage rouge / bleu max pendant la transition (≈ 6 px à 1440)
+const float FLOW_SHADE = 0.08;      // ombrage des vagues du défilement du carrousel
+
 // L'effet de transition est injecté ici (voir shaders/effects/*.glsl).
 // Il doit définir : vec4 transition(vec2 uv, float p, float dir)
+// Il peut aussi définir HAS_TRANSITION_FRONT, avec
+//   float transitionFront(vec2 uv, float p, float dir) : 1 au passage du front, 0 ailleurs
+//   vec4 transitionRGB(vec2 uv, float p, float dir, vec2 shift) : rouge / bleu lus décalés de ±shift
 //#include <effect>
 
 void main() {
     vec2 uv = clamp(vUv, 0.0, 1.0);
-
     vec4 color;
-    if (uProgress <= 0.0) {
-        color = fromTex(uv);
-    } else if (uProgress >= 1.0) {
-        color = toTex(uv);
+
+    // Plis du tissu (uWave : phase avancée en JS, pour accélérer sans à-coup)
+    float n = fbm(uv * 1.8 + vec2(uTime * 0.15, -uTime * 0.1));
+    float ph = (uv.x * 6.0 * uDir + uv.y * 2.5) - uWave + n * 5.0;
+    vec2 fold = vec2(sin(ph), cos(ph * 0.7 + uv.y * 3.0) * 0.6);
+    float idle = uWaveAmount;
+
+    if (uProgress <= 0.0 || uProgress >= 1.0) {
+        vec2 wuv = clamp(uv + fold * IDLE_AMP * idle, 0.0, 1.0);
+        color = uProgress <= 0.0 ? fromTex(wuv) : toTex(wuv);
+
+        // Défilement du carrousel : léger décalage rouge / bleu dans le sens du mouvement
+        float flowSplit = uFlowSplit * uFlow;
+        if (flowSplit != 0.0 && uProgress <= 0.0) {
+            vec2 shift = vec2(flowSplit, 0.0);
+            color.r = fromTex(clamp(wuv - shift, 0.0, 1.0)).r;
+            color.b = fromTex(clamp(wuv + shift, 0.0, 1.0)).b;
+        }
+
+        color.rgb *= 1.0 + IDLE_SHADE * idle * cos(ph) + FLOW_SHADE * vFlowShade;
     } else {
-        color = transition(uv, uProgress, uDir);
+        float whole = sin(3.14159265 * uProgress); // 1 à mi-transition
+#ifdef HAS_TRANSITION_FRONT
+        float front = transitionFront(uv, uProgress, uDir);
+#else
+        float front = 0.0;
+#endif
+        float fabric = (0.6 * whole + 0.4 * front) * idle;
+        vec2 wuv = clamp(uv + fold * (IDLE_AMP * idle + FABRIC_AMP * fabric), 0.0, 1.0);
+
+#ifdef HAS_TRANSITION_FRONT
+        // Léger décalage rouge / bleu dans le sens du balayage, surtout au passage du front
+        float split = RGB_SPLIT * (0.4 * front + 0.6 * whole) * idle;
+        color = split > 0.0
+            ? transitionRGB(wuv, uProgress, uDir, vec2(uDir * split, 0.0))
+            : transition(wuv, uProgress, uDir);
+#else
+        color = transition(wuv, uProgress, uDir);
+#endif
+        color.rgb *= 1.0 + (IDLE_SHADE * idle + FABRIC_SHADE * fabric) * cos(ph);
     }
 
     // Mêmes coefficients que le filtre CSS grayscale()

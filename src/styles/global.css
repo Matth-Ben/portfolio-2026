@@ -92,6 +92,9 @@ h6 {
 :root {
     --hover-duration: 0.45s;
     --hover-ease: cubic-bezier(0.65, 0, 0.35, 1);
+    /* Discover, All projects, Previous et Next (comme la maquette HTML) */
+    --button-duration: 0.5s;
+    --blink-duration: 1.06s; /* un cycle allumé / éteint du carré */
 }
 
 @layer base {
@@ -121,12 +124,12 @@ h6 {
     /* Libellés : un trait se dessine sous le texte depuis la gauche et se
        retire vers la droite. C'est un pseudo-élément : il ne touche ni au
        `transform` ni à l'`opacity` du lien, que GSAP anime.
-       (Discover et All projects ont leur propre survol, plus bas.) */
-    :is(.transition-link, .carousel-btn) {
+       (Discover, All projects, Previous et Next ont leur propre survol, plus bas.) */
+    .transition-link {
         position: relative;
     }
 
-    :is(.transition-link, .carousel-btn)::after {
+    .transition-link::after {
         content: "";
         position: absolute;
         right: 0;
@@ -170,8 +173,8 @@ h6 {
     .discover-label,
     .all-projects-label {
         transition:
-            transform var(--hover-duration) var(--hover-ease),
-            opacity var(--hover-duration) var(--hover-ease);
+            transform var(--button-duration) var(--hover-ease),
+            opacity var(--button-duration) var(--hover-ease);
     }
 
     .discover-label,
@@ -190,7 +193,7 @@ h6 {
         background: var(--square-color, currentColor);
         pointer-events: none;
         opacity: var(--hover, 0);
-        transition: opacity var(--hover-duration) var(--hover-ease);
+        transition: opacity var(--button-duration) var(--hover-ease);
     }
 
     /* Discover : la flèche sort par la gauche, le texte prend sa place */
@@ -231,17 +234,68 @@ h6 {
     @media (hover: hover) {
         .discover-btn:hover .discover-label::after,
         .all-projects-btn:hover .all-projects-label::before {
-            animation: square-blink 0.9s var(--hover-duration) infinite;
+            animation: square-blink var(--blink-duration) var(--button-duration) infinite;
         }
     }
 
     .discover-btn:focus-visible .discover-label::after,
     .all-projects-btn:focus-visible .all-projects-label::before {
-        animation: square-blink 0.9s var(--hover-duration) infinite;
+        animation: square-blink var(--blink-duration) var(--button-duration) infinite;
+    }
+
+    /* Previous / Next : le texte glisse de 13 px et un carré (8 × 10 px,
+       comme les autres) entre par le bord extérieur du bouton : par la gauche
+       pour Previous, par la droite pour Next. Le bouton a 13 px de marge de
+       ce côté, où le carré attend, caché par `overflow: hidden`. */
+    .carousel-btn {
+        --shift: 13px; /* largeur du carré + 5 px d'écart */
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0; /* avec overflow: hidden, le bouton pourrait rétrécir et couper son texte */
+        white-space: nowrap;
+    }
+
+    .carousel-btn > * {
+        display: block;
+        transition: transform var(--button-duration) var(--hover-ease);
+    }
+
+    .carousel-btn__label {
+        transform: translateX(calc(var(--hover, 0) * var(--shift) * var(--direction)));
+    }
+
+    .carousel-btn__square {
+        position: absolute;
+        top: 50%;
+        width: 8px;
+        height: 10px;
+        margin-top: -5px;
+        background: currentColor;
+        pointer-events: none;
+        transform: translateX(calc((1 - var(--hover, 0)) * -100% * var(--direction)));
+    }
+
+    .carousel-btn-prev {
+        --direction: 1; /* le texte part vers la droite, le carré entre par la gauche */
+        padding-right: var(--shift);
+    }
+
+    .carousel-btn-prev .carousel-btn__square {
+        left: 0;
+    }
+
+    .carousel-btn-next {
+        --direction: -1; /* le texte part vers la gauche, le carré entre par la droite */
+        padding-left: var(--shift);
+    }
+
+    .carousel-btn-next .carousel-btn__square {
+        right: 0;
     }
 
     @media (prefers-reduced-motion: reduce) {
-        :is(.transition-link, .carousel-btn)::after,
+        .transition-link::after,
+        .carousel-btn > *,
         .discover-icon,
         .all-projects-icon,
         .discover-label,
@@ -314,7 +368,9 @@ h6 {
     pointer-events: none;
 }
 
-/* WebGL actif : le canvas remplace les <img> et leurs voiles */
+/* WebGL actif : le canvas remplace les <img> et les voiles du slider
+   (celui des pages projet reste en DOM, par-dessus le canvas) */
+.project-bg.is-gl .project-bg__mask > img,
 .wrapperProjects.is-gl .slider-slide__mask > img,
 .wrapperProjects.is-gl .slider-slide__overlay {
     visibility: hidden;

@@ -8,7 +8,10 @@
  * déplacent ou redimensionnent l'élément sont donc suivies automatiquement.
  *
  * Le contexte et les textures vivent dans un singleton : le canvas est
- * simplement re-monté dans la page d'accueil à chaque visite.
+ * re-monté dans la page qui l'utilise (home, fond des pages projet). Pendant
+ * une transition, la page qui arrive le reprend (`mount` avec son `owner`) ;
+ * la page qui part retire seulement ses plans (`removePlane`), et `unmount`
+ * ne fait rien si elle n'est plus propriétaire.
  */
 import vertexSource from './shaders/plane.vert?raw';
 import fragmentSource from './shaders/plane.frag?raw';
@@ -23,10 +26,32 @@ export const EFFECTS = { wave, dissolve, halftone, fade };
 const MAX_DPR = 2;
 const MAX_TEXTURE_SIZE = 2560;
 const EDGE_PAD = 1; // px CSS autour de chaque plan, pour lisser les bords
+// Chaque plan est une grille (et non un simple quad) : ses sommets peuvent
+// onduler quand le carrousel défile (voir `flow` et plane.vert)
+const GRID_X = 40;
+const GRID_Y = 20;
+
+/** Grille unitaire (0..1) : sommets et indices de triangles. */
+function createGrid(cols, rows) {
+    const vertices = [];
+    for (let y = 0; y <= rows; y++) {
+        for (let x = 0; x <= cols; x++) vertices.push(x / cols, y / rows);
+    }
+    const indices = [];
+    for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+            const a = y * (cols + 1) + x;
+            const b = a + cols + 1;
+            indices.push(a, a + 1, b, b, a + 1, b + 1);
+        }
+    }
+    return { vertices: new Float32Array(vertices), indices: new Uint16Array(indices) };
+}
 
 const UNIFORMS = [
     'uRect', 'uRes', 'uSkew', 'uPad', 'uDpr', 'uTexA', 'uTexB', 'uCoverA', 'uCoverB',
-    'uProgress', 'uDir', 'uTime', 'uAlpha', 'uGray', 'uDim',
+    'uProgress', 'uDir', 'uTime', 'uAlpha', 'uGray', 'uDim', 'uZoomA', 'uZoomB', 'uWave', 'uWaveAmount',
+    'uFlow', 'uFlowBend', 'uFlowWave', 'uFlowSplit',
 ];
 
 class Plane {
@@ -37,6 +62,10 @@ class Plane {
         this.nextTexture = null;   // cible de la transition
         this.progress = 0;         // 0 → 1
         this.direction = 1;        // +1 suivant, -1 précédent
+        this.scale = 1;            // agrandissement de l'image (1 = cadrage `cover` exact)
+        this.nextScale = 1;        // agrandissement de l'image entrante
+        this.wave = 0;             // vague façon tissu : 0 = image immobile, 1 = ondulation complète
+        this.waveBoost = 0;        // 0 → 1 : accélère la vague (comme au milieu d'une transition)
         this.gray = 0;             // 0 couleur → 1 niveaux de gris
         this.dim = { r: 0, g: 0, b: 0, a: 0 }; // voile (rgb 0..1 + opacité)
     }
@@ -62,7 +91,21 @@ class Stage {
         this.program = null;
         this.effect = null;
         this.skew = 0;
+        // Ondulation au défilement (plane.vert) : `flow` = vitesse normalisée
+        // des images (-1 → 1, positif vers la droite), posée par le carrousel.
+        // Amplitudes : courbure (largeur), vagues (hauteur), décalage rouge / bleu (UV)
+        this.flow = 0;
+        this.flowBend = 0;
+        this.flowWave = 0;
+        this.flowSplit = 0;
+        // Vague (plane.frag) : la phase avance à `waveSpeed` rad/s au repos, et
+        // jusqu'à `waveBoost` fois plus vite au milieu d'une transition
+        this.waveSpeed = 2.2;
+        this.waveBoost = 4;
+        this._wavePhase = 0;
+        this._lastTime = null;
         this.mounted = false;
+        this.owner = null; // page qui a monté le canvas (voir mount / unmount)
         this.lost = false;
         this.onContextLost = null;
         this.width = 0;
@@ -79,9 +122,14 @@ class Stage {
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
 
+        const grid = createGrid(GRID_X, GRID_Y);
         this.buffer = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER, grid.vertices, gl.STATIC_DRAW);
+        this.indexBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, grid.indices, gl.STATIC_DRAW);
+        this.indexCount = grid.indices.length;
 
         this.canvas.addEventListener('webglcontextlost', (event) => {
             event.preventDefault();
@@ -100,9 +148,24 @@ class Stage {
     // Cycle de vie
     // ------------------------------------------------------------------
 
-    /** Insère le canvas (fixe, plein écran) comme premier enfant de `parent`. */
-    mount(parent) {
+    /**
+     * Insère le canvas (fixe, plein écran) comme premier enfant de `parent`.
+     * Si une autre page l'utilisait, elle est prévenue (`releaseStage()`) :
+     * elle retire ses plans et réaffiche ses <img>, pour ne jamais laisser un
+     * trou à l'écran. Le canvas est vidé : il ne montre pas l'image d'avant.
+     * @param {object} [owner] - qui monte le canvas ; seul lui pourra le démonter
+     */
+    mount(parent, owner = null) {
         if (!this.supported || this.lost) return;
+        const previous = this.owner;
+        this.owner = owner;
+        if (previous && previous !== owner) {
+            previous.releaseStage?.();
+            // Inclinaison et ondulation appartiennent au carrousel de la page quittée
+            this.skew = 0;
+            this.flow = 0;
+        }
+        this._clear();
         parent.prepend(this.canvas);
         this._resizeObserver.observe(this.canvas);
         this._needsResize = true;
@@ -110,12 +173,16 @@ class Stage {
         this.mounted = true;
     }
 
-    unmount() {
+    /** Retire le canvas et tous les plans, sauf si une autre page l'a repris. */
+    unmount(owner = null) {
         if (!this.supported) return;
+        if (owner && this.owner !== owner) return;
+        this.owner = null;
         this._resizeObserver.disconnect();
         this.canvas.remove();
         this.planes = [];
         this.skew = 0;
+        this.flow = 0;
         this.onContextLost = null;
         this.mounted = false;
     }
@@ -124,6 +191,20 @@ class Stage {
         const plane = new Plane(el);
         this.planes.push(plane);
         return plane;
+    }
+
+    /** Vide le canvas (transparent) jusqu'au prochain dessin. */
+    _clear() {
+        const gl = this.gl;
+        gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        this._lastSignature = [];
+    }
+
+    removePlane(plane) {
+        const index = this.planes.indexOf(plane);
+        if (index >= 0) this.planes.splice(index, 1);
     }
 
     /** Choisit l'effet de transition (clé de EFFECTS). */
@@ -229,9 +310,11 @@ class Stage {
         const signature = this._signature;
         queue.length = 0;
         signature.length = 0;
-        signature.push(this.width, this.height, this.dpr, this.skew);
+        signature.push(this.width, this.height, this.dpr, this.skew, this.flow);
 
-        let animating = false;
+        // Les vagues du défilement avancent dans le temps : une frame par tick
+        let animating = this.flow !== 0;
+        let boost = 0; // 0 → 1 → 0 au fil d'une transition
 
         for (const plane of this.planes) {
             if (!plane.enabled || !plane.texture) continue;
@@ -244,19 +327,31 @@ class Stage {
             const rect = plane.el.getBoundingClientRect();
             if (rect.width < 0.5 || rect.height < 0.5) continue;
 
-            const margin = EDGE_PAD + Math.abs(this.skew) * rect.height * 0.5;
+            const margin =
+                EDGE_PAD + Math.abs(this.skew) * rect.height * 0.5 + Math.abs(this.flow) * this.flowBend * rect.width;
             if (rect.right < -margin || rect.left > this.width + margin || rect.bottom < 0 || rect.top > this.height) continue;
 
             const inTransition = plane.nextTexture && plane.progress > 0 && plane.progress < 1;
             if (inTransition) animating = true;
+            // Une image qui ondule change à chaque frame
+            if (plane.wave > 0) {
+                animating = true;
+                if (inTransition) boost = Math.max(boost, Math.sin(Math.PI * plane.progress));
+                boost = Math.max(boost, plane.waveBoost);
+            }
 
             queue.push(plane, rect, alpha);
             signature.push(
                 rect.left, rect.top, rect.width, rect.height, alpha,
-                plane.progress, plane.direction, plane.gray,
+                plane.progress, plane.direction, plane.gray, plane.scale, plane.nextScale, plane.wave, plane.waveBoost,
                 plane.dim.r, plane.dim.g, plane.dim.b, plane.dim.a
             );
         }
+
+        // Phase de la vague, cumulée frame par frame pour accélérer sans à-coup
+        const dt = this._lastTime === null ? 0 : Math.min(Math.max(time - this._lastTime, 0), 0.1);
+        this._lastTime = time;
+        this._wavePhase = (this._wavePhase + dt * this.waveSpeed * (1 + (this.waveBoost - 1) * boost)) % 6283.185;
 
         // 2. Rien n'a bougé : on garde l'image précédente
         if (!force && !animating && sameArray(signature, this._lastSignature)) return;
@@ -272,6 +367,7 @@ class Stage {
 
         gl.useProgram(program);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
         gl.enableVertexAttribArray(this.program.aPos);
         gl.vertexAttribPointer(this.program.aPos, 2, gl.FLOAT, false, 0, 0);
 
@@ -282,6 +378,11 @@ class Stage {
         gl.uniform1f(uniforms.uTime, time % 1000);
         gl.uniform1i(uniforms.uTexA, 0);
         gl.uniform1i(uniforms.uTexB, 1);
+        gl.uniform1f(uniforms.uWave, this._wavePhase);
+        gl.uniform1f(uniforms.uFlow, this.flow);
+        gl.uniform1f(uniforms.uFlowBend, this.flowBend);
+        gl.uniform1f(uniforms.uFlowWave, this.flowWave);
+        gl.uniform1f(uniforms.uFlowSplit, this.flowSplit);
 
         for (let i = 0; i < queue.length; i += 3) {
             const plane = queue[i];
@@ -303,9 +404,13 @@ class Stage {
             gl.uniform1f(uniforms.uDir, plane.direction);
             gl.uniform1f(uniforms.uAlpha, Math.min(1, alpha));
             gl.uniform1f(uniforms.uGray, plane.gray);
+            // Échelle UV = 1 / agrandissement de l'image
+            gl.uniform1f(uniforms.uWaveAmount, plane.wave);
+            gl.uniform1f(uniforms.uZoomA, 1 / plane.scale);
+            gl.uniform1f(uniforms.uZoomB, 1 / (plane.nextTexture ? plane.nextScale : plane.scale));
             gl.uniform4f(uniforms.uDim, plane.dim.r, plane.dim.g, plane.dim.b, plane.dim.a);
 
-            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            gl.drawElements(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_SHORT, 0);
         }
     }
 

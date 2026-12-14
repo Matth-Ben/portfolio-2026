@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import homeData from '../data/home-data.json';
-import { measureCarousel } from './home-slider.js';
+import { measureCarousel, sliderZoomRest } from './home-slider.js';
 import { readSliderState } from './slider-state.js';
 import { isSidebarPage, shrinkToSidebar, OVERLAY_DARK_ALPHA } from './transitions/utils.js';
 
@@ -73,7 +73,7 @@ export function initLoader() {
         fragment.appendChild(el);
         gsap.set(el, { xPercent: -50, yPercent: -50 });
 
-        const slot = { el, overlay, setX: gsap.quickSetter(el, 'x', 'px'), finalX: offset * spacing, visible: true };
+        const slot = { el, img, overlay, setX: gsap.quickSetter(el, 'x', 'px'), finalX: offset * spacing, visible: true };
         slots.push(slot);
         if (offset === 0) target = slot;
     }
@@ -167,6 +167,11 @@ function settle(namespace) {
         tl.add(shrinkToSidebar(target.el, namespace), 0);
     } else {
         tl.to(target.el, { width: '100%', height: '100%', duration: 0.8, ease: 'power3.inOut' }, 0);
+    }
+
+    // Home (mode slider) : l'image prend le léger agrandissement qu'elle a dans le slider
+    if (isHome) {
+        tl.to(target.img, { scale: sliderZoomRest(), duration: 0.8, ease: 'power3.inOut' }, 0);
     }
 
     // Les pages projet ont un voile plus sombre
