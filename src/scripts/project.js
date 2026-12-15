@@ -28,7 +28,16 @@ export const NEXT_CONFIG = {
     arrive: 1.3,
 };
 
+// Lissage du défilement, en plus de celui de Lenis (comme le `scrub: 1` de la
+// première version) : la page rattrape le scroll en douceur, et les crans de
+// molette se fondent en un seul mouvement au lieu de « avancer, s'arrêter,
+// repartir ». `smooth` : constante de temps (s), plus grand = plus coulé.
+export const SCROLL_CONFIG = {
+    smooth: 0.35,
+};
+
 let teardown = null;
+let sync = null;
 
 const clamp01 = (value) => Math.min(Math.max(value, 0), 1);
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -48,8 +57,8 @@ export function getProjectOffset(container = document) {
  *  - Phase 1 : `.mainProject` remonte de 50vh → 0
  *  - Phase 2 : le contenu du panneau défile vers le haut
  *
- * Le scroll de la page (lissé par Lenis) est appliqué tel quel : 1 px de
- * scroll = 1 px de déplacement, sans second lissage.
+ * Le scroll de la page (lissé par Lenis) est suivi avec un second lissage
+ * (SCROLL_CONFIG.smooth) : la page le rattrape en douceur.
  * @param {ParentNode} [container=document]
  */
 export function initProjectScroll(container = document) {
@@ -75,14 +84,20 @@ export function initProjectScroll(container = document) {
     let pull = 0;
     let lastPull = 0;
     let passage = null; // passage automatique en cours
+    let shown = window.scrollY; // scroll affiché : rattrape window.scrollY en douceur
 
     const contentOffset = (scroll) => Math.min(Math.max(scroll - phase1, 0), Math.min(phase2, limit));
 
     const apply = () => {
         if (passage) return;
-        const scroll = window.scrollY;
-        setMainY(Math.max(0, phase1 - scroll));
-        setInnerY(-(contentOffset(scroll) + pull));
+        setMainY(Math.max(0, phase1 - shown));
+        setInnerY(-(contentOffset(shown) + pull));
+    };
+
+    // Le scroll vient d'être placé d'un coup (arrivée depuis le projet précédent) : pas de rattrapage
+    sync = () => {
+        shown = window.scrollY;
+        apply();
     };
 
     const measure = () => {
@@ -106,7 +121,6 @@ export function initProjectScroll(container = document) {
     const resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(inner);
 
-    window.addEventListener('scroll', apply, { passive: true });
     window.addEventListener('resize', measure);
     measure();
 
@@ -139,16 +153,27 @@ export function initProjectScroll(container = document) {
         touchY = null;
     };
 
-    // La force retombe si on arrête de tirer ; la page suit la force
+    // La page rattrape le scroll ; la force retombe si on arrête de tirer, et la page suit la force
     const tick = (time, deltaMs) => {
         if (passage) return;
         const dt = Math.min(deltaMs, 100) / 1000;
+        let moved = false;
+
+        const scroll = window.scrollY;
+        if (shown !== scroll) {
+            shown = Math.abs(scroll - shown) < 0.1 ? scroll : lerp(shown, scroll, 1 - Math.exp(-dt / SCROLL_CONFIG.smooth));
+            moved = true;
+        }
+
         if (performance.now() - lastPull > NEXT_CONFIG.release) force *= Math.exp(-dt * 4);
         if (force < 0.5) force = 0;
         const target = window.innerHeight * NEXT_CONFIG.pull * easeOutCubic(Math.min(force / NEXT_CONFIG.force, 1));
-        if (!pull && !target) return;
-        pull = Math.abs(target - pull) < 0.2 ? target : lerp(pull, target, 1 - Math.exp(-dt * 10));
-        apply();
+        if (pull || target) {
+            pull = Math.abs(target - pull) < 0.2 ? target : lerp(pull, target, 1 - Math.exp(-dt * 10));
+            moved = true;
+        }
+
+        if (moved) apply();
     };
 
     // ---- Passage automatique au projet suivant ---------------------------
@@ -160,7 +185,7 @@ export function initProjectScroll(container = document) {
         barba.prefetch?.(href);
 
         const panelHeight = panel?.offsetHeight || window.innerHeight * 0.5;
-        const from = Math.max(0, window.scrollY - phase1) + pull;
+        const from = contentOffset(shown) + pull;
         const to = phase2;
         const mid = to - panelHeight; // le haut de la page suivante est juste sous l'écran
         const { leave, arriveAt, arrive } = NEXT_CONFIG;
@@ -200,9 +225,9 @@ export function initProjectScroll(container = document) {
     gsap.ticker.add(tick);
 
     teardown = () => {
+        sync = null;
         nextBlock?.removeEventListener('click', onNextClick);
         resizeObserver.disconnect();
-        window.removeEventListener('scroll', apply);
         window.removeEventListener('resize', measure);
         window.removeEventListener('wheel', onWheel);
         window.removeEventListener('touchstart', onTouchStart);
@@ -210,6 +235,11 @@ export function initProjectScroll(container = document) {
         window.removeEventListener('touchend', onTouchEnd);
         gsap.ticker.remove(tick);
     };
+}
+
+/** À appeler après avoir placé le scroll d'un coup : la page s'y met sans rattrapage. */
+export function syncProjectScroll() {
+    sync?.();
 }
 
 /**
