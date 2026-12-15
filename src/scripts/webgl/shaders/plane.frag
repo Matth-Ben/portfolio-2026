@@ -19,6 +19,9 @@ uniform float uWaveAmount; // 0 = image immobile, 1 = ondulation au repos
 uniform float uFabric;     // amplitude de vague en plus, en largeur d'image (changement d'échelle, défilement)
 uniform float uSplit;      // décalage rouge / bleu en plus, en largeur d'image
 uniform float uVert;       // 1 = la trame balaie du bas vers le haut (passage au projet suivant)
+uniform vec2 uRes;         // taille du viewport (px CSS)
+uniform vec3 uClick;       // onde du clic : x, y (px d'écran), avancement 0 → 1 (< 0 : aucune)
+uniform float uClickAmp;   // amplitude de l'onde, en hauteur d'écran
 
 varying vec2 vUv;
 varying vec2 vPx;
@@ -100,8 +103,25 @@ void main() {
     // ouverture d'un projet, défilement du carrousel
     float extraShade = FABRIC_SHADE * uFabric / FABRIC_AMP;
 
+    // Onde du clic : un seul anneau part du point cliqué, comme une goutte sur
+    // un tissu tendu ; l'image est poussée le long du rayon, avec un peu d'ombre.
+    // Calculée en px d'écran (unité : hauteur d'écran), pour rester continue
+    // d'une image à l'autre.
+    vec2 clickD = vec2(0.0);
+    float clickShade = 0.0;
+    if (uClick.z >= 0.0 && uClick.z < 1.0) {
+        vec2 dv = (uRect.xy + vPx - uClick.xy) / uRes.y;
+        float dist = length(dv);
+        float x = dist - uClick.z * 1.6;              // distance au front
+        float ring = exp(-x * x * 90.0);
+        float fade = (1.0 - uClick.z) * (1.0 - uClick.z);
+        vec2 push = (dist > 0.0001 ? dv / dist : vec2(0.0)) * ring * uClickAmp * fade;
+        clickD = push * uRes.y / uRect.zw;            // en UV du plan
+        clickShade = ring * fade * 0.06;
+    }
+
     if (uProgress <= 0.0 || uProgress >= 1.0) {
-        vec2 wuv = clamp(uv + fold * (IDLE_AMP * idle + uFabric), 0.0, 1.0);
+        vec2 wuv = clamp(uv + fold * (IDLE_AMP * idle + uFabric) + clickD, 0.0, 1.0);
         color = uProgress <= 0.0 ? fromTex(wuv) : toTex(wuv);
 
         // Léger décalage rouge / bleu dans le sens du mouvement
@@ -111,7 +131,7 @@ void main() {
             color.b = (uProgress <= 0.0 ? fromTex(wuv - shift) : toTex(wuv - shift)).b;
         }
 
-        color.rgb *= 1.0 + (IDLE_SHADE * idle + extraShade) * cos(ph);
+        color.rgb *= 1.0 + (IDLE_SHADE * idle + extraShade) * cos(ph) + clickShade;
     } else {
         float whole = sin(3.14159265 * uProgress); // 1 à mi-transition
 #ifdef HAS_TRANSITION_FRONT
@@ -120,7 +140,7 @@ void main() {
         float front = 0.0;
 #endif
         float fabric = (0.6 * whole + 0.4 * front) * idle;
-        vec2 wuv = clamp(uv + fold * (IDLE_AMP * idle + FABRIC_AMP * fabric + uFabric), 0.0, 1.0);
+        vec2 wuv = clamp(uv + fold * (IDLE_AMP * idle + FABRIC_AMP * fabric + uFabric) + clickD, 0.0, 1.0);
 
 #ifdef HAS_TRANSITION_FRONT
         // Léger décalage rouge / bleu dans le sens du balayage, surtout au passage du front
@@ -131,7 +151,7 @@ void main() {
 #else
         color = transition(wuv, uProgress, uDir);
 #endif
-        color.rgb *= 1.0 + (IDLE_SHADE * idle + FABRIC_SHADE * fabric + extraShade) * cos(ph);
+        color.rgb *= 1.0 + (IDLE_SHADE * idle + FABRIC_SHADE * fabric + extraShade) * cos(ph) + clickShade;
     }
 
     // Mêmes coefficients que le filtre CSS grayscale()

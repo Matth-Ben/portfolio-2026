@@ -2,37 +2,65 @@
     @apply text-[10rem] font-bold font-(family-name:--font-display);
 } */
 
+/* Tailles de la maquette (prototype V2) : elles sont données pour un écran de
+   1440px de large et suivent la largeur de l'écran, comme dans le prototype
+   (html { font-size: calc(100vw / 144) }).
+   --fluid : 1px de la maquette, à l'échelle de l'écran (à partir de 768px). */
+:root {
+    --fluid: 1px;
+}
+
+@media (width >= 48rem) {
+    :root {
+        --fluid: calc(100vw / 1440);
+    }
+}
+
 .ts-title {
-    font-size: 80px;
-    line-height: 60px;
+    /* 96px à 1440px (maquette V2, 80px avant) ; même rapport interligne / corps (0,75) */
+    font-size: calc(96 * var(--fluid));
+    line-height: calc(72 * var(--fluid));
     text-transform: uppercase;
     font-family: 'Cinderblock-100', sans-serif;
 }
 
+/* Mobile : taille d'avant, le titre de la home tient sur l'écran */
+@media (width < 48rem) {
+    .ts-title {
+        font-size: 80px;
+        line-height: 60px;
+    }
+}
+
 .ts-body {
-    font-size: 14px;
-    line-height: 14px;
+    font-size: calc(14 * var(--fluid));
+    line-height: calc(14 * var(--fluid));
     text-transform: uppercase;
     font-weight: 400;
     font-family: 'IBM Plex Mono', monospace;
 }
 
 .ts-little {
-    font-size: 12px;
+    font-size: calc(12 * var(--fluid));
     line-height: 1;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: calc(1 * var(--fluid));
     font-weight: 400;
     font-family: 'IBM Plex Mono', monospace;
 }
 
-/* Grand titre fluide, sans point de rupture :
+/* Grand titre des pages projet :
    - mobile : 19.2vw (72px sur un écran de 375px), plafonné à 96px ;
-   - de 768px à 1440px de large : interpolé de 96px à 200px ;
-   - au-delà : 200px (la maquette). */
+   - à partir de 768px : 200px à 1440px (maquette), à l'échelle de l'écran. */
 .ts-big {
-    font-size: min(19.2vw, clamp(96px, calc(96px + 104 * (100vw - 768px) / 672), 200px));
+    font-size: min(19.2vw, 96px);
     line-height: 0.8;
     text-transform: uppercase;
     font-family: 'Cinderblock-100', sans-serif;
+}
+
+@media (width >= 48rem) {
+    .ts-big {
+        font-size: calc(200 * var(--fluid));
+    }
 }
