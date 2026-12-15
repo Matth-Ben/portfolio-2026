@@ -22,6 +22,11 @@ export const SLIDER_CONFIG = {
     // false : tout passe par le DOM (balayage par masque, voiles et gris en CSS)
     webgl: true,
 
+    // Clic sur une image : une onde part du point cliqué (voir CLICK_WAVE dans
+    // webgl/stage.js), et l'ouverture du projet démarre `clickOpen` s plus tard,
+    // pendant l'onde (maquette V2)
+    clickOpen: 0.28,
+
     // Changement de slide en WebGL (voir webgl/shaders/effects)
     // 'halftone' (trame de points) · 'wave' (balayage liquide, ~1.3 s) · 'dissolve' · 'fade'
     // halftone : `ease: 'none'`, la bande de points traverse l'image à vitesse constante
@@ -547,7 +552,7 @@ class HomeSlider {
     // ==========================================
 
     navigate(direction) {
-        if (this.isAnimating || this.leaving || this.destroyed) return;
+        if (this.isAnimating || this.leaving || this.destroyed || this._openTimer) return;
 
         if (this.mode === 'carousel') {
             this._carouselStep(direction);
@@ -815,7 +820,7 @@ class HomeSlider {
     // ==========================================
 
     toggleCarousel() {
-        if (this.isAnimating || this.leaving || this.destroyed) return;
+        if (this.isAnimating || this.leaving || this.destroyed || this._openTimer) return;
 
         if (this.mode === 'slider') {
             this._toCarousel();
@@ -1281,7 +1286,7 @@ class HomeSlider {
         // Simple clic : ouvre le projet sous le pointeur
         if (!drag.moved) {
             const index = this._slideIndexAt(event.clientX, event.clientY);
-            if (index !== -1) this._openProject(index);
+            if (index !== -1) this._openProject(index, { x: event.clientX, y: event.clientY });
             return;
         }
 
@@ -1328,8 +1333,8 @@ class HomeSlider {
      * Ouvre la page d'un projet. En mode carrousel, un slide qui n'est pas au
      * centre y glisse d'abord, puis la transition part de lui.
      */
-    _openProject(index) {
-        if (this.leaving || this.destroyed || this.isAnimating) return;
+    _openProject(index, point = null) {
+        if (this.leaving || this.destroyed || this.isAnimating || this._openTimer) return;
 
         if (this.mode === 'carousel' && this.carouselRunning) {
             const settled = Math.abs(this.carouselTarget - this.carouselProgress) < 2;
@@ -1342,13 +1347,31 @@ class HomeSlider {
             return;
         }
 
-        this._visitProject();
+        this._visitProject(point);
     }
 
-    /** Suit le lien « Découvrir » (tenu à jour sur le projet courant) : Barba fait la transition. */
-    _visitProject() {
+    /**
+     * Suit le lien « Découvrir » (tenu à jour sur le projet courant) : Barba fait la transition.
+     * @param {{x: number, y: number}|null} point - point cliqué sur l'image : une
+     *        onde en part, et l'ouverture démarre pendant l'onde
+     */
+    _visitProject(point = null) {
         if (!this.discoverBtn) return;
-        this.discoverBtn.click();
+        if (!point || !this.glActive || prefersReducedMotion()) {
+            this.discoverBtn.click();
+            return;
+        }
+        this.stage.pulseClick(point.x, point.y);
+        this._openTimer = window.setTimeout(() => {
+            this._openTimer = null;
+            if (!this.destroyed) this.discoverBtn.click();
+        }, SLIDER_CONFIG.clickOpen * 1000);
+    }
+
+    /** Centre de l'image active à l'écran (onde d'un slide arrivé au centre du carrousel). */
+    _activeCenter() {
+        const rect = this.activeItem?.slide.getBoundingClientRect();
+        return rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null;
     }
 
     /** Fin d'un geste : on s'aligne sur le projet le plus proche de la cible. */
@@ -1424,7 +1447,7 @@ class HomeSlider {
         // Slide cliqué arrivé au centre : on ouvre son projet
         if (this._pendingOpen && Math.abs(this.carouselTarget - this.carouselProgress) < 2) {
             this._pendingOpen = false;
-            this._visitProject();
+            this._visitProject(this._activeCenter());
         }
     }
 
@@ -1687,6 +1710,8 @@ class HomeSlider {
         this.destroyed = true;
 
         this._abort.abort();
+        window.clearTimeout(this._openTimer);
+        this._openTimer = null;
         this._stopCarousel();
         window.clearTimeout(this._sliderWheelTimeout);
         gsap.ticker.remove(this._tick);

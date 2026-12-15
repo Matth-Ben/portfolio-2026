@@ -59,8 +59,16 @@ function createGrid(cols, rows) {
 const UNIFORMS = [
     'uRect', 'uRes', 'uSkew', 'uPad', 'uDpr', 'uTexA', 'uTexB', 'uCoverA', 'uCoverB',
     'uProgress', 'uDir', 'uTime', 'uAlpha', 'uGray', 'uDim', 'uZoomA', 'uZoomB', 'uWave', 'uWaveAmount',
-    'uFabric', 'uSplit', 'uVert', 'uBend', 'uRipple',
+    'uFabric', 'uSplit', 'uVert', 'uBend', 'uRipple', 'uClick', 'uClickAmp',
 ];
+
+// Onde au clic sur une image (maquette V2) : un seul anneau part du point
+// cliqué, comme une goutte sur un tissu tendu. Calculée en px d'écran, elle
+// continue sur l'image qui prend le relais (fond de la page projet).
+export const CLICK_WAVE = {
+    duration: 1.5, // s
+    amp: 0.006,    // amplitude, en hauteur d'écran : discrète
+};
 
 class Plane {
     constructor(el) {
@@ -111,6 +119,7 @@ class Stage {
         this.mounted = false;
         this.owner = null; // page qui a monté le canvas (voir mount / unmount)
         this.lost = false;
+        this.click = null;         // onde du clic en cours : { x, y (px d'écran), t0 (ms) }
         this.onContextLost = null;
         this.width = 0;
         this.height = 0;
@@ -187,6 +196,11 @@ class Stage {
         this.skew = 0;
         this.onContextLost = null;
         this.mounted = false;
+    }
+
+    /** Lance l'onde du clic depuis un point de l'écran (px CSS). */
+    pulseClick(x, y) {
+        this.click = { x, y, t0: performance.now() };
     }
 
     addPlane(el) {
@@ -350,6 +364,18 @@ class Stage {
         }
 
         // Phase de la vague, cumulée frame par frame pour accélérer sans à-coup
+        // Onde du clic : avancement 0 → 1 (-1 : aucune)
+        let click = -1;
+        if (this.click) {
+            click = (performance.now() - this.click.t0) / 1000 / CLICK_WAVE.duration;
+            if (click >= 1) {
+                this.click = null;
+                click = -1;
+            } else {
+                animating = true;
+            }
+        }
+
         if (waveClock.time !== time) {
             const dt = waveClock.time === null ? 0 : Math.min(Math.max(time - waveClock.time, 0), 0.1);
             waveClock.time = time;
@@ -382,6 +408,8 @@ class Stage {
         gl.uniform1i(uniforms.uTexA, 0);
         gl.uniform1i(uniforms.uTexB, 1);
         gl.uniform1f(uniforms.uWave, waveClock.phase);
+        gl.uniform3f(uniforms.uClick, this.click?.x ?? 0, this.click?.y ?? 0, click);
+        gl.uniform1f(uniforms.uClickAmp, CLICK_WAVE.amp);
 
         for (let i = 0; i < queue.length; i += 3) {
             const plane = queue[i];

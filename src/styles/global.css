@@ -541,9 +541,13 @@ h6 {
         text-transform: uppercase;
         letter-spacing: -0.01em;
     }
+    /* À partir de 768px : 28px à 1440px (maquette), à l'échelle de l'écran (voir typo.css) */
+    @media (width >= 48rem) {
+        .ts-lead { font-size: calc(28 * var(--fluid)); }
+    }
     .ts-text {
         font-family: 'IBM Plex Mono', monospace;
-        font-size: 14px;
+        font-size: calc(14 * var(--fluid));
         line-height: 1.6;
     }
 
@@ -566,10 +570,10 @@ h6 {
         grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
         gap: 1rem;
         font-family: 'IBM Plex Mono', monospace;
-        font-size: 12px;
+        font-size: calc(12 * var(--fluid));
         line-height: 1.4;
         text-transform: uppercase;
-        letter-spacing: 1px;
+        letter-spacing: calc(1 * var(--fluid));
     }
     .case-meta > div {
         border-top: 1px solid currentColor;
