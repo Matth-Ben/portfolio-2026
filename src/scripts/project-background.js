@@ -1,63 +1,151 @@
 import gsap from 'gsap';
 import { getStage } from './webgl/stage.js';
-import { SLIDER_CONFIG } from './home-slider.js';
+import { SLIDER_CONFIG, sliderZoomRest } from './home-slider.js';
+import { applyFabric, fabricEnvelope, FABRIC } from './webgl/fabric.js';
+import { EASE_PANEL } from './easing.js';
 
 /**
- * Fond des pages projet en WebGL : la même vague façon tissu que le slider
- * de la home (voir plane.frag), sous le voile sombre (resté en DOM).
+ * Fond des pages projet (et bande des pages À propos / Contact) en WebGL : la
+ * même vague façon tissu que le slider de la home (voir plane.frag), sous le
+ * voile sombre (resté en DOM).
  *
- * Le canvas partagé est monté dans `.project-bg__mask`, devant l'<img>.
- * L'<img> reste affichée tant que la texture n'est pas prête (classe `is-gl`),
- * et toujours sans WebGL ou avec « réduire les animations ».
+ * Le canvas partagé est monté dans `.project-bg__mask`, devant l'<img>, dès
+ * que la texture est prête : jusque-là, la page quittée continue de dessiner
+ * (le fond reste masqué, classe `is-pending`), pour un raccord sans saut.
+ * L'<img> reste affichée sans WebGL ou avec « réduire les animations ».
  * Le plan suit le rectangle du masque (les transitions le redimensionnent) et
- * l'agrandissement de l'<img> (`scale` posé par GSAP, voir les transitions).
+ * l'agrandissement de l'<img> (`scale` posé par GSAP).
+ *
+ * Mouvement de l'image (prototype) : à l'ouverture d'un projet, l'image
+ * grossit (×`zoom` par rapport à la home) avec la vague tissu du shader de la
+ * home ; à la fermeture, elle revient avec la même vague. Le mouvement est
+ * partagé : lancé sur l'image de la home, il se poursuit sur le fond de la
+ * page projet dès qu'il prend le relais, sans repartir de zéro.
  */
+export const PROJECT_CONFIG = {
+    zoom: 1.3, // agrandissement de l'image derrière la page projet, par rapport à la home
+    open: 2, // durée du zoom à l'ouverture (du clic à la fin du déroulé du panneau), s
+    close: 1, // durée du retour à la fermeture, s
+    next: 1.3, // durée de la trame (du bas vers le haut) au passage au projet suivant, s
+};
 
 const instances = new Map(); // conteneur de page → fond
 
 /**
- * Vague d'arrivée partagée : lancée pendant la transition sur l'image de la
- * page quittée (home), elle se poursuit sur le fond de la page projet dès
- * qu'il prend le relais, sans repartir de zéro.
- * { values: { wave, waveBoost }, targets: Set<plan>, apply, tl }
+ * Mouvement en cours : { values: { scale, fabric, split, boost }, targets: Set<fn>, tl }.
+ * Chaque cible (image de la home, fond de la page projet) reçoit les valeurs à chaque frame.
  */
-let arrival = null;
+let motion = null;
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+/** Agrandissement de l'image derrière une page projet ouverte. */
+export function projectZoom() {
+    return prefersReducedMotion() ? 1 : sliderZoomRest() * PROJECT_CONFIG.zoom;
+}
+
+/**
+ * Anime l'agrandissement de l'image avec la vague tissu.
+ * @param {{ from: number, to: number, duration: number, ease?: any, followThrough?: boolean, target?: Function }} options
+ *        followThrough: false → la vague est nulle à la fin (avant une page immobile)
+ *        target: première cible (reçoit les valeurs à chaque frame)
+ */
+export function playProjectMotion({ from, to, duration, ease = EASE_PANEL, followThrough = true, target = null }) {
+    motion?.tl.kill();
+
+    const reduce = prefersReducedMotion();
+    const values = { scale: from, fabric: 0, split: 0, boost: 0 };
+    const targets = new Set(target ? [target] : []);
+    instances.forEach((instance) => instance.motionTarget && targets.add(instance.motionTarget));
+    const state = { values, targets };
+    const apply = () => targets.forEach((fn) => fn(values));
+
+    const total = duration + (followThrough && !reduce ? FABRIC.settle : 0);
+    const clock = { t: 0 };
+    state.tl = gsap.timeline({
+        onUpdate: apply,
+        onComplete: () => {
+            apply();
+            if (motion === state) motion = null;
+        },
+    });
+    state.tl.to(values, { scale: to, duration: reduce ? 0 : duration, ease }, 0);
+    if (!reduce) {
+        state.tl.to(
+            clock,
+            {
+                t: total,
+                duration: total,
+                ease: 'none',
+                onUpdate: () => {
+                    const envelope = fabricEnvelope(clock.t, duration, followThrough);
+                    values.fabric = FABRIC.amount * envelope;
+                    values.split = clock.t < duration ? FABRIC.split * Math.sin((Math.PI * clock.t) / duration) : 0;
+                    values.boost = envelope;
+                },
+                onComplete: () => {
+                    values.fabric = values.split = values.boost = 0;
+                },
+            },
+            0
+        );
+    }
+
+    motion = state;
+    apply();
+    return state;
+}
+
+/** Un mouvement de l'image est-il en cours ? */
+export function isProjectMotionRunning() {
+    return !!motion;
+}
+
 class ProjectBackground {
     constructor(container) {
-        this.background = container.querySelector('.project-bg');
-        this.mask = this.background?.querySelector('.project-bg__mask');
+        // Page projet : `.project-bg` > `.project-bg__mask` ; À propos / Contact : `.sidebar-bg`
+        const project = container.querySelector('.project-bg');
+        this.background = project || container.querySelector('.sidebar-bg');
+        this.mask = project ? project.querySelector('.project-bg__mask') : this.background;
         this.image = this.mask?.querySelector('img');
+        this.nextImage = container.querySelector('.project-bg-next img');
         this.stage = null;
         this.plane = null;
+        this.nextTexture = null;
         this.ready = false;
-        this.pendingArrival = false;
         this.destroyed = false;
         this._tick = this._tick.bind(this);
+        this._pendingTimer = 0;
 
-        if (!this.image || !SLIDER_CONFIG.webgl || prefersReducedMotion()) return;
+        if (!this.image) return;
+
+        // Cible du mouvement de l'image (ouverture / fermeture du projet)
+        this.motionTarget = (values) => {
+            gsap.set(this.image, { scale: values.scale });
+            if (this.plane) applyFabric(this.plane, values);
+        };
+        if (motion) {
+            motion.targets.add(this.motionTarget);
+            this.motionTarget(motion.values);
+        }
+
+        if (!SLIDER_CONFIG.webgl || prefersReducedMotion()) return;
         const stage = getStage();
         if (!stage) return;
 
         this.stage = stage;
-        stage.mount(this.mask, this);
-        stage.setEffect(SLIDER_CONFIG.transition.effect);
-        stage.waveSpeed = SLIDER_CONFIG.wave.speed;
-        stage.waveBoost = SLIDER_CONFIG.wave.boost;
-        stage.onContextLost = () => this._disable();
-
         this.plane = stage.addPlane(this.mask);
         this.plane.wave = 1;
-        // Une vague d'arrivée est déjà en cours (lancée par la transition) : elle continue ici
-        if (arrival) {
-            arrival.targets.add(this.plane);
-            arrival.apply();
-            this.arrivalJoined = true;
-        }
+        this.plane.direction = 1;
+        if (motion) applyFabric(this.plane, motion.values);
         this._syncScale();
-        gsap.ticker.add(this._tick);
+
+        // Une autre page dessine encore dans le canvas : elle reste visible
+        // (ce fond est masqué) jusqu'à ce que la texture soit prête
+        if (stage.mounted && stage.canvas.isConnected && stage.owner && stage.owner !== this) {
+            this.background.classList.add('is-pending');
+            this._pendingTimer = window.setTimeout(() => this.background?.classList.remove('is-pending'), 800);
+        }
 
         stage
             .loadTexture(this.image.currentSrc || this.image.src)
@@ -65,21 +153,49 @@ class ProjectBackground {
                 if (this.destroyed || !this.plane) return;
                 this.plane.texture = texture;
                 this.plane.enabled = true;
+
+                stage.mount(this.mask, this);
+                stage.setEffect(SLIDER_CONFIG.transition.effect);
+                stage.waveSpeed = SLIDER_CONFIG.wave.speed;
+                stage.waveBoost = SLIDER_CONFIG.wave.boost;
+                stage.onContextLost = () => this._disable();
+
                 // Première image dessinée avant de masquer l'<img>, à l'agrandissement
                 // posé entre-temps par la transition (sinon elle saute d'une frame)
                 this._syncScale();
-                if (stage.owner === this) stage.render(gsap.ticker.time, true);
+                stage.render(gsap.ticker.time, true);
                 this.background.classList.add('is-gl');
+                this._clearPending();
                 this.ready = true;
-                if (this.pendingArrival) this.playArrival();
+                gsap.ticker.add(this._tick);
             })
-            .catch((error) => console.warn('[project-background] WebGL désactivé :', error));
+            .catch((error) => {
+                this._clearPending();
+                console.warn('[project-background] WebGL désactivé :', error);
+            });
+
+        // Image du projet suivant, prête pour la trame de fin de page
+        if (this.nextImage) {
+            stage
+                .loadTexture(this.nextImage.currentSrc || this.nextImage.getAttribute('src'))
+                .then((texture) => {
+                    this.nextTexture = texture;
+                })
+                .catch(() => {});
+        }
+    }
+
+    _clearPending() {
+        window.clearTimeout(this._pendingTimer);
+        this.background?.classList.remove('is-pending');
     }
 
     /** Agrandissement de l'<img> (animé par les transitions) → plan WebGL. */
     _syncScale() {
+        if (!this.plane) return;
         const scale = Number(gsap.getProperty(this.image, 'scale')) || 1;
         this.plane.scale = scale;
+        this.plane.nextScale = scale;
     }
 
     _tick(time) {
@@ -89,24 +205,25 @@ class ProjectBackground {
         if (this.stage.owner === this) this.stage.render(time);
     }
 
-    /** Arrivée sur la page : la vague s'amplifie et accélère, puis revient au calme. */
-    playArrival() {
-        // La vague d'arrivée a déjà été lancée pendant la transition
-        if (!this.plane || this.arrivalJoined) return;
-        if (!this.ready) {
-            this.pendingArrival = true;
-            return;
-        }
-        this.pendingArrival = false;
-        startProjectArrival(this.plane);
+    /**
+     * Passage au projet suivant : la trame de la home remplace l'image par
+     * celle du projet suivant, du bas vers le haut.
+     * @param {number} progress - 0 → 1
+     * @returns {boolean} false si le WebGL ne peut pas s'en charger
+     */
+    scrubNext(progress) {
+        if (!this.ready || !this.plane || !this.nextTexture) return false;
+        this.plane.nextTexture = this.nextTexture;
+        this.plane.vertical = true;
+        this.plane.progress = Math.min(Math.max(progress, 0), 1);
+        return true;
     }
 
     /** Immobilise l'image (vers une page sans vague). */
     settle(duration = 0.6) {
         if (!this.plane) return null;
-        arrival?.targets.delete(this.plane);
-        gsap.killTweensOf(this.plane);
-        return gsap.to(this.plane, { wave: 0, waveBoost: 0, duration, ease: 'power2.inOut' });
+        gsap.killTweensOf(this.plane, 'wave');
+        return gsap.to(this.plane, { wave: 0, duration, ease: 'power2.inOut' });
     }
 
     _disable() {
@@ -121,7 +238,6 @@ class ProjectBackground {
     releaseStage() {
         gsap.ticker.remove(this._tick);
         if (this.plane) {
-            arrival?.targets.delete(this.plane);
             gsap.killTweensOf(this.plane);
             this.stage?.removePlane(this.plane);
         }
@@ -131,9 +247,10 @@ class ProjectBackground {
 
     destroy() {
         this.destroyed = true;
+        this._clearPending();
+        motion?.targets.delete(this.motionTarget);
         gsap.ticker.remove(this._tick);
         if (this.plane) {
-            arrival?.targets.delete(this.plane);
             gsap.killTweensOf(this.plane);
             this.stage.removePlane(this.plane);
         }
@@ -141,40 +258,6 @@ class ProjectBackground {
         this.plane = null;
         this.stage = null;
     }
-}
-
-/**
- * Lance la vague d'arrivée sur une page projet : elle s'amplifie et accélère,
- * puis revient au calme (réglages : SLIDER_CONFIG.wave.arrival).
- * @param {object} [plane] - plan qui ondule déjà (image de la home pendant la
- *   transition) ; le fond de la page projet le rejoindra à sa création
- */
-export function startProjectArrival(plane = null) {
-    if (prefersReducedMotion() || !SLIDER_CONFIG.webgl) return;
-    arrival?.tl.kill();
-
-    const { peak, rise, settle } = SLIDER_CONFIG.wave.arrival;
-    const values = { wave: plane?.wave ?? 1, waveBoost: plane?.waveBoost ?? 0 };
-    const targets = new Set(plane ? [plane] : []);
-    const apply = () =>
-        targets.forEach((target) => {
-            target.wave = values.wave;
-            target.waveBoost = values.waveBoost;
-        });
-
-    targets.forEach((target) => gsap.killTweensOf(target, 'wave,waveBoost'));
-    const state = { values, targets, apply };
-    state.tl = gsap
-        .timeline({
-            onUpdate: apply,
-            onComplete: () => {
-                apply();
-                if (arrival === state) arrival = null;
-            },
-        })
-        .to(values, { wave: peak, waveBoost: 1, duration: rise, ease: 'power2.out' })
-        .to(values, { wave: 1, waveBoost: 0, duration: settle, ease: 'power2.inOut' });
-    arrival = state;
 }
 
 /** Met en place le fond WebGL d'une page projet (une seule fois par page). */
@@ -185,9 +268,33 @@ export function initProjectBackground(container) {
     return instance;
 }
 
-/** Vague d'arrivée sur la page projet. */
-export function playProjectArrival(container) {
-    instances.get(container)?.playArrival();
+/**
+ * Ouverture d'un projet (arrivée directe, depuis À propos / Contact) : l'image
+ * grossit jusqu'à l'agrandissement de la page projet, avec la vague tissu.
+ * Sans effet si l'ouverture a déjà été lancée (depuis la home).
+ */
+export function playProjectOpen(container) {
+    if (motion) return;
+    const image = instances.get(container)?.image;
+    if (!image) return;
+    const from = Number(gsap.getProperty(image, 'scale')) || 1;
+    playProjectMotion({ from, to: projectZoom(), duration: PROJECT_CONFIG.open });
+}
+
+/**
+ * Fermeture d'un projet : l'image revient à l'agrandissement `to` avec la
+ * vague, qui s'éteint à la fin (la page suivante reprend une image immobile).
+ */
+export function playProjectClose(container, { to = sliderZoomRest(), duration = PROJECT_CONFIG.close } = {}) {
+    const image = instances.get(container)?.image;
+    if (!image) return null;
+    const from = Number(gsap.getProperty(image, 'scale')) || 1;
+    return playProjectMotion({ from, to, duration, followThrough: false }).tl;
+}
+
+/** Passage au projet suivant (voir ProjectBackground.scrubNext). */
+export function scrubProjectNext(container, progress) {
+    return instances.get(container)?.scrubNext(progress) || false;
 }
 
 /** L'image s'immobilise (avant de rejoindre une page sans vague). */

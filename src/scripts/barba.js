@@ -71,7 +71,8 @@ export function initBarba() {
         cleanupVideos(current.container);
         if (current.namespace === 'home' && next.namespace !== 'home') destroyHomeSlider();
         if (current.namespace === 'project-detail' && next.namespace !== 'project-detail') stopProjectScroll();
-        if (current.namespace === 'project-detail') destroyProjectBackground(current.container);
+        // Fond WebGL d'une page projet ou de la bande d'À propos / Contact (sans effet ailleurs)
+        destroyProjectBackground(current.container);
 
         // Filet de sécurité : sans effet si la transition a déjà animé le contenu
         initPageContent(next.container);

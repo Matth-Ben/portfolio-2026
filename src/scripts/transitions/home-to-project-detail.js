@@ -1,20 +1,31 @@
 import gsap from 'gsap';
-import { getHomeSlider, SLIDER_CONFIG } from '../home-slider.js';
+import { getHomeSlider } from '../home-slider.js';
+import { animateHomeUIOut } from '../home-ui.js';
 import { writeSliderState } from '../slider-state.js';
 import { OVERLAY_DARK_ALPHA, prepareProjectPage, introProjectPage } from './utils.js';
-import { startProjectArrival } from '../project-background.js';
+import { PANEL_CONFIG } from './panel.js';
+import { playProjectMotion, projectZoom, PROJECT_CONFIG } from '../project-background.js';
 
-const OVERLAY_ID = 'project-transition-overlay';
+// Instant du clic (fin du retour plein écran du carrousel) : le panneau de la
+// page projet commence à descendre PANEL_CONFIG.delay s plus tard
+let openedAt = 0;
+// Départ depuis le carrousel : les liens About / Contact y sont masqués
+let fromCarousel = false;
 
-// Agrandissement de l'image de la home au moment du changement de page :
-// l'image de la page projet part de là, puis se pose au cadrage exact
-let handoffZoom = 1;
+// Depuis le carrousel, la carte du centre reprend tout l'écran pendant que
+// l'image commence à grossir : un seul mouvement jusqu'à la fiche projet
+const EXPAND = { duration: 0.8 };
 
 /**
- * Transition: Home → Project Detail
- * La barre de progression se remplit, puis un panneau part de la ligne et
- * descend jusqu'en bas de l'écran : c'est le panneau de contenu de la page
- * projet, qui apparaît en dessous quand il s'efface.
+ * Transition: Home → Project Detail (prototype : « la ligne devient la page »)
+ *   0 s     les textes de la home partent, la barre file jusqu'au bout, l'image
+ *           s'assombrit (voile de 20 → 40 %) ;
+ *   0 → 2 s l'image grossit (×1,3) avec la vague tissu du shader de la home ;
+ *           le fond de la page projet reprend ce mouvement là où il en est ;
+ *   0,5 s   le panneau de la page projet se déroule depuis la ligne (1,5 s),
+ *           son bord bas ondule pendant la descente.
+ * Depuis le carrousel, la carte du centre reprend tout l'écran (0,8 s) en même
+ * temps : le panneau se déroule dès qu'elle y est.
  */
 export default {
     name: 'home-to-project-detail',
@@ -24,81 +35,45 @@ export default {
     async leave({ current }) {
         const container = current.container;
         const slider = getHomeSlider();
-        const progressBar = container.querySelector('.progress-bar');
-        const panel = container.querySelector('.progress-project');
 
         writeSliderState({ projectUrl: undefined });
+        fromCarousel = slider?.mode === 'carousel';
 
-        // L'image prend le voile sombre de la page projet
-        slider?.dimActive(OVERLAY_DARK_ALPHA, 0.4);
+        // Carrousel : la carte du centre reprend tout l'écran ; sinon, l'animation
+        // en cours se termine vite. Pas d'attente : l'image grossit en même temps.
+        const leaving = slider?.prepareLeave({ keepZoom: true, keepWave: true, duration: EXPAND.duration });
+        openedAt = performance.now();
 
-        // La barre se remplit pendant que le carrousel (s'il est ouvert) isole
-        // son slide actif, encore à sa taille carrousel
+        // L'image prend le voile sombre de la page projet et grossit avec la vague
+        if (slider) {
+            slider.dimActive(OVERLAY_DARK_ALPHA, 0.6);
+            const motion = playProjectMotion({
+                from: slider.activeZoom,
+                to: projectZoom(),
+                duration: PROJECT_CONFIG.open,
+                target: (values) => slider.setActiveZoom(values.scale),
+            });
+            slider.adoptPulse(motion);
+        }
+
+        // Les textes partent pendant que la barre file jusqu'au bout
         await Promise.all([
-            slider?.prepareLeave({ expand: false, keepZoom: true, keepWave: true }),
-            progressBar && gsap.to(progressBar, { scaleX: 1, duration: 0.3, ease: 'power2.out' }),
+            leaving,
+            animateHomeUIOut(container, { nav: false, line: false, bar: false, duration: 0.35 }),
+            slider?.fillBar(0.4),
         ]);
-
-        // Le panneau passe en `fixed`, calé sur la ligne, pour survivre au
-        // changement de page (il sera retiré à la fin de l'entrée)
-        let panelTween = null;
-        if (panel) {
-            const rect = panel.getBoundingClientRect();
-            gsap.set(panel, {
-                position: 'fixed',
-                top: rect.top,
-                left: rect.left,
-                width: rect.width,
-                height: 0,
-                zIndex: 9999,
-            });
-            panelTween = gsap.to(panel, {
-                height: window.innerHeight - rect.top,
-                duration: 0.7,
-                ease: 'power3.inOut',
-            });
-        }
-
-        // La vague d'arrivée de la page projet démarre dès maintenant, sur
-        // l'image de la home ; le fond de la page projet la poursuivra
-        startProjectArrival(slider?.activeItem?.plane || null);
-
-        // Image (mode carrousel) et panneau s'étendent ensemble
-        await Promise.all([slider?.expandActive(0.7, 'power3.inOut'), panelTween]);
-        handoffZoom = slider?.activeZoom ?? 1;
-
-        if (panel) {
-            panel.id = OVERLAY_ID;
-            document.body.appendChild(panel);
-        }
     },
 
     beforeEnter({ next }) {
-        // Les liens About / Contact restent en place : seul "Back" apparaît
-        prepareProjectPage(next.container);
-
-        // Même agrandissement que l'image de la home : pas de saut au changement de page
-        const image = next.container.querySelector('.project-bg img');
-        if (image && handoffZoom !== 1) gsap.set(image, { scale: handoffZoom });
+        // Les liens About / Contact restent en place : seul "Back" apparaît.
+        // Le panneau part fermé, réduit à la ligne.
+        prepareProjectPage(next.container, { panelClosed: true });
+        // Depuis le carrousel, ils n'étaient pas affichés : ils apparaissent à l'intro
+        if (fromCarousel) gsap.set(next.container.querySelectorAll('.transition-link'), { opacity: 0, yPercent: -100 });
     },
 
-    async afterEnter({ next }) {
-        const overlay = document.getElementById(OVERLAY_ID);
-
-        introProjectPage(next.container);
-
-        // L'image se pose au cadrage exact, comme une image qui arrive dans le slider
-        const image = next.container.querySelector('.project-bg img');
-        if (image && handoffZoom !== 1) {
-            const { inDuration, inEase } = SLIDER_CONFIG.zoom;
-            gsap.to(image, { scale: 1, duration: inDuration, ease: inEase, clearProps: 'scale' });
-        }
-        handoffZoom = 1;
-
-        // Le panneau de transition s'efface et révèle le contenu du projet
-        if (overlay) {
-            await gsap.to(overlay, { opacity: 0, duration: 0.4, ease: 'power2.out' });
-            overlay.remove();
-        }
+    afterEnter({ next }) {
+        const elapsed = (performance.now() - openedAt) / 1000;
+        introProjectPage(next.container, { panelDelay: Math.max(0, PANEL_CONFIG.delay - elapsed) });
     },
 };

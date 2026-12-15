@@ -12,7 +12,7 @@ export default {
     name: 'default-fade',
 
     async leave({ current }) {
-        if (current.namespace === 'home') await getHomeSlider()?.prepareLeave({ expand: true });
+        if (current.namespace === 'home') await getHomeSlider()?.prepareLeave();
         await gsap.to(current.container, { opacity: 0, duration: 0.4, ease: 'power2.in' });
         if (current.namespace === 'project-detail') stopProjectScroll();
     },

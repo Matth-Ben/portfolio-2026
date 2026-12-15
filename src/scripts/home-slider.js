@@ -2,15 +2,16 @@ import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { readSliderState, writeSliderState } from './slider-state.js';
 import { getStage } from './webgl/stage.js';
+import { fabricPulse, protoPx } from './webgl/fabric.js';
 import { url } from './i18n.js';
 
 /**
  * Réglages du slider — tout ce qui se "sent" à l'écran est ici.
  */
 export const SLIDER_CONFIG = {
-    // Pause (secondes) entre la fin d'un changement d'image et le début du suivant :
-    // c'est le temps que met la barre de progression à se remplir
-    autoSlideDelay: 2.3,
+    // Durée (secondes) du remplissage de la barre de progression : il démarre
+    // une fois la barre repliée, et le slide change quand elle est pleine
+    autoSlideDelay: 6,
 
     // Barre de progression au changement de slide : si elle n'était pas pleine
     // (clic, clavier, molette, glisser), elle finit de se remplir (`complete`),
@@ -30,12 +31,10 @@ export const SLIDER_CONFIG = {
     // Vague façon tissu (WebGL) : l'image ondule légèrement au repos (slider,
     // carrousel et fond des pages projet), et la vague accélère pendant le
     // changement de slide (×`boost` à mi-parcours). `speed` en rad/s.
-    // Amplitudes et décalage rouge / bleu : constantes de plane.frag.
-    // Arrivée sur une page projet : la vague s'amplifie (`peak` × l'ondulation
-    // au repos) et accélère en `rise` s, puis revient au calme en `settle` s.
+    // Amplitudes et décalage rouge / bleu : constantes de plane.frag et webgl/fabric.js.
     // `fadeIn` : durée d'installation de la vague quand la home passe en WebGL.
     // Pas de vague avec « réduire les animations ».
-    wave: { speed: 2.2, boost: 4, fadeIn: 1, arrival: { peak: 3.5, rise: 0.5, settle: 1.4 } },
+    wave: { speed: 1.7, boost: 5.2, fadeIn: 1 },
     // Repli sans WebGL : balayage par masque
     fallbackTransition: { duration: 0.7, ease: 'power2.inOut' },
 
@@ -46,42 +45,51 @@ export const SLIDER_CONFIG = {
     // Pas de zoom avec « réduire les animations ».
     zoom: { rest: 1.06, outTo: 1, outEase: 'power2.inOut', inFrom: 1.21, inDuration: 1.8, inEase: 'power2.out' },
 
-    // Titre et compteur au changement de projet. Titre : chaque ligne sort vers
-    // le haut, en cascade (`stagger` par ligne), puis les nouvelles entrent par
-    // le bas. Compteur : seuls les chiffres qui changent défilent.
-    // power2.inOut = cubic-bezier(.65, 0, .35, 1), la courbe des survols
+    // Titre, compteur et libellé "Tous les projets / Fermer" au changement.
+    // Titre : chaque ligne sort vers le haut, en cascade (`stagger` par ligne),
+    // puis les nouvelles entrent par le bas. Compteur : le numéro disparaît puis
+    // réapparaît sur place. power2.inOut = cubic-bezier(.65, 0, .35, 1)
     text: { duration: 0.45, stagger: 0.09, ease: 'power2.inOut' },
 
     // Mode slider : molette / trackpad et glisser (tactile ou souris)
     slider: {
-        wheelThreshold: 30, // px de molette cumulés pour changer de slide (un seul changement par geste)
-        swipeThreshold: 50, // px de glisser pour changer de slide
+        wheelThreshold: 480, // px de molette cumulés d'affilée pour changer de slide (geste franc)
+        wheelIdle: 300, // ms sans molette pour remettre le compteur à zéro et déverrouiller
+        wheelLock: 1.5, // s minimum entre deux changements à la molette (transition + marge)
+        swipeThreshold: 60, // px de glisser pour changer de slide
     },
 
     // En dessous de ce déplacement (px), un appui est un clic : il ouvre le projet
     clickTolerance: 6,
 
     carousel: {
-        damping: 5, // vitesse de rattrapage de la position (1/s)
+        // Passage plein écran ⇄ carrousel : l'image se réduit en carte au centre
+        // (power3.inOut = easeInOutQuart), les voisines arrivent depuis les bords
+        // de l'écran (`push` × largeur d'écran) en apparaissant. `toProject` :
+        // clic sur la carte du centre, elle reprend tout l'écran plus vite.
+        toggle: { duration: 2.2, ease: 'power3.inOut', push: 0.6, toProject: 1.2 },
+        damping: 7, // vitesse de rattrapage de la position (1/s)
         dragDamping: 18, // rattrapage pendant un glisser (l'image suit le pointeur de près)
-        dragInertia: 160, // ms d'élan conservées au lâcher
+        dragInertia: 120, // ms d'élan conservées au lâcher
         maxDragVelocity: 4, // px/ms : plafond de l'élan (≈ 1 slide de plus pour un geste vif)
-        wheelSpeed: 1.4, // px de défilement par px de molette
-        snapThreshold: 0.12, // fraction d'un slide à dépasser pour passer au suivant
-        enterOffset: 150, // px de décalage des slides à l'entrée / la sortie
-        skew: 0.006, // inclinaison (degrés) par px de retard — 0 pour désactiver
+        wheelPerSlide: 450, // px de molette pour passer d'un projet au suivant
+        snapDelay: 140, // ms sans molette avant de s'aligner sur le projet le plus proche
+        skew: 0, // inclinaison (degrés) par px de retard — 0 pour désactiver
         maxSkew: 6,
-        // Ondulation des images au défilement (molette, glisser), en WebGL :
-        // effet maximal à `speed` px/s, lissé par `damping` (1/s).
-        // `bend` : courbure (fraction de la largeur), `wave` : hauteur des vagues
-        // (fraction de la hauteur), `split` : décalage rouge / bleu (fraction de
-        // la largeur). `bend: 0, wave: 0, split: 0` pour désactiver.
-        flow: { speed: 2500, damping: 8, bend: 0.06, wave: 0.03, split: 0.01 },
+        // Défilement (molette, glisser), en WebGL : les cartes se plient comme un
+        // tissu et des plis courent sur leurs bords, d'autant plus que le
+        // défilement est rapide (effet maximal à `velocity` projets / s).
+        // `bend` / `ripple` : px sur une maquette de 1440 px ; `fabric` : vague
+        // dans l'image, en largeur de carte. 0 pour désactiver.
+        scroll: { velocity: 4, bend: 28, ripple: 6, fabric: 0.008, smoothing: 6, bendSmoothing: 5 },
     },
 
     // Voiles posés sur les images (rgb 0..1 + opacité) — identiques au CSS
     overlay: {
         base: { r: 0, g: 0, b: 0, a: 0.2 }, // #00000033
+        // Carrousel : la carte du centre a un voile noir de 30 %, qui passe à
+        // #232323 à 80 % (avec le gris) quand elle s'éloigne d'un cran
+        center: { r: 0, g: 0, b: 0, a: 0.3 },
         inactive: { r: 35 / 255, g: 35 / 255, b: 35 / 255, a: 0.8 }, // #232323CC
     },
 };
@@ -90,6 +98,7 @@ const { carousel: CAROUSEL, overlay: OVERLAY, slider: SLIDER, zoom: ZOOM, text: 
 
 gsap.registerPlugin(SplitText);
 const DEG2RAD = Math.PI / 180;
+const lerp = (a, b, k) => a + (b - a) * k;
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /**
@@ -177,6 +186,11 @@ class HomeSlider {
         this.stage = null;
         this.glReady = false;
         this.glActive = false;
+        this._handoffWave = 0;
+        // Résolue quand les images sont dessinées en WebGL (ou que c'est impossible)
+        this._glSettled = new Promise((resolve) => {
+            this._settleGL = resolve;
+        });
 
         // Timelines en cours
         this.progressTween = null;
@@ -184,8 +198,8 @@ class HomeSlider {
         this._toggleTl = null;
         this._infoTl = null;
 
-        // Compteur "01 / 12" : un emplacement par chiffre, qui défile quand le chiffre change
-        this._counterSlots = [];
+        // Compteur "01 / 12" : le numéro courant disparaît puis réapparaît sur place
+        this._counterCurrent = null;
         this._counterIndex = -1;
 
         // Moteur du carrousel
@@ -205,6 +219,7 @@ class HomeSlider {
         // Molette en mode slider, glisser, ouverture d'un projet au clic
         this._wheelAccum = 0;
         this._wheelLock = false;
+        this._wheelLockedUntil = 0;
         this._sliderWheelTimeout = 0;
         this._drag = null;
         this._pendingOpen = false;
@@ -214,11 +229,24 @@ class HomeSlider {
         this._zoomIncoming = null;
         this._titleSplit = null;
 
-        // Barre de progression : 'fill' (remplissage), 'complete' (fin du
-        // remplissage après un clic), 'retract' (repli vers la droite)
+        // Barre de progression : segment visible de `a` à `b` (0 → 1, en
+        // largeur de la ligne). Phases : 'fill' (remplissage), 'complete' (fin
+        // du remplissage après un clic), 'retract' (le bout gauche rattrape le
+        // droit), 'list' (carrousel : la barre est vide et ne bouge plus)
+        this._bar = { a: 0, b: 0 };
         this._barPhase = 'fill';
         this._barExitTl = null;
         this._leaveWave = 0; // force de la vague en quittant la home (voir prepareLeave)
+
+        // Vague (WebGL) : `_pulse` = vague d'un changement d'échelle (passage
+        // carrousel, loader, ouverture d'un projet) ; `_scrollFx` / `_bendFx` =
+        // vitesse lissée du défilement du carrousel (0 → 1, et -1 → 1 signée)
+        this._pulse = null;
+        this._scrollFx = 0;
+        this._bendFx = 0;
+        this._flowDir = 0;
+        // Carrousel : 0 = cartes voisines hors de l'écran, 1 = à leur place
+        this._listE = 1;
 
         this._abort = new AbortController();
         this._tick = this._tick.bind(this);
@@ -261,10 +289,19 @@ class HomeSlider {
         }
     }
 
-    /** Démarre le défilement automatique (après l'animation d'entrée de la page). */
-    start() {
+    /**
+     * Démarre le défilement automatique (après l'animation d'entrée de la page).
+     * @param {{ retractBar?: boolean }} [options] - retractBar : la barre est
+     *        pleine (retour d'une page projet) ; elle se replie d'abord
+     */
+    start({ retractBar = false } = {}) {
         if (this.destroyed || this.leaving) return;
-        if (this.mode === 'slider' && !this.isAnimating) this.startAutoSlide();
+        if (this.mode !== 'slider' || this.isAnimating) return;
+        if (retractBar && this.progressBar) {
+            this._barPhase = 'retract';
+            this._exitProgressBar();
+        }
+        this.startAutoSlide();
     }
 
     _parseProjects() {
@@ -314,15 +351,10 @@ class HomeSlider {
         const stage = SLIDER_CONFIG.webgl ? getStage() : null;
         if (!stage) return;
 
+        // Le canvas n'est repris qu'une fois les textures prêtes (voir
+        // _enableGLWhenIdle) : jusque-là, la page quittée continue de dessiner
+        // ses images, avec leur vague
         this.stage = stage;
-        stage.mount(this.wrapper, this);
-        stage.setEffect(prefersReducedMotion() ? 'fade' : SLIDER_CONFIG.transition.effect);
-        stage.onContextLost = () => this._disableGL();
-        stage.waveSpeed = SLIDER_CONFIG.wave.speed;
-        stage.waveBoost = SLIDER_CONFIG.wave.boost;
-        stage.flowBend = CAROUSEL.flow.bend;
-        stage.flowWave = CAROUSEL.flow.wave;
-        stage.flowSplit = CAROUSEL.flow.split;
 
         const loads = this.items.map((item) => {
             const plane = stage.addPlane(item.slide);
@@ -339,28 +371,66 @@ class HomeSlider {
                 this.glReady = true;
                 this._enableGLWhenIdle();
             })
-            .catch((error) => console.warn('[home-slider] WebGL désactivé :', error));
+            .catch((error) => {
+                console.warn('[home-slider] WebGL désactivé :', error);
+                this._settleGL();
+            });
+    }
+
+    /**
+     * Attend que les images soient dessinées en WebGL (au plus `timeout` ms).
+     * @returns {Promise<boolean>} true si le WebGL est actif
+     */
+    async whenGLReady(timeout = 800) {
+        if (!this.stage) return false;
+        await Promise.race([this._glSettled, new Promise((resolve) => setTimeout(resolve, timeout))]);
+        return this.glActive;
+    }
+
+    /** Reprend le canvas partagé (la page quittée repasse sur ses <img>). */
+    _mountStage() {
+        const stage = this.stage;
+        if (stage.owner === this && stage.mounted) return;
+        const ours = new Set(this.items.map((item) => item.plane).filter(Boolean));
+        // Vague de la page quittée, qui dessinait jusqu'ici : la home la reprend sans saut
+        const previous = stage.mounted && stage.canvas.isConnected ? stage.planes.filter((plane) => !ours.has(plane) && plane.enabled) : [];
+        this._handoffWave = previous.reduce((max, plane) => Math.max(max, plane.wave), 0);
+
+        stage.mount(this.wrapper, this);
+        stage.setEffect(prefersReducedMotion() ? 'fade' : SLIDER_CONFIG.transition.effect);
+        stage.onContextLost = () => this._disableGL();
+        stage.waveSpeed = SLIDER_CONFIG.wave.speed;
+        stage.waveBoost = SLIDER_CONFIG.wave.boost;
+        // Plans retirés si la page quittée a démonté le canvas entre-temps
+        ours.forEach((plane) => {
+            if (!stage.planes.includes(plane)) stage.planes.push(plane);
+        });
     }
 
     /** Le passage DOM → WebGL se fait hors d'un balayage DOM, pour être invisible. */
     _enableGLWhenIdle() {
         if (!this.glReady || this.glActive || this.destroyed || this._released || this._slideTl) return;
 
+        this._mountStage();
         this.glActive = true;
         this._syncPlanes();
-        // Les <img> sont immobiles : la vague part de zéro et s'installe en
-        // douceur, sinon l'image saute au passage DOM → WebGL
+        // La vague part de celle de l'image affichée jusqu'ici (0 pour des <img>
+        // immobiles, celle de la page quittée sinon) et s'installe en douceur
         const wave = this._waveAmount();
-        if (wave > 0) {
+        const from = Math.min(this._handoffWave, wave);
+        if (wave > from) {
             this.items.forEach((item) => {
                 if (!item.plane) return;
-                item.plane.wave = 0;
+                item.plane.wave = from;
                 gsap.to(item.plane, { wave, duration: SLIDER_CONFIG.wave.fadeIn, ease: 'power1.inOut', overwrite: 'auto' });
             });
         }
+        if (this.wrapper.classList.contains('carousel-mode')) this._renderCarousel(true);
+        this._applyFx();
         // Première image dessinée avant de masquer les <img>
         this.stage.render(gsap.ticker.time, true);
         this.wrapper.classList.add('is-gl');
+        this._settleGL();
     }
 
     /**
@@ -378,6 +448,7 @@ class HomeSlider {
     }
 
     _disableGL() {
+        this._settleGL();
         this.glActive = false;
         this.glReady = false;
         this.wrapper.classList.remove('is-gl');
@@ -401,7 +472,10 @@ class HomeSlider {
             if (!plane) return;
 
             const active = index === this.currentIndex;
-            gsap.killTweensOf(plane.dim);
+            // En quittant la home, le voile de l'image active est animé par la
+            // transition (voir dimActive) : il ne doit pas revenir d'un coup
+            const keepDim = active && this.leaving;
+            if (!keepDim) gsap.killTweensOf(plane.dim);
             gsap.killTweensOf(plane, 'gray');
 
             plane.enabled = carousel || active;
@@ -409,12 +483,60 @@ class HomeSlider {
             plane.nextTexture = null;
             plane.gray = carousel && !active ? 1 : 0;
             plane.wave = this._waveAmount();
-            Object.assign(plane.dim, carousel && !active ? OVERLAY.inactive : OVERLAY.base);
+            if (!keepDim) Object.assign(plane.dim, carousel && !active ? OVERLAY.inactive : OVERLAY.base);
         });
     }
 
+    /**
+     * Vague, plis et décalage rouge / bleu des plans, à chaque frame : la vague
+     * d'un changement d'échelle en cours et celle du défilement du carrousel.
+     */
+    _applyFx() {
+        const pulse = this._pulse?.values;
+        const { scroll } = CAROUSEL;
+        const fabric = Math.max(pulse?.fabric || 0, scroll.fabric * this._scrollFx);
+        const split = pulse?.split || 0;
+        const boost = Math.max(pulse?.boost || 0, this._scrollFx);
+        const bend = protoPx(scroll.bend) * this._bendFx;
+        const ripple = protoPx(scroll.ripple) * this._scrollFx;
+        this.items.forEach(({ plane }) => {
+            if (!plane) return;
+            plane.fabric = fabric;
+            plane.split = split;
+            plane.waveBoost = boost;
+            plane.bend = bend;
+            plane.ripple = ripple;
+            if (this._flowDir) plane.direction = this._flowDir;
+        });
+    }
+
+    /**
+     * Vague sur les images pendant un changement d'échelle (voir webgl/fabric.js).
+     * @param {number} duration - durée du mouvement (s)
+     * @param {{ followThrough?: boolean }} [options] - false : la vague est nulle à la fin
+     */
+    pulse(duration, options) {
+        this._pulse?.kill();
+        this._pulse = fabricPulse(duration, options);
+        return this._pulse;
+    }
+
+    /**
+     * Reprend une vague lancée ailleurs (loader, ouverture d'un projet) : ses
+     * valeurs s'appliquent aux images de la home tant qu'elle dure.
+     * @param {{ values: { fabric: number, split: number, boost: number } }} pulse
+     */
+    adoptPulse(pulse) {
+        if (pulse === this._pulse) return;
+        this._pulse?.kill?.();
+        this._pulse = pulse ? { values: pulse.values, kill() {} } : null;
+    }
+
     _tick(time, deltaMs) {
-        if (this.carouselRunning) this._updateCarousel(Math.min(deltaMs, 100) / 1000);
+        const dt = Math.min(deltaMs, 100) / 1000;
+        if (this.carouselRunning) this._updateCarousel(dt);
+        else if (this._scrollFx || this._bendFx) this._decayScrollFx(dt);
+        if (this.glActive) this._applyFx();
         // Pendant une transition vers une page projet, celle-ci a repris le canvas
         // et le dessine (plans de la home compris)
         if (this.glActive && this.stage.owner === this) this.stage.render(time);
@@ -600,20 +722,21 @@ class HomeSlider {
             this._barExitTl?.kill();
             this._barExitTl = null;
             this._barPhase = 'fill';
+            this._setBar(0, 0);
         }
 
-        this.progressTween = gsap.fromTo(
-            this.progressBar,
-            { scaleX: 0, transformOrigin: 'left center' },
-            {
-                scaleX: 1,
-                duration: SLIDER_CONFIG.autoSlideDelay,
-                ease: 'none',
-                delay: wait,
-                immediateRender: !wait,
-                onComplete: next,
-            }
-        );
+        this.progressTween = gsap.to(this._bar, {
+            b: 1,
+            duration: SLIDER_CONFIG.autoSlideDelay,
+            ease: 'none',
+            delay: wait,
+            onStart: () => {
+                this._barPhase = 'fill';
+                this._bar.a = 0;
+            },
+            onUpdate: () => this._renderBar(),
+            onComplete: next,
+        });
     }
 
     stopAutoSlide(resetVisually = true) {
@@ -621,12 +744,35 @@ class HomeSlider {
         this.progressTween = null;
         this._barExitTl?.kill();
         this._barExitTl = null;
-        this._barPhase = 'fill';
+        gsap.killTweensOf(this._bar);
+        if (this._barPhase !== 'list') this._barPhase = 'fill';
+        if (resetVisually) this._setBar(0, 0);
+    }
 
-        if (this.progressBar) {
-            gsap.killTweensOf(this.progressBar);
-            if (resetVisually) gsap.set(this.progressBar, { scaleX: 0, transformOrigin: 'left center' });
-        }
+    /** Segment visible de la barre de progression (0 → 1). */
+    _setBar(a, b) {
+        this._bar.a = a;
+        this._bar.b = b;
+        this._renderBar();
+    }
+
+    _renderBar() {
+        if (!this.progressBar) return;
+        const { a, b } = this._bar;
+        gsap.set(this.progressBar, { xPercent: a * 100, scaleX: Math.max(0, b - a), transformOrigin: 'left center' });
+    }
+
+    /** La barre file jusqu'au bout (départ vers une page projet). */
+    fillBar(duration = 0.4) {
+        this.stopAutoSlide(false);
+        this._barPhase = 'project';
+        return gsap.to(this._bar, { a: 0, b: 1, duration, ease: 'power2.out', onUpdate: () => this._renderBar() });
+    }
+
+    /** Barre pleine, sans animation (retour d'une page projet : elle se repliera). */
+    setBarFull() {
+        this.stopAutoSlide(false);
+        this._setBar(0, 1);
     }
 
     /**
@@ -642,28 +788,26 @@ class HomeSlider {
         if (this._barPhase === 'complete' && this._barExitTl?.isActive()) return;
 
         this._barExitTl?.kill();
-        gsap.killTweensOf(this.progressBar);
+        gsap.killTweensOf(this._bar);
         const { complete, completeEase, retract, retractEase } = SLIDER_CONFIG.progress;
         const tl = gsap.timeline({
             onComplete: () => {
                 this._barPhase = 'fill';
+                this._setBar(0, 0);
             },
         });
         this._barExitTl = tl;
 
-        const filling = this._barPhase !== 'retract';
-        const remaining = 1 - gsap.getProperty(this.progressBar, 'scaleX');
-        if (filling && remaining > 0.001) {
+        const filling = this._barPhase === 'fill';
+        if (filling && 1 - this._bar.b > 0.001) {
             this._barPhase = 'complete';
-            tl.to(this.progressBar, { scaleX: 1, duration: complete, ease: completeEase });
+            tl.to(this._bar, { b: 1, duration: complete, ease: completeEase, onUpdate: () => this._renderBar() });
         }
         tl.add(() => {
             this._barPhase = 'retract';
         });
-        // Repli : l'extrémité gauche rattrape la droite (la barre est pleine
-        // ou déjà ancrée à droite : changer l'origine ne la fait pas bouger)
-        tl.set(this.progressBar, { transformOrigin: 'right center' });
-        tl.to(this.progressBar, { scaleX: 0, duration: retract, ease: retractEase });
+        // Repli : l'extrémité gauche rattrape la droite
+        tl.to(this._bar, { a: () => this._bar.b, duration: retract, ease: retractEase, onUpdate: () => this._renderBar() });
     }
 
     // ==========================================
@@ -681,28 +825,39 @@ class HomeSlider {
     }
 
     /**
-     * Slider → Carrousel (une seule timeline) :
-     * le slide actif rétrécit au centre pendant que les autres glissent à leur place.
+     * Slider → Carrousel (prototype) : l'image plein écran se réduit en carte
+     * au centre, avec la vague tissu ; les autres projets arrivent depuis les
+     * bords de l'écran en apparaissant. La barre suit ensuite la position dans
+     * la liste, et les liens About / Contact s'effacent.
      */
     _toCarousel() {
         this.isAnimating = true;
-        this.stopAutoSlide(true);
+        this.stopAutoSlide(false);
+        this._barPhase = 'list';
+        // La barre se replie puis reste vide tant que le carrousel est ouvert
+        gsap.to(this._bar, { a: this._bar.b, duration: 0.6, ease: 'power2.inOut', onUpdate: () => this._renderBar() });
         this._measureCarousel();
 
         const index = this.currentIndex;
         const active = this.items[index];
         this.carouselProgress = this.carouselTarget = -index * this.spacing;
+        const { duration, ease } = CAROUSEL.toggle;
 
         // Tous les slides passent en mise en page carrousel ; le slide actif
         // reste épinglé plein écran par des styles inline, le temps de rétrécir.
         this.wrapper.classList.add('carousel-mode');
         this._pin(active.slide, '100%', '100%');
-        this._markActive(index, true);
+        this._markActive(index);
         this.items.forEach((item) => {
             gsap.set([item.mask, item.img], { xPercent: 0 });
             if (item.plane) item.plane.enabled = true;
-            if (item !== active) this._setZoom(item, 1);
+            if (item !== active) {
+                this._setZoom(item, 1);
+                gsap.set(item.slide, { xPercent: -50, yPercent: -50 });
+            }
         });
+        this._listE = 0;
+        this._renderCarousel(true);
 
         const tl = gsap.timeline({
             onComplete: () => {
@@ -711,102 +866,93 @@ class HomeSlider {
                 this.isAnimating = false;
                 this.mode = 'carousel';
                 this._save();
-                this._setToggleLabel('close');
                 this._startCarousel();
             },
         });
         this._toggleTl = tl;
 
-        tl.to(this.navLinks, { y: -20, autoAlpha: 0, duration: 0.4, ease: 'power2.inOut' }, 0);
-        tl.to(active.slide, { width: this.itemWidth, height: this.itemHeight, duration: 0.8, ease: 'power3.inOut' }, 0);
+        tl.to(this, { _listE: 1, duration, ease, onUpdate: () => this._renderCarousel(true) }, 0);
+        tl.to(active.slide, { width: this.itemWidth, height: this.itemHeight, duration, ease }, 0);
         // Le carrousel montre les images au cadrage exact
-        tl.add(this._zoomTo(active, 1, { duration: 0.8, ease: 'power3.inOut' }), 0);
+        tl.add(this._zoomTo(active, 1, { duration, ease }), 0);
+        tl.to(this.navLinks, { autoAlpha: 0, duration: 0.6, ease: 'power2.inOut' }, 0);
         this.items.forEach((item) => {
             if (item.plane) item.plane.wave = this._waveAmount();
         });
-
-        // Les voisins entrent en cascade, du plus proche au plus éloigné
-        const reach = window.innerWidth / 2 + this.itemWidth;
-        this.items
-            .map((item, i) => ({ item, pos: this._positionOf(i) }))
-            .filter(({ item }) => item !== active)
-            .sort((a, b) => Math.abs(a.pos) - Math.abs(b.pos))
-            .forEach(({ item, pos }, rank) => {
-                const opacity = this._opacityAt(pos);
-                item.opacity = opacity;
-
-                if (Math.abs(pos) > reach) {
-                    gsap.set(item.slide, { xPercent: -50, yPercent: -50, x: pos, opacity });
-                    return;
-                }
-
-                const offset = pos >= 0 ? CAROUSEL.enterOffset : -CAROUSEL.enterOffset;
-                gsap.set(item.slide, { xPercent: -50, yPercent: -50, x: pos + offset, opacity: 0 });
-                tl.to(item.slide, { x: pos, opacity, duration: 0.7, ease: 'power3.out' }, 0.35 + rank * 0.04);
-            });
+        this.pulse(duration);
+        this._setToggleLabel('close', true);
     }
 
     /**
-     * Carrousel → Slider : les voisins s'effacent, le slide actif reprend
-     * tout l'écran, puis les liens de navigation reviennent.
+     * Carrousel → Slider : la carte du centre reprend tout l'écran pendant que
+     * les autres repartent vers les bords, puis le défilement automatique
+     * reprend (la barre se replie d'abord).
      */
     _toSlider() {
         this.isAnimating = true;
+        const { duration } = CAROUSEL.toggle;
 
-        const tl = this._buildCarouselExit({ expandDuration: 0.8 });
+        const tl = this._buildCarouselExit({ duration });
         this._toggleTl = tl;
-        const active = this.activeItem;
-        const rest = this._zoomRest();
-
-        // L'image reprend son léger zoom en même temps qu'elle s'agrandit
-        tl.add(this._zoomTo(active, rest, { duration: 0.8, ease: 'power3.inOut' }), 0.3);
-        tl.to(this.navLinks, { y: 0, autoAlpha: 1, duration: 0.4, ease: 'power2.out' }, '-=0.35');
+        tl.to(this.navLinks, { autoAlpha: 1, duration: 0.6, ease: 'power2.inOut' }, 0);
+        this._setToggleLabel('open', true);
+        // La barre se replie depuis là où elle en était ; le remplissage reprendra ensuite
+        this._exitProgressBar();
         tl.add(() => {
-            this.items.forEach((item) => item !== active && this._setZoom(item, rest));
+            const rest = this._zoomRest();
+            this.items.forEach((item) => item !== this.activeItem && this._setZoom(item, rest));
             this._finishCarouselExit();
             this._toggleTl = null;
             this.isAnimating = false;
             this.mode = 'slider';
             this._save();
-            this._setToggleLabel('open');
             this.startAutoSlide();
         });
     }
 
     /**
-     * Sortie du carrousel, partagée par la bascule et les transitions de page.
-     * @param {{ expand?: boolean, expandDuration?: number }} options
-     *        expand: false laisse le slide actif épinglé à sa taille carrousel
+     * Sortie du carrousel, partagée par la bascule et les transitions de page :
+     * le projet visé passe au centre et reprend tout l'écran, les autres cartes
+     * repartent vers les bords en s'effaçant, avec la vague tissu.
+     * @param {{ duration?: number, zoom?: number }} options
+     *        zoom : agrandissement final de l'image (par défaut celui du slider)
      */
-    _buildCarouselExit({ expand = true, expandDuration = 0.8 } = {}) {
+    _buildCarouselExit({ duration = CAROUSEL.toggle.duration, zoom = this._zoomRest() } = {}) {
         this._stopCarousel();
+        const { ease, push } = CAROUSEL.toggle;
 
-        // Si on quitte en plein défilement, le slide le plus proche du centre gagne
-        const index = this._closestIndex();
+        // Si on quitte en plein défilement, le projet visé gagne
+        const index = this._targetIndex();
         if (index !== this.currentIndex) {
             this.currentIndex = index;
             this._setInfo(index, true);
             this._save();
         }
         this._markActive(index);
+        if (this._barPhase === 'list') this._barPhase = 'retract';
 
         const active = this.items[index];
         const activeX = gsap.getProperty(active.slide, 'x');
         const tl = gsap.timeline();
+        const reach = window.innerWidth * push;
 
         this.items.forEach((item) => {
             if (item === active) return;
             const x = gsap.getProperty(item.slide, 'x');
-            const offset = x >= activeX ? CAROUSEL.enterOffset : -CAROUSEL.enterOffset;
-            tl.to(item.slide, { x: x + offset, opacity: 0, duration: 0.4, ease: 'power2.in' }, 0);
+            const side = x >= activeX ? 1 : -1;
+            tl.to(item.slide, { x: x + side * reach, opacity: 0, duration, ease }, 0);
         });
 
-        tl.to(active.slide, { x: 0, duration: 0.3, ease: 'power2.out' }, 0);
-        tl.add(() => this._pin(active.slide, this.itemWidth, this.itemHeight), 0.3);
-
-        if (expand) {
-            tl.to(active.slide, { width: '100%', height: '100%', duration: expandDuration, ease: 'power3.inOut' }, 0.3);
+        // La carte du centre garde sa position du moment, puis se recentre en grandissant
+        this._pin(active.slide, this.itemWidth, this.itemHeight);
+        gsap.set(active.slide, { x: activeX });
+        tl.to(active.slide, { x: 0, width: '100%', height: '100%', duration, ease }, 0);
+        tl.add(this._zoomTo(active, zoom, { duration, ease }), 0);
+        if (active.plane) {
+            tl.to(active.plane.dim, { ...OVERLAY.base, duration, ease }, 0);
+            tl.to(active.plane, { gray: 0, duration, ease }, 0);
         }
+        this.pulse(duration);
 
         return tl;
     }
@@ -814,6 +960,7 @@ class HomeSlider {
     /** Retour à la mise en page slider une fois le slide actif plein écran. */
     _finishCarouselExit() {
         this._pinned = false;
+        this._listE = 1;
         this.wrapper.classList.remove('carousel-mode');
         this.items.forEach((item) => {
             gsap.killTweensOf(item.slide);
@@ -854,6 +1001,30 @@ class HomeSlider {
         gsap.set(slide, { xPercent: -50, yPercent: -50, x: 0 });
     }
 
+    /**
+     * Retour d'une page projet vers le carrousel (inverse de la sortie) : la
+     * carte du centre est déjà en place, ses voisines arrivent depuis les bords
+     * en apparaissant et elle prend son voile de carrousel.
+     * @returns {gsap.core.Tween|null}
+     */
+    revealCarousel({ duration = CAROUSEL.toggle.toProject, ease = CAROUSEL.toggle.ease } = {}) {
+        const active = this.activeItem;
+        if (this.mode !== 'carousel' || !active || this.destroyed) return null;
+        this._pin(active.slide, this.itemWidth, this.itemHeight);
+        this._listE = 0;
+        this._renderCarousel(true);
+        return gsap.to(this, {
+            _listE: 1,
+            duration,
+            ease,
+            onUpdate: () => this._renderCarousel(true),
+            onComplete: () => {
+                this._unpin(active.slide);
+                this._renderCarousel(true);
+            },
+        });
+    }
+
     /** Restaure le mode carrousel sans animation (état sauvegardé en session). */
     _enterCarouselInstant() {
         this.stopAutoSlide(true);
@@ -864,11 +1035,13 @@ class HomeSlider {
             gsap.set([item.mask, item.img], { xPercent: 0 });
             gsap.set(item.slide, { xPercent: -50, yPercent: -50 });
         });
-        gsap.set(this.navLinks, { y: -20, autoAlpha: 0 });
+        gsap.set(this.navLinks, { autoAlpha: 0 });
         this._setToggleLabel('close');
+        this._barPhase = 'list';
+        this._setBar(0, 0);
 
         this.carouselProgress = this.carouselTarget = -this.currentIndex * this.spacing;
-        this._markActive(this.currentIndex, true);
+        this._markActive(this.currentIndex);
         this._syncPlanes();
         this._startCarousel();
     }
@@ -883,12 +1056,43 @@ class HomeSlider {
         this._setToggleLabel(this.mode === 'carousel' ? 'close' : 'open');
     }
 
-    /** Libellé du bouton "Tous les projets" / "Fermer", dans la langue de la page. */
-    _setToggleLabel(state) {
+    /**
+     * Libellé du bouton "Tous les projets" / "Fermer", dans la langue de la page.
+     * animate : l'ancien libellé sort vers le haut, le nouveau entre par le bas.
+     */
+    _setToggleLabel(state, animate = false) {
         if (!this.toggleLabel) return;
         const button = this.toggleLabel.closest('[data-label-open]');
         const text = state === 'close' ? button?.dataset.labelClose : button?.dataset.labelOpen;
-        if (text) this.toggleLabel.textContent = text;
+        if (!text) return;
+
+        // Le texte est dans un span intérieur, qui glisse dans le libellé (masque)
+        let inner = this.toggleLabel.querySelector('.all-projects-label__text');
+        if (!inner) {
+            inner = document.createElement('span');
+            inner.className = 'all-projects-label__text';
+            inner.textContent = this.toggleLabel.textContent;
+            this.toggleLabel.replaceChildren(inner);
+        }
+
+        gsap.killTweensOf(inner);
+        if (!animate || prefersReducedMotion()) {
+            inner.textContent = text;
+            gsap.set(inner, { clearProps: 'transform,opacity' });
+            return;
+        }
+
+        const { duration, ease } = TEXT;
+        gsap.to(inner, {
+            yPercent: -100,
+            opacity: 0,
+            duration,
+            ease,
+            onComplete: () => {
+                inner.textContent = text;
+                gsap.fromTo(inner, { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration, ease });
+            },
+        });
     }
 
     // ==========================================
@@ -949,10 +1153,7 @@ class HomeSlider {
         this.section?.classList.remove('is-dragging');
         window.clearTimeout(this._wheelTimeout);
         this._lastCarouselProgress = null;
-        if (this.stage) {
-            this.stage.skew = 0;
-            this.stage.flow = 0;
-        }
+        if (this.stage) this.stage.skew = 0;
     }
 
     /** Déplacement de molette en px, horizontal ou vertical (le plus grand des deux). */
@@ -978,20 +1179,21 @@ class HomeSlider {
             this._wheeling = true;
             this._wheelStart = this.carouselTarget;
         }
-        this.carouselTarget -= delta * CAROUSEL.wheelSpeed;
+        this.carouselTarget -= (delta * this.spacing) / CAROUSEL.wheelPerSlide;
 
         // Fin du geste (inertie du trackpad comprise) : on s'aligne sur un slide
         window.clearTimeout(this._wheelTimeout);
-        this._wheelTimeout = window.setTimeout(() => this._snapCarousel(), 120);
+        this._wheelTimeout = window.setTimeout(() => this._snapCarousel(), CAROUSEL.snapDelay);
     }
 
     /**
-     * Mode slider : un geste de molette ou de trackpad = un changement de slide.
-     * Le geste (inertie du trackpad comprise) reste verrouillé tant que des
-     * événements arrivent, pour ne pas enchaîner plusieurs slides d'un coup.
+     * Mode slider : il faut un geste franc (`wheelThreshold` px d'affilée) pour
+     * changer de slide. Ensuite c'est verrouillé jusqu'à la fin de la transition
+     * ET jusqu'à ce que la molette (ou l'inertie du trackpad) se soit arrêtée,
+     * pour ne jamais sauter deux slides d'un coup.
      */
     _onSliderWheel(event) {
-        if (this.leaving || this.destroyed || this.isAnimating) {
+        if (this.leaving || this.destroyed) {
             this._wheelAccum = 0;
             return;
         }
@@ -1001,14 +1203,15 @@ class HomeSlider {
         this._sliderWheelTimeout = window.setTimeout(() => {
             this._wheelLock = false;
             this._wheelAccum = 0;
-        }, 200);
+        }, SLIDER.wheelIdle);
 
-        if (this._wheelLock) return;
+        if (this._wheelLock || this.isAnimating || performance.now() < this._wheelLockedUntil) return;
 
         this._wheelAccum += this._wheelDelta(event);
         if (Math.abs(this._wheelAccum) < SLIDER.wheelThreshold) return;
 
         this._wheelLock = true;
+        this._wheelLockedUntil = performance.now() + SLIDER.wheelLock * 1000;
         this.navigate(this._wheelAccum > 0 ? 'next' : 'prev');
         this._wheelAccum = 0;
     }
@@ -1148,24 +1351,11 @@ class HomeSlider {
         this.discoverBtn.click();
     }
 
+    /** Fin d'un geste : on s'aligne sur le projet le plus proche de la cible. */
     _snapCarousel() {
         if (!this._wheeling) return;
         this._wheeling = false;
-
-        const start = Math.round(this._wheelStart / this.spacing);
-        const raw = this.carouselTarget / this.spacing;
-        const moved = raw - start;
-
-        let snapped;
-        if (Math.abs(moved) < CAROUSEL.snapThreshold) {
-            snapped = start; // geste trop court : retour au slide de départ
-        } else if (Math.abs(moved) < 1) {
-            snapped = start + Math.sign(moved); // un petit geste suffit pour avancer d'un slide
-        } else {
-            snapped = Math.round(raw);
-        }
-
-        this.carouselTarget = snapped * this.spacing;
+        this.carouselTarget = Math.round(this.carouselTarget / this.spacing) * this.spacing;
     }
 
     _carouselStep(direction) {
@@ -1214,7 +1404,7 @@ class HomeSlider {
         this._lastCarouselProgress = this.carouselProgress;
 
         this._renderCarousel();
-        this._updateFlow(moved, dt);
+        this._updateScrollFx(moved, dt);
 
         if (this.stage && CAROUSEL.skew) {
             const degrees = gsap.utils.clamp(-CAROUSEL.maxSkew, CAROUSEL.maxSkew, diff * CAROUSEL.skew);
@@ -1239,45 +1429,79 @@ class HomeSlider {
     }
 
     /**
-     * Vitesse du défilement → ondulation des images (stage.flow, plane.vert).
+     * Vitesse du défilement → pli des cartes, plis sur leurs bords et vague
+     * dans l'image (voir _applyFx), lissés pour monter et retomber sans à-coup.
      * @param {number} moved - déplacement des images depuis la frame précédente (px)
      */
-    _updateFlow(moved, dt) {
-        if (!this.stage || !dt) return;
-        const { speed, damping } = CAROUSEL.flow;
-        const target = prefersReducedMotion() ? 0 : gsap.utils.clamp(-1, 1, moved / dt / speed);
-        const flow = this.stage.flow + (target - this.stage.flow) * (1 - Math.exp(-damping * dt));
-        this.stage.flow = Math.abs(flow) < 0.002 && target === 0 ? 0 : flow;
+    _updateScrollFx(moved, dt) {
+        if (!dt || !this.spacing) return;
+        const { velocity, smoothing, bendSmoothing } = CAROUSEL.scroll;
+        // Vitesse en projets / s, positive quand la liste avance (les cartes vont vers la gauche)
+        const speed = prefersReducedMotion() ? 0 : -moved / this.spacing / dt;
+        this._scrollFx = lerp(this._scrollFx, Math.min(Math.abs(speed) / velocity, 1), 1 - Math.exp(-dt * smoothing));
+        this._bendFx = lerp(this._bendFx, gsap.utils.clamp(-1, 1, -speed / velocity), 1 - Math.exp(-dt * bendSmoothing));
+        if (Math.abs(speed) > 0.01) this._flowDir = Math.sign(speed);
+        if (this._scrollFx < 0.0005 && Math.abs(this._bendFx) < 0.0005) this._scrollFx = this._bendFx = 0;
+    }
+
+    /** Hors du carrousel, le pli et la vague du défilement retombent. */
+    _decayScrollFx(dt) {
+        const { smoothing, bendSmoothing } = CAROUSEL.scroll;
+        this._scrollFx = lerp(this._scrollFx, 0, 1 - Math.exp(-dt * smoothing));
+        this._bendFx = lerp(this._bendFx, 0, 1 - Math.exp(-dt * bendSmoothing));
+        if (this._scrollFx < 0.0005 && Math.abs(this._bendFx) < 0.0005) this._scrollFx = this._bendFx = 0;
     }
 
     _renderCarousel(force = false) {
         if (!force && this._renderedProgress === this.carouselProgress) return;
         this._renderedProgress = this.carouselProgress;
 
+        const e = this._listE;
+        const reach = window.innerWidth * CAROUSEL.toggle.push;
+        const active = this.activeItem;
+
         this.items.forEach((item, i) => {
             const position = this._positionOf(i);
-            item.setX(position);
+            const pinned = this._pinned && item === active;
 
-            const opacity = this._opacityAt(position);
-            if (opacity !== item.opacity) {
-                item.opacity = opacity;
-                item.slide.style.opacity = opacity;
+            if (!pinned) {
+                // Pendant l'ouverture du carrousel, les cartes arrivent depuis les bords
+                item.setX(position + (1 - e) * reach * (position >= 0 ? 1 : -1));
+                const opacity = this.glActive ? e : e * this._opacityAt(position);
+                if (opacity !== item.opacity) {
+                    item.opacity = opacity;
+                    item.slide.style.opacity = opacity;
+                }
             }
+            if (item.plane && this.glActive) this._applyLook(item, position / this.spacing, pinned ? e : 1);
         });
     }
 
-    /** Met en avant un slide du carrousel (classe CSS + voile / gris du plan). */
-    _markActive(index, immediate = false) {
-        this.items.forEach((item, i) => {
-            const active = i === index;
-            if (item.slide.classList.contains('active') === active && !immediate) return;
-            item.slide.classList.toggle('active', active);
+    /**
+     * Voile et gris d'une carte selon son écart au centre (en crans) : voile
+     * noir de 30 % au centre, #232323 à 80 % et niveaux de gris à un cran.
+     * focus : 0 → 1, part de l'aspect plein écran de la home (voile de 20 %).
+     */
+    _applyLook(item, offset, focus = 1) {
+        const d = Math.min(Math.abs(offset), 1);
+        const { base, center, inactive } = OVERLAY;
+        const dim = item.plane.dim;
+        gsap.killTweensOf(dim);
+        gsap.killTweensOf(item.plane, 'gray');
+        const r = lerp(center.r, inactive.r, d);
+        const g = lerp(center.g, inactive.g, d);
+        const b = lerp(center.b, inactive.b, d);
+        const a = lerp(center.a, inactive.a, d);
+        dim.r = lerp(base.r, r, focus);
+        dim.g = lerp(base.g, g, focus);
+        dim.b = lerp(base.b, b, focus);
+        dim.a = lerp(base.a, a, focus);
+        item.plane.gray = d * focus;
+    }
 
-            if (!item.plane) return;
-            const duration = immediate ? 0 : 0.4;
-            gsap.to(item.plane.dim, { ...(active ? OVERLAY.base : OVERLAY.inactive), duration, ease: 'power1.out', overwrite: true });
-            gsap.to(item.plane, { gray: active ? 0 : 1, duration, ease: 'power1.out', overwrite: 'auto' });
-        });
+    /** Met en avant un slide du carrousel (classe CSS : voile et gris sans WebGL). */
+    _markActive(index) {
+        this.items.forEach((item, i) => item.slide.classList.toggle('active', i === index));
     }
 
     // ==========================================
@@ -1286,16 +1510,15 @@ class HomeSlider {
 
     /**
      * Fige le slider avant de quitter la home : termine vite l'animation en
-     * cours et, en mode carrousel, isole le slide actif.
-     * @param {{ expand?: boolean, keepZoom?: boolean }} options
-     *        expand: false laisse le slide actif à sa taille carrousel (à agrandir
-     *        ensuite avec expandActive())
+     * cours et, en mode carrousel, ramène le projet visé en plein écran.
+     * @param {{ keepZoom?: boolean, keepWave?: boolean, duration?: number }} options
      *        keepZoom: true garde l'agrandissement de l'image (la page suivante le
      *        reprend, voir activeZoom) ; sinon il revient à 1
      *        keepWave: true laisse l'image onduler (la page projet ondule aussi) ;
      *        sinon elle s'immobilise
+     *        duration: durée du retour en plein écran depuis le carrousel (s)
      */
-    async prepareLeave({ expand = true, keepZoom = false, keepWave = false } = {}) {
+    async prepareLeave({ keepZoom = false, keepWave = false, duration = CAROUSEL.toggle.toProject } = {}) {
         if (this.destroyed) return;
         this._leaveWave = keepWave ? 1 : 0;
         this.leaving = true;
@@ -1304,6 +1527,7 @@ class HomeSlider {
         if (this._slideTl) await this._slideTl.timeScale(4);
         if (this._toggleTl) await this._toggleTl.timeScale(3);
 
+        const zoom = keepZoom ? this._zoomRest() : 1;
         // Le zoom revient au cadrage exact, sauf si la page suivante le reprend
         if (this.mode === 'slider' && this.activeItem && !keepZoom) {
             this._zoomTo(this.activeItem, 1, { duration: 0.6, ease: 'power2.inOut' });
@@ -1313,17 +1537,23 @@ class HomeSlider {
         if (plane) gsap.to(plane, { wave: this._waveAmount(), duration: 0.6, ease: 'power2.inOut', overwrite: 'auto' });
 
         if (this.mode === 'carousel' && this.wrapper.classList.contains('carousel-mode')) {
-            await this._buildCarouselExit({ expand, expandDuration: 0.6 });
-            if (expand) this._finishCarouselExit();
+            await this._buildCarouselExit({ duration, zoom });
+            this._finishCarouselExit();
+            // Le plan du slide actif retrouve la vague choisie pour la page suivante
+            if (plane) plane.wave = this._waveAmount();
         }
     }
 
-    /** Agrandit le slide actif épinglé jusqu'au plein écran. */
-    expandActive(duration = 0.6, ease = 'power2.inOut') {
-        if (!this._pinned) return Promise.resolve();
-        return gsap
-            .to(this.activeSlide, { width: '100%', height: '100%', duration, ease })
-            .then(() => this._finishCarouselExit());
+    /**
+     * Applique un agrandissement à l'image active (animation pilotée par une
+     * transition de page, voir project-background.js).
+     */
+    setActiveZoom(value) {
+        const item = this.activeItem;
+        if (!item || this.destroyed) return;
+        gsap.killTweensOf(item.zoom);
+        item.zoom.value = value;
+        this._applyZoom(item);
     }
 
     /** Assombrit (ou éclaircit) le voile du slide actif. */
@@ -1405,9 +1635,9 @@ class HomeSlider {
     }
 
     /**
-     * Compteur : le numéro courant devient une suite d'emplacements (un par
-     * chiffre, masqués en hauteur) suivie du total, qui ne bouge pas.
-     * Rendu identique au texte d'origine ("01 / 12").
+     * Compteur : le numéro courant (dans un span, qui disparaît puis réapparaît
+     * au changement) suivi du total, qui ne bouge pas. Rendu identique au
+     * texte d'origine ("01 / 12").
      */
     _buildCounter() {
         if (!this.counterEl) return;
@@ -1415,68 +1645,36 @@ class HomeSlider {
 
         const current = document.createElement('span');
         current.className = 'project-counter__current';
-        this._counterSlots = Array.from(total, () => {
-            const slot = document.createElement('span');
-            slot.className = 'project-counter__slot';
-            slot.append(this._counterDigit(''));
-            current.append(slot);
-            return slot;
-        });
-
+        this._counterCurrent = current;
         this.counterEl.replaceChildren(current, document.createTextNode(` / ${total}`));
         this._counterIndex = -1;
     }
 
-    _counterDigit(char) {
-        const digit = document.createElement('span');
-        digit.className = 'project-counter__digit';
-        digit.textContent = char;
-        return digit;
-    }
-
-    /**
-     * Affiche le numéro d'un slide. Seuls les chiffres qui changent défilent :
-     * vers le haut en avançant, vers le bas en reculant (12 → 01 avance).
-     */
+    /** Affiche le numéro d'un slide : l'ancien s'efface, le nouveau apparaît sur place. */
     _setCounter(index, animate = false) {
-        if (!this._counterSlots.length) return;
+        const current = this._counterCurrent;
+        if (!current) return;
 
-        const total = this.items.length;
         const previous = this._counterIndex;
         this._counterIndex = index;
+        const text = String(index + 1).padStart(2, '0');
 
-        const text = String(index + 1).padStart(this._counterSlots.length, '0');
-        const forward = previous === -1 || (index - previous + total) % total <= total / 2;
-        const shift = forward ? 100 : -100;
-        const roll = animate && previous !== -1 && !prefersReducedMotion();
+        gsap.killTweensOf(current);
+        if (!animate || previous === -1 || prefersReducedMotion()) {
+            current.textContent = text;
+            gsap.set(current, { clearProps: 'opacity' });
+            return;
+        }
 
-        this._counterSlots.forEach((slot, i) => {
-            const char = text[i];
-            // Un défilement déjà en cours se termine net
-            Array.from(slot.children)
-                .slice(0, -1)
-                .forEach((digit) => {
-                    gsap.killTweensOf(digit);
-                    digit.remove();
-                });
-
-            const current = slot.lastElementChild;
-            if (current.textContent === char) return;
-
-            if (!roll) {
-                gsap.killTweensOf(current);
-                gsap.set(current, { clearProps: 'transform' });
-                current.textContent = char;
-                return;
-            }
-
-            const next = this._counterDigit(char);
-            current.setAttribute('aria-hidden', 'true');
-            slot.append(next);
-
-            const { duration, ease } = TEXT;
-            gsap.to(current, { yPercent: -shift, duration, ease, onComplete: () => current.remove() });
-            gsap.fromTo(next, { yPercent: shift }, { yPercent: 0, duration, ease });
+        const { duration, ease } = TEXT;
+        gsap.to(current, {
+            opacity: 0,
+            duration,
+            ease,
+            onComplete: () => {
+                current.textContent = text;
+                gsap.to(current, { opacity: 1, duration, ease });
+            },
         });
     }
 
@@ -1499,7 +1697,9 @@ class HomeSlider {
         this._toggleTl?.kill();
         this._infoTl?.kill();
         this._unsplitTitle();
-        this._counterSlots.forEach((slot) => gsap.killTweensOf(slot.children));
+        if (this._counterCurrent) gsap.killTweensOf(this._counterCurrent);
+        this._pulse?.kill();
+        gsap.killTweensOf(this._bar);
 
         if (this.progressBar) gsap.killTweensOf(this.progressBar);
         gsap.killTweensOf(this.navLinks);

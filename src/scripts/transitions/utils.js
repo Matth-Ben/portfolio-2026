@@ -5,7 +5,8 @@ import { readSliderState, writeSliderState } from '../slider-state.js';
 import { resetScroll } from '../lenis.js';
 import { getProjectOffset, initProjectScroll, stopProjectScroll } from '../project.js';
 import { initHomeSlider, getHomeSlider } from '../home-slider.js';
-import { initProjectBackground, playProjectArrival } from '../project-background.js';
+import { initProjectBackground, playProjectOpen } from '../project-background.js';
+import { PANEL_CONFIG, closePanelInstant, closePanel, isPanelClosed, openPanel, resetPanel } from './panel.js';
 import { hideHomeUI, animateHomeUIIn } from '../home-ui.js';
 import { url } from '../i18n.js';
 
@@ -83,6 +84,9 @@ export async function prepareSidebarPage(container) {
         }
         if (section) gsap.set(section, { autoAlpha: 1 });
     }
+
+    // Image de la bande en WebGL : elle ondule comme celles de la home
+    initProjectBackground(container);
 }
 
 /** Entrée d'une page sidebar : lien, ligne, puis textes. */
@@ -123,14 +127,14 @@ export function outroSidebarPage(container, namespace) {
 }
 
 /** Rétrécit un bloc plein écran (section home, fond projet) jusqu'à la bande. */
-export function shrinkToSidebar(element, namespace, { fixed = false } = {}) {
+export function shrinkToSidebar(element, namespace, { fixed = false, duration = 0.8, ease = 'power3.inOut' } = {}) {
     const { width, height } = getSidebarSize();
     const vars = {
         width,
         height,
         [SIDES[namespace].edge]: `calc(100% - ${width})`,
-        duration: 0.8,
-        ease: 'power3.inOut',
+        duration,
+        ease,
     };
     // Un bloc `fixed inset-0` n'est pas centré par `margin: auto` : on anime `top`
     if (fixed) vars.top = `${(100 - parseFloat(height)) / 2}%`;
@@ -146,7 +150,7 @@ export function shrinkToSidebar(element, namespace, { fixed = false } = {}) {
  * Le bord, lui, est un `calc()` : GSAP le lit correctement tout seul (style
  * calculé), mais pas quand on le lui passe comme valeur de départ.
  */
-export function expandSidebar(container, namespace) {
+export function expandSidebar(container, namespace, { duration = 0.8, ease = 'power3.inOut' } = {}) {
     const { width, height } = getSidebarSize();
     return gsap.fromTo(
         container.querySelector('.transition-section'),
@@ -155,8 +159,8 @@ export function expandSidebar(container, namespace) {
             width: '100%',
             height: '100%',
             [SIDES[namespace].edge]: 0,
-            duration: 0.8,
-            ease: 'power3.inOut',
+            duration,
+            ease,
         }
     );
 }
@@ -167,18 +171,25 @@ export function expandSidebar(container, namespace) {
 
 /**
  * Prépare une page projet avant son affichage.
- * @param {{ panelClosed?: boolean, linksHidden?: boolean, lightOverlay?: boolean }} options
- *        panelClosed  : le panneau de contenu part fermé (il s'ouvrira à l'intro)
+ * @param {{ panelClosed?: boolean, linksHidden?: boolean, lightOverlay?: boolean, zoom?: number }} options
+ *        panelClosed  : le panneau de contenu part fermé, réduit à la ligne (il se
+ *                       déroulera à l'intro)
  *        linksHidden  : les liens de navigation partent masqués
  *        lightOverlay : l'image part avec le voile clair de la page précédente
+ *        zoom         : agrandissement de départ de l'image de fond
  */
-export function prepareProjectPage(container, { panelClosed = false, linksHidden = false, lightOverlay = false } = {}) {
+export function prepareProjectPage(container, { panelClosed = false, linksHidden = false, lightOverlay = false, zoom } = {}) {
     const mainProject = container.querySelector('.mainProject');
     const panel = container.querySelector('.progress-project');
     const background = container.querySelector('.project-bg');
     const overlay = container.querySelector('.project-bg__overlay');
 
-    // Fond WebGL (vague façon tissu) : il reprend le canvas dès maintenant
+    if (zoom !== undefined) {
+        const image = background?.querySelector('.project-bg__mask > img');
+        if (image) gsap.set(image, { scale: zoom });
+    }
+
+    // Fond WebGL (vague façon tissu) : il reprend le canvas dès que son image est prête
     initProjectBackground(container);
 
     // Le slider de la home se cale sur ce projet : au retour, l'image de fond
@@ -190,11 +201,7 @@ export function prepareProjectPage(container, { panelClosed = false, linksHidden
 
     if (mainProject) gsap.set(mainProject, { y: getProjectOffset(container) });
 
-    if (panelClosed && panel) {
-        panel.dataset.openHeight = panel.offsetHeight; // hauteur ouverte, en px
-        panel.dataset.openStyle = panel.style.height; // valeur d'origine du balisage
-        gsap.set(panel, { height: 0 });
-    }
+    if (panelClosed) closePanelInstant(panel);
 
     if (linksHidden) {
         gsap.set(container.querySelectorAll('.transition-link'), { opacity: 0, yPercent: -100 });
@@ -207,29 +214,26 @@ export function prepareProjectPage(container, { panelClosed = false, linksHidden
     if (lightOverlay && overlay) gsap.set(overlay, { backgroundColor: OVERLAY_LIGHT });
 }
 
-/** Entrée d'une page projet : scroll, contenu et éléments masqués à la préparation. */
-export function introProjectPage(container) {
+/**
+ * Entrée d'une page projet (prototype) : l'image grossit avec la vague tissu,
+ * le panneau se déroule depuis la ligne (bord ondulé), "Back" apparaît.
+ * Le scroll n'est actif qu'une fois le panneau ouvert.
+ * @param {{ panelDelay?: number }} options - attente avant la descente du panneau (s)
+ */
+export function introProjectPage(container, { panelDelay = PANEL_CONFIG.delay } = {}) {
     const panel = container.querySelector('.progress-project');
     const tl = gsap.timeline();
 
     resetScroll();
-    playProjectArrival(container);
+    playProjectOpen(container);
 
-    tl.to(container.querySelectorAll('.transition-link'), { opacity: 1, y: 0, yPercent: 0, duration: 0.4, stagger: 0.08, ease: 'power2.out' }, 0);
+    tl.to(container.querySelectorAll('.transition-link'), { opacity: 1, y: 0, yPercent: 0, duration: 0.5, stagger: 0.08, ease: 'power2.inOut' }, 0.2);
     tl.to(container.querySelectorAll('.progress-back'), { scaleX: 1, duration: 0.6, ease: 'power2.out' }, 0);
     tl.to(container.querySelectorAll('.project-bg__overlay'), { backgroundColor: OVERLAY_DARK, duration: 0.6, ease: 'power2.out' }, 0);
 
-    if (panel && panel.dataset.openHeight !== undefined) {
-        const { openHeight, openStyle } = panel.dataset;
-        delete panel.dataset.openHeight;
-        delete panel.dataset.openStyle;
-
-        tl.to(panel, { height: Number(openHeight), duration: 0.7, ease: 'power3.inOut' }, 0);
-        // Le panneau retrouve sa hauteur fluide, puis le scroll se mesure dessus
-        tl.add(() => {
-            panel.style.height = openStyle;
-            initProjectScroll(container);
-        }, 0.7);
+    if (isPanelClosed(panel)) {
+        tl.add(openPanel(panel, { delay: panelDelay }), 0);
+        tl.add(() => initProjectScroll(container));
     } else {
         initProjectScroll(container);
     }
@@ -239,7 +243,9 @@ export function introProjectPage(container) {
 }
 
 /**
- * Sortie d'une page projet : ramène le scroll au départ puis referme le panneau.
+ * Sortie d'une page projet (prototype) : retour en haut de la page si on a
+ * scrollé, puis le panneau remonte dans la ligne.
+ * `tl.data.closeAt` : instant (s) où le panneau commence à remonter.
  * @returns {gsap.core.Timeline}
  */
 export function outroProjectPage(container) {
@@ -249,6 +255,7 @@ export function outroProjectPage(container) {
     const tl = gsap.timeline();
 
     stopProjectScroll();
+    resetPanel(panel);
 
     const offset = getProjectOffset(container);
     const scrolled =
@@ -260,7 +267,9 @@ export function outroProjectPage(container) {
         if (mainProject) tl.to(mainProject, { y: offset, duration: 0.5, ease: 'power2.inOut' }, 0);
     }
 
-    if (panel) tl.to(panel, { height: 0, duration: 0.6, ease: 'power3.inOut' }, scrolled ? 0.4 : 0);
+    const closeAt = scrolled ? 0.5 : 0;
+    if (panel) tl.add(closePanel(panel), closeAt);
+    tl.data = { closeAt };
 
     return tl;
 }
@@ -279,11 +288,30 @@ export function prepareHomePage(container, ui = {}) {
     hideHomeUI(container, ui);
 }
 
-/** Entrée de la home : interface, puis démarrage du défilement automatique. */
-export async function introHomePage(container, ui = {}) {
+/**
+ * Retour sur la home depuis une page dont l'image est déjà à la place de la
+ * sienne (projet, À propos / Contact) : la home s'affiche d'un coup, sans
+ * fondu, dans la frame où ses images sont dessinées en WebGL. Jusque-là, la
+ * page quittée continue de dessiner la sienne, avec sa vague : aucun flash.
+ * @returns {Promise<boolean>} true si la home est affichée (sinon : fondu à l'intro)
+ */
+export async function showHomeWhenReady(container) {
+    const slider = getHomeSlider();
+    if (!slider || !(await slider.whenGLReady())) return false;
+    const section = container.querySelector('.mainHome');
+    if (section) gsap.set(section, { opacity: 1 });
+    return true;
+}
+
+/**
+ * Entrée de la home : interface, puis démarrage du défilement automatique.
+ * @param {{ retractBar?: boolean }} ui - voir animateHomeUIIn ; retractBar : la
+ *        barre est pleine (retour d'un projet), elle se replie avant de repartir
+ */
+export async function introHomePage(container, { retractBar = false, ...ui } = {}) {
     resetScroll();
     await animateHomeUIIn(container, ui);
-    getHomeSlider()?.start();
+    getHomeSlider()?.start({ retractBar });
     initPageContent(container);
 }
 
