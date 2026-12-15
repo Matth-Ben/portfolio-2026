@@ -47,8 +47,9 @@ async function init() {
     await Promise.all([prepared, pageLoaded()]);
     await playLoader(namespace);
 
-    // 5. Animation d'entrée de la page
-    if (container) await introPage(namespace, container);
+    // 5. Animation d'entrée de la page. Page projet : le loader la rend dès que
+    // sa carte remplit l'écran, le panneau descend aussitôt (même mouvement)
+    if (container) await introPage(namespace, container, namespace === 'project-detail' ? { panelDelay: 0 } : {});
 
     // Outil de réglage des animations de texte : en développement uniquement
     if (import.meta.env.DEV) {

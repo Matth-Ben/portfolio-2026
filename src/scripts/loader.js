@@ -5,6 +5,7 @@ import { readSliderState } from './slider-state.js';
 import { isSidebarPage, shrinkToSidebar, OVERLAY_DARK_ALPHA } from './transitions/utils.js';
 import { createStage } from './webgl/stage.js';
 import { fabricPulse, protoPx } from './webgl/fabric.js';
+import { playProjectMotion, projectZoom, PROJECT_CONFIG } from './project-background.js';
 
 /**
  * Loader (prototype) — une bande de cartes (taille des cartes du carrousel)
@@ -35,6 +36,7 @@ export const LOADER_CONFIG = {
     outEase: 'power2.in',
     spread: 150,
     bend: 0.7, // part du pli tissu du carrousel pendant que la bande file (0 = aucun)
+    disposeDelay: 2.5, // page projet : attente (s) avant de détruire le canvas du loader (fin du zoom et du panneau)
 };
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -47,6 +49,7 @@ let metrics = null; // { width, height, spacing }
 let travel = 0; // distance parcourue par la bande (px)
 let imagesReady = Promise.resolve();
 let pinned = false; // la carte cible a quitté la bande
+let onCardFull = null; // page projet : la carte du centre remplit l'écran
 const state = { progress: 0 };
 const spreadOut = { p: 0 }; // écart en plus des voisines (0 → 1)
 
@@ -238,11 +241,23 @@ export async function playLoader(namespace) {
 
         const { duration, ease, centerLead } = LOADER_CONFIG;
         const tl = gsap.timeline();
+        // Page projet : la page prend le relais dès que la carte remplit l'écran
+        const cardFull = namespace === 'project-detail' ? new Promise((resolve) => (onCardFull = resolve)) : null;
         tl.to(state, { progress: 1, duration, ease, onUpdate: render }, 0);
         tl.add(() => {
             const settled = settle(namespace);
             if (settled) tl.add(settled, tl.time());
         }, Math.max(0, duration - centerLead));
+
+        if (cardFull) {
+            // Un seul mouvement : le zoom et la vague de la page continuent, et
+            // son panneau descend pendant que le loader s'efface par-dessus
+            // (même image, même cadrage : rien ne saute)
+            await Promise.race([cardFull, tl.then()]);
+            hideLoader(tl);
+            return;
+        }
+
         await tl;
         // Le temps de la sortie des voisines (la timeline a pu s'allonger)
         if (tl.duration() > tl.time()) await tl;
@@ -251,13 +266,38 @@ export async function playLoader(namespace) {
     // La home reprend la fin de la vague de la carte du centre (follow-through)
     if (namespace === 'home' && centerPulse) getHomeSlider()?.adoptPulse(centerPulse);
 
-    await gsap.to(loader, { opacity: 0, duration: 0.35, ease: 'power2.out' });
+    await hideLoader();
+}
+
+/**
+ * Efface le loader et le retire.
+ * @param {gsap.core.Timeline|null} tl - page projet : timeline du loader encore
+ *        en cours. La page s'anime par-dessous (zoom, vague, panneau) : le canvas
+ *        du loader n'est détruit et retiré qu'une fois ces animations finies,
+ *        pendant un temps mort, pour ne pas figer la page en plein mouvement.
+ */
+async function hideLoader(tl = null) {
+    const el = loader;
+    onCardFull = null;
+    await gsap.to(el, { opacity: 0, duration: 0.35, ease: 'power2.out' });
+
+    // Plus rien à dessiner : on arrête le canvas du loader tout de suite
+    gsap.ticker.remove(tick);
+    el.style.visibility = 'hidden';
+
+    if (tl) {
+        if (tl.progress() < 1) await tl;
+        await new Promise((resolve) => gsap.delayedCall(LOADER_CONFIG.disposeDelay, resolve));
+        await new Promise((resolve) => (window.requestIdleCallback ? window.requestIdleCallback(resolve, { timeout: 1000 }) : setTimeout(resolve, 0)));
+    }
 
     disposeGL();
-    loader.remove();
-    loader = null;
-    target = null;
-    slots = [];
+    el.remove();
+    if (loader === el) {
+        loader = null;
+        target = null;
+        slots = [];
+    }
 }
 
 function disposeGL() {
@@ -310,8 +350,23 @@ function settle(namespace) {
     });
 
     // Vague tissu pendant le changement de taille ; la bande d'À propos / Contact
-    // et le fond d'un projet (qui s'ouvrira ensuite) partent d'une vague calme
-    centerPulse = fabricPulse(isSidebar ? 0.8 : open, { followThrough: isHome });
+    // part d'une vague calme. Page projet : l'ouverture du projet (zoom et vague,
+    // comme au clic depuis la home) démarre avec la carte, et le fond de la page
+    // la suit en dessous ; la page reprend la main quand la carte remplit l'écran.
+    if (isProject) {
+        // L'image de la carte est gardée ici : le mouvement continue après le
+        // retrait du loader (où `target` est vidé)
+        const cardImage = target.img;
+        centerPulse = playProjectMotion({
+            from: 1,
+            to: projectZoom(),
+            duration: PROJECT_CONFIG.open,
+            target: (values) => gsap.set(cardImage, { scale: values.scale }),
+        });
+        tl.call(() => onCardFull?.(), null, open);
+    } else {
+        centerPulse = fabricPulse(isSidebar ? 0.8 : open, { followThrough: isHome });
+    }
 
     if (isSidebar) {
         tl.add(shrinkToSidebar(target.el, namespace), 0);

@@ -328,10 +328,10 @@ export function preparePage(namespace, container) {
 }
 
 /** Animation d'entrée d'une page, selon son namespace. */
-export function introPage(namespace, container) {
+export function introPage(namespace, container, options = {}) {
     if (namespace === 'home') return introHomePage(container);
     if (isSidebarPage(namespace)) return introSidebarPage(container, namespace);
-    if (namespace === 'project-detail') return introProjectPage(container);
+    if (namespace === 'project-detail') return introProjectPage(container, options);
     initPageContent(container);
     return undefined;
 }
