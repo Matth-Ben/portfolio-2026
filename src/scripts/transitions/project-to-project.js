@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { initPageContent } from '../animations.js';
 import { lockScroll, scrollToImmediate, unlockScroll } from '../lenis.js';
-import { getProjectOffset, initProjectScroll, stopProjectScroll } from '../project.js';
+import { getProjectOffset, initProjectScroll, stopProjectScroll, syncProjectScroll } from '../project.js';
 import { prepareProjectPage } from './utils.js';
 import { projectZoom } from '../project-background.js';
 
@@ -39,6 +39,7 @@ export default {
         // Le scroll se place là où la navigation est en haut (fin de la phase 1)
         initProjectScroll(container);
         scrollToImmediate(getProjectOffset(container));
+        syncProjectScroll();
         initPageContent(container);
 
         // Court temps mort : les impulsions de molette déjà en route sont
