@@ -45,7 +45,7 @@ export function hideHomeUI(container, { nav = true, line = true, section = false
     gsap.set(ui.content, { opacity: 0, y: 20 });
     if (nav && !navIsManagedBySlider()) gsap.set(ui.navLinks, { opacity: 0, yPercent: 100 });
     if (line && ui.line) gsap.set(ui.line, { scaleX: 0, transformOrigin: 'left center' });
-    if (ui.bar) gsap.set(ui.bar, { scaleX: 0, transformOrigin: 'left center' });
+    if (ui.bar) gsap.set(ui.bar, { scaleX: 0, xPercent: 0, transformOrigin: 'left center' });
 }
 
 /**
@@ -77,18 +77,19 @@ export function animateHomeUIIn(container, { nav = true, line = true, section = 
 
 /**
  * Anime la sortie de l'interface.
- * @param {{ nav?: boolean, line?: boolean, lineOrigin?: 'left' | 'right' }} options
+ * @param {{ nav?: boolean, line?: boolean, bar?: boolean, lineOrigin?: 'left' | 'right', duration?: number }} options
+ *        bar: false laisse la barre de progression (elle file jusqu'au bout vers une page projet)
  * @returns {gsap.core.Timeline}
  */
-export function animateHomeUIOut(container, { nav = true, line = true, lineOrigin = 'left' } = {}) {
+export function animateHomeUIOut(container, { nav = true, line = true, bar = true, lineOrigin = 'left', duration = 0.3 } = {}) {
     const ui = getElements(container);
     const tl = gsap.timeline();
 
     if (ui.content.length) {
-        tl.to(ui.content, { opacity: 0, y: 20, duration: 0.3, stagger: 0.03, ease: 'power2.in' }, 0);
+        tl.to(ui.content, { opacity: 0, y: 20, duration, stagger: 0.03, ease: 'power2.in' }, 0);
     }
 
-    if (ui.bar) {
+    if (bar && ui.bar) {
         gsap.killTweensOf(ui.bar);
         tl.to(ui.bar, { opacity: 0, duration: 0.2, ease: 'power2.in' }, 0);
     }

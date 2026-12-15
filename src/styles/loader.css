@@ -38,6 +38,12 @@
     object-fit: cover;
 }
 
+/* WebGL actif : le canvas du loader dessine les images (et leurs voiles) */
+.page-loader.is-gl .loader-item img,
+.page-loader.is-gl .loader-item__overlay {
+    visibility: hidden;
+}
+
 .loader-item__overlay {
     position: absolute;
     inset: 0;

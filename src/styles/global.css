@@ -368,9 +368,43 @@ h6 {
     pointer-events: none;
 }
 
+/* Fond d'une page projet en attente de sa texture : la page quittée reste
+   visible dessous, elle dessine encore l'image (voir project-background.js) */
+.project-bg.is-pending,
+.sidebar-bg.is-pending {
+    visibility: hidden;
+}
+
+/* Panneau des pages projet : ombre des plis de son bord bas pendant qu'il se
+   déroule (voir scripts/transitions/panel.js) */
+.panel-shade {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 85%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 85%);
+}
+
+/* "Tous les projets" / "Fermer" : l'ancien libellé sort vers le haut, le
+   nouveau entre par le bas (voir _setToggleLabel). La découpe est seulement
+   verticale : le carré du survol (::before) dépasse à gauche du libellé */
+.all-projects-label {
+    display: inline-block;
+    clip-path: inset(0 -100vw);
+    vertical-align: top;
+}
+
+.all-projects-label__text {
+    display: block;
+}
+
 /* WebGL actif : le canvas remplace les <img> et les voiles du slider
    (celui des pages projet reste en DOM, par-dessus le canvas) */
 .project-bg.is-gl .project-bg__mask > img,
+.sidebar-bg.is-gl > img,
 .wrapperProjects.is-gl .slider-slide__mask > img,
 .wrapperProjects.is-gl .slider-slide__overlay {
     visibility: hidden;
@@ -387,20 +421,10 @@ h6 {
     aspect-ratio: var(--carousel-item-ratio);
 }
 
-/* Compteur "01 / 12" de la home : chaque chiffre a son emplacement, masqué
-   en hauteur ; l'ancien et le nouveau chiffre s'y croisent en défilant
-   (voir _setCounter dans scripts/home-slider.js) */
+/* Compteur "01 / 12" de la home : le numéro disparaît puis réapparaît sur
+   place (voir _setCounter dans scripts/home-slider.js) */
 .project-counter {
     font-variant-numeric: tabular-nums; /* largeur fixe : " / 12" ne bouge pas */
-}
-
-.project-counter__slot {
-    display: inline-grid;
-    overflow: hidden;
-}
-
-.project-counter__digit {
-    grid-area: 1 / 1;
 }
 
 /* Home : l'image ouvre le projet au clic ; le carrousel se fait glisser */
@@ -649,11 +673,13 @@ h6 {
         padding-bottom: 6rem;
     }
 
-    /* Projet suivant : bande transparente qui laisse voir son image en fond */
+    /* Projet suivant : bande transparente qui laisse voir son image en fond.
+       Au moins la hauteur du panneau : la page actuelle a complètement
+       disparu quand la suivante commence à monter (voir scripts/project.js) */
     .case-next {
         position: relative;
         display: block;
-        height: 50dvh;
+        height: max(90dvh, calc(100dvh - 16px));
         color: #EAE8DE;
     }
     .case-next__top {

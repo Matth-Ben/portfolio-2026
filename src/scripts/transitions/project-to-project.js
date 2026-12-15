@@ -3,14 +3,14 @@ import { initPageContent } from '../animations.js';
 import { lockScroll, scrollToImmediate, unlockScroll } from '../lenis.js';
 import { getProjectOffset, initProjectScroll, stopProjectScroll } from '../project.js';
 import { prepareProjectPage } from './utils.js';
-import { playProjectArrival } from '../project-background.js';
+import { projectZoom } from '../project-background.js';
 
 /**
  * Transition : Projet → Projet suivant
- * Le mouvement se fait au scroll, sur la page actuelle : en bas, l'image du
- * projet suivant se dévoile et le haut de sa page remonte jusqu'à sa place
- * (voir `initProjectScroll`). Arrivé là, l'écran est identique au haut de la
- * page suivante : on remplace la page sans animation, la navigation en haut.
+ * Le mouvement se fait sur la page actuelle (voir `initProjectScroll`) : la
+ * trame remplace l'image de fond par celle du projet suivant, et le haut de
+ * sa page remonte jusqu'à sa place. Arrivé là, l'écran est identique au haut
+ * de la page suivante : on remplace la page sans animation, la navigation en haut.
  */
 export default {
     name: 'project-to-project',
@@ -27,7 +27,8 @@ export default {
 
     enter({ next }) {
         const container = next.container;
-        prepareProjectPage(container);
+        // Même agrandissement d'image que la page quittée
+        prepareProjectPage(container, { zoom: projectZoom() });
         // Même état que l'aperçu : navigation en haut, contenu au début
         gsap.set(container.querySelector('.mainProject'), { y: 0 });
         gsap.set(container.querySelectorAll('.back-link'), { opacity: 1, y: 0 });
@@ -39,7 +40,6 @@ export default {
         initProjectScroll(container);
         scrollToImmediate(getProjectOffset(container));
         initPageContent(container);
-        playProjectArrival(container);
 
         // Court temps mort : les impulsions de molette déjà en route sont
         // ignorées, le défilement reprend ensuite normalement

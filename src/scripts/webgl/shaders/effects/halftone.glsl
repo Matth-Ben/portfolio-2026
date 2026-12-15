@@ -23,7 +23,8 @@ const vec3 HT_PAPER = vec3(0.137);  // fond entre les points — #232323, le fon
 // Évalué au centre des points, pour que chaque point reste un disque net.
 float htProgress(vec2 uv, float p, float dir) {
     vec2 aspect = uRect.zw / max(uRect.z, uRect.w);
-    float x = dir > 0.0 ? 1.0 - uv.x : uv.x; // 0 sur le bord par lequel entre la nouvelle image
+    // 0 sur le bord par lequel entre la nouvelle image (le bas si uVert = 1)
+    float x = uVert > 0.5 ? 1.0 - uv.y : (dir > 0.0 ? 1.0 - uv.x : uv.x);
     // fbm vaut le plus souvent entre 0.2 et 0.75 : ramené sur [0, 1]
     float n = clamp((fbm(uv * aspect * 2.6 + vec2(uTime * 0.05, uTime * 0.11)) - 0.2) / 0.55, 0.0, 1.0);
 

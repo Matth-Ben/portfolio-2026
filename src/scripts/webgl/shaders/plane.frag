@@ -15,13 +15,13 @@ uniform vec4 uDim;         // voile coloré par-dessus l'image (rgb + opacité)
 uniform vec4 uRect;
 uniform float uDpr;
 uniform float uWave;       // phase de la vague (avancée par le stage, accélère pendant une transition)
-uniform float uWaveAmount; // 0 = image immobile, 1 = ondulation complète (mode slider)
-uniform float uFlow;       // vitesse normalisée du défilement du carrousel (voir plane.vert)
-uniform float uFlowSplit;  // décalage rouge / bleu max au défilement, en largeur d'image
+uniform float uWaveAmount; // 0 = image immobile, 1 = ondulation au repos
+uniform float uFabric;     // amplitude de vague en plus, en largeur d'image (changement d'échelle, défilement)
+uniform float uSplit;      // décalage rouge / bleu en plus, en largeur d'image
+uniform float uVert;       // 1 = la trame balaie du bas vers le haut (passage au projet suivant)
 
 varying vec2 vUv;
 varying vec2 vPx;
-varying float vFlowShade;  // pente des vagues du défilement (plane.vert)
 
 vec4 fromTex(vec2 uv) {
     return texture2D(uTexA, (uv - 0.5) * uZoomA * uCoverA + 0.5);
@@ -75,10 +75,9 @@ float fbm(vec2 p) {
 // bouger une fois apparue), plus forte pendant une transition.
 const float FABRIC_AMP = 0.008;     // amplitude des plis pendant la transition, en largeur d'image (≈ 12 px à 1440)
 const float FABRIC_SHADE = 0.05;    // ombrage des plis pendant la transition (0 = aucun)
-const float IDLE_AMP = 0.003;       // ondulation au repos (≈ 4 px à 1440)
-const float IDLE_SHADE = 0.015;     // ombrage des plis au repos
+const float IDLE_AMP = 0.002;       // ondulation au repos (≈ 3 px à 1440)
+const float IDLE_SHADE = 0.01;      // ombrage des plis au repos
 const float RGB_SPLIT = 0.004;      // décalage rouge / bleu max pendant la transition (≈ 6 px à 1440)
-const float FLOW_SHADE = 0.08;      // ombrage des vagues du défilement du carrousel
 
 // L'effet de transition est injecté ici (voir shaders/effects/*.glsl).
 // Il doit définir : vec4 transition(vec2 uv, float p, float dir)
@@ -97,19 +96,22 @@ void main() {
     vec2 fold = vec2(sin(ph), cos(ph * 0.7 + uv.y * 3.0) * 0.6);
     float idle = uWaveAmount;
 
+    // Vague en plus (uFabric) : passage plein écran ⇄ carrousel, loader,
+    // ouverture d'un projet, défilement du carrousel
+    float extraShade = FABRIC_SHADE * uFabric / FABRIC_AMP;
+
     if (uProgress <= 0.0 || uProgress >= 1.0) {
-        vec2 wuv = clamp(uv + fold * IDLE_AMP * idle, 0.0, 1.0);
+        vec2 wuv = clamp(uv + fold * (IDLE_AMP * idle + uFabric), 0.0, 1.0);
         color = uProgress <= 0.0 ? fromTex(wuv) : toTex(wuv);
 
-        // Défilement du carrousel : léger décalage rouge / bleu dans le sens du mouvement
-        float flowSplit = uFlowSplit * uFlow;
-        if (flowSplit != 0.0 && uProgress <= 0.0) {
-            vec2 shift = vec2(flowSplit, 0.0);
-            color.r = fromTex(clamp(wuv - shift, 0.0, 1.0)).r;
-            color.b = fromTex(clamp(wuv + shift, 0.0, 1.0)).b;
+        // Léger décalage rouge / bleu dans le sens du mouvement
+        if (uSplit > 0.0) {
+            vec2 shift = vec2(uDir * uSplit, 0.0);
+            color.r = (uProgress <= 0.0 ? fromTex(wuv + shift) : toTex(wuv + shift)).r;
+            color.b = (uProgress <= 0.0 ? fromTex(wuv - shift) : toTex(wuv - shift)).b;
         }
 
-        color.rgb *= 1.0 + IDLE_SHADE * idle * cos(ph) + FLOW_SHADE * vFlowShade;
+        color.rgb *= 1.0 + (IDLE_SHADE * idle + extraShade) * cos(ph);
     } else {
         float whole = sin(3.14159265 * uProgress); // 1 à mi-transition
 #ifdef HAS_TRANSITION_FRONT
@@ -118,7 +120,7 @@ void main() {
         float front = 0.0;
 #endif
         float fabric = (0.6 * whole + 0.4 * front) * idle;
-        vec2 wuv = clamp(uv + fold * (IDLE_AMP * idle + FABRIC_AMP * fabric), 0.0, 1.0);
+        vec2 wuv = clamp(uv + fold * (IDLE_AMP * idle + FABRIC_AMP * fabric + uFabric), 0.0, 1.0);
 
 #ifdef HAS_TRANSITION_FRONT
         // Léger décalage rouge / bleu dans le sens du balayage, surtout au passage du front
@@ -129,7 +131,7 @@ void main() {
 #else
         color = transition(wuv, uProgress, uDir);
 #endif
-        color.rgb *= 1.0 + (IDLE_SHADE * idle + FABRIC_SHADE * fabric) * cos(ph);
+        color.rgb *= 1.0 + (IDLE_SHADE * idle + FABRIC_SHADE * fabric + extraShade) * cos(ph);
     }
 
     // Mêmes coefficients que le filtre CSS grayscale()
