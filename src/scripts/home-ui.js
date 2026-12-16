@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { getHomeSlider } from './home-slider.js';
+import { headingHide, headingIn, headingOut } from './heading.js';
 
 /**
  * Chorégraphie de l'interface de la home (liens, titre, ligne, infos projet).
@@ -19,9 +20,10 @@ function getElements(container) {
         navLinks: Array.from(container.querySelectorAll('.mainHome nav .transition-link')),
         line: container.querySelector('.mainHome .progress-back'),
         bar: container.querySelector('.mainHome .progress-bar'),
+        // Grand titre : ses lignes glissent dans leurs masques (heading.js), sans fondu
+        heading: container.querySelector('.mainHome h1'),
         // Dans l'ordre d'apparition
         content: [
-            container.querySelector('.mainHome h1'),
             container.querySelector('.project-info'),
             container.querySelector('.discover-btn'),
             ...container.querySelectorAll('.carousel-btn'),
@@ -43,6 +45,7 @@ export function hideHomeUI(container, { nav = true, line = true, section = false
 
     if (section && ui.section) gsap.set(ui.section, { opacity: 0 });
     gsap.set(ui.content, { opacity: 0, y: 20 });
+    headingHide(ui.heading);
     if (nav && !navIsManagedBySlider()) gsap.set(ui.navLinks, { opacity: 0, yPercent: 100 });
     if (line && ui.line) gsap.set(ui.line, { scaleX: 0, transformOrigin: 'left center' });
     if (ui.bar) gsap.set(ui.bar, { scaleX: 0, xPercent: 0, transformOrigin: 'left center' });
@@ -68,8 +71,11 @@ export function animateHomeUIIn(container, { nav = true, line = true, section = 
         tl.to(ui.line, { scaleX: 1, duration: 0.8, ease: 'power2.out' }, 0.15);
     }
 
+    // Le titre remonte ligne par ligne, fin très douce, dès le début (comme le
+    // proto) ; les autres textes montent de 20 px, en cascade
+    if (ui.heading) tl.add(() => headingIn(ui.heading), 0);
     if (ui.content.length) {
-        tl.to(ui.content, { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: 'power2.out' }, 0.2);
+        tl.to(ui.content, { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: 'power2.out' }, 0.26);
     }
 
     return tl;
@@ -85,6 +91,8 @@ export function animateHomeUIOut(container, { nav = true, line = true, bar = tru
     const ui = getElements(container);
     const tl = gsap.timeline();
 
+    // Le titre descend dans ses masques, ligne par ligne
+    if (ui.heading) tl.add(headingOut(ui.heading), 0);
     if (ui.content.length) {
         tl.to(ui.content, { opacity: 0, y: 20, duration, stagger: 0.03, ease: 'power2.in' }, 0);
     }

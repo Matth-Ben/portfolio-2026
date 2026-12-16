@@ -127,6 +127,10 @@ function prepareIncoming(incoming, container, lang) {
     const label = incoming.querySelector('.all-projects-label');
     const button = label?.closest('[data-label-close]');
     if (slider?.mode === 'carousel' && label && button) label.textContent = button.dataset.labelClose;
+    // « Tous les projets » : le grand titre affiche le nom du projet, qui ne se traduit pas
+    const heading = container.querySelector('.mainHome h1');
+    const incomingHeading = incoming.querySelector('.mainHome h1');
+    if (slider?.mode === 'carousel' && heading && incomingHeading) incomingHeading.innerHTML = heading.innerHTML;
 
     // Pages About / Contact : "Back" ramène au projet d'origine, s'il y en a un
     const state = readSliderState();

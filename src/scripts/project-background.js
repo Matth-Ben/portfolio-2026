@@ -50,7 +50,7 @@ export function projectZoom() {
  *        followThrough: false → la vague est nulle à la fin (avant une page immobile)
  *        target: première cible (reçoit les valeurs à chaque frame)
  */
-export function playProjectMotion({ from, to, duration, ease = EASE_PANEL, followThrough = true, target = null }) {
+export function playProjectMotion({ from, to, duration, ease = EASE_PANEL, followThrough = true, split = true, target = null }) {
     motion?.tl.kill();
 
     const reduce = prefersReducedMotion();
@@ -80,7 +80,7 @@ export function playProjectMotion({ from, to, duration, ease = EASE_PANEL, follo
                 onUpdate: () => {
                     const envelope = fabricEnvelope(clock.t, duration, followThrough);
                     values.fabric = FABRIC.amount * envelope;
-                    values.split = clock.t < duration ? FABRIC.split * Math.sin((Math.PI * clock.t) / duration) : 0;
+                    values.split = split && clock.t < duration ? FABRIC.split * Math.sin((Math.PI * clock.t) / duration) : 0;
                     values.boost = envelope;
                 },
                 onComplete: () => {

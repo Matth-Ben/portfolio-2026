@@ -3,6 +3,7 @@ import { initPageContent } from '../animations.js';
 import { lockScroll, scrollToImmediate, unlockScroll } from '../lenis.js';
 import { getProjectOffset, initProjectScroll, stopProjectScroll, syncProjectScroll } from '../project.js';
 import { prepareProjectPage } from './utils.js';
+import { playCaseReveal } from '../case-reveal.js';
 import { projectZoom } from '../project-background.js';
 
 /**
@@ -41,6 +42,9 @@ export default {
         scrollToImmediate(getProjectOffset(container));
         syncProjectScroll();
         initPageContent(container);
+        // Images des blocs : trame à leur entrée dans l'écran (l'en-tête est
+        // déjà là, identique à l'aperçu)
+        playCaseReveal(container);
 
         // Court temps mort : les impulsions de molette déjà en route sont
         // ignorées, le défilement reprend ensuite normalement

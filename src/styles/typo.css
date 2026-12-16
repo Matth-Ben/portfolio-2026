@@ -8,11 +8,15 @@
    --fluid : 1px de la maquette, à l'échelle de l'écran (à partir de 768px). */
 :root {
     --fluid: 1px;
+    /* Hauteur de la nav des pages projet (marges + une ligne de .ts-little) :
+       le panneau, une fois remonté, s'arrête juste dessous */
+    --project-nav-h: calc(2.5rem + 15 * var(--fluid));
 }
 
 @media (width >= 48rem) {
     :root {
         --fluid: calc(100vw / 1440);
+        --project-nav-h: calc(1.25rem + 39 * var(--fluid));
     }
 }
 
@@ -41,10 +45,11 @@
 }
 
 .ts-little {
+    /* 12px, interligne 15px (« normal » de la maquette V4), approche de 0,24px */
     font-size: calc(12 * var(--fluid));
-    line-height: 1;
+    line-height: 1.25;
     text-transform: uppercase;
-    letter-spacing: calc(1 * var(--fluid));
+    letter-spacing: calc(0.24 * var(--fluid));
     font-weight: 400;
     font-family: 'IBM Plex Mono', monospace;
 }
