@@ -165,6 +165,15 @@ h6 {
     .all-projects-btn {
         --icon-width: var(--square-width);
         --icon-gap: 1rem; /* gap-4 */
+    }
+
+    @media (width >= 48rem) {
+        .all-projects-btn {
+            --icon-gap: calc(10 * var(--fluid)); /* maquette V4 */
+        }
+    }
+
+    .all-projects-btn {
         --square-color: #fff; /* comme le carré d'origine (bg-white) */
     }
 
@@ -410,6 +419,12 @@ h6 {
     visibility: hidden;
 }
 
+/* Retour d'une page projet : les images de la home attendent que leur WebGL
+   dessine ; dessous, l'image du projet (la même) reste affichée */
+.wrapperProjects.is-awaiting-gl:not(.is-gl) .slider-slide {
+    visibility: hidden;
+}
+
 /* Mode carrousel : les slides deviennent des vignettes centrées, déplacées
    en `x` par le JS */
 .wrapperProjects.carousel-mode .slider-slide {
@@ -419,6 +434,61 @@ h6 {
     width: var(--carousel-item-width);
     height: auto;
     aspect-ratio: var(--carousel-item-ratio);
+}
+
+/* Infos du projet de la home (maquette V4, à partir de 768px) : colonne à
+   1120px sur 1440, décalages verticaux mesurés depuis la ligne du milieu.
+   Le bloc est posé sur la ligne (top: 0 de #navigation-info) ; ses éléments
+   sont placés un à un, sans dépendre de la hauteur du titre du projet. */
+@media (width >= 48rem) {
+    .home-info {
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: 0;
+        display: block;
+        height: 0;
+    }
+
+    .home-info .project-info {
+        position: absolute;
+        top: calc(21 * var(--fluid));
+        right: calc(17 * var(--fluid));
+        left: calc(1120 * var(--fluid));
+        width: auto;
+        gap: calc(20 * var(--fluid));
+    }
+
+    .home-info .project-counter {
+        margin-top: calc(-2 * var(--fluid));
+    }
+
+    .home-info .discover-btn {
+        position: absolute;
+        top: calc(59 * var(--fluid));
+        right: calc(20 * var(--fluid));
+        letter-spacing: calc(0.28 * var(--fluid));
+    }
+
+    .home-info .carousel-btn-prev,
+    .home-info .carousel-btn-next {
+        position: absolute;
+        top: calc(100 * var(--fluid));
+    }
+
+    .home-info .carousel-btn-prev {
+        left: calc(1120 * var(--fluid));
+    }
+
+    .home-info .carousel-btn-next {
+        right: calc(20 * var(--fluid));
+    }
+
+    .home-info .all-projects-btn {
+        position: absolute;
+        top: calc(124 * var(--fluid));
+        right: calc(20 * var(--fluid));
+    }
 }
 
 /* Compteur "01 / 12" de la home : le numéro disparaît puis réapparaît sur
@@ -564,22 +634,163 @@ h6 {
         text-decoration-thickness: 1px;
     }
 
-    /* Fiche : colonnes séparées par un filet */
-    .case-meta {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    /* En-tête (maquette V4, cotes à 1440px) : titre à 26px du haut du panneau,
+       agence et rôle en haut à droite, catégorie et « Défiler » à 249px, image
+       principale à 285px. Le titre est dans le flux : sur plusieurs lignes,
+       tout ce qui est dessous descend d'autant. */
+    .case-head {
+        position: relative;
+        padding-top: calc(26 * var(--fluid));
+        color: #000;
+    }
+    .case-title {
+        max-width: calc(1180 * var(--fluid));
+        line-height: 0.78; /* 156 / 200 */
+        color: #3D3D3D;
+    }
+    .case-head__meta {
+        position: absolute;
+        top: calc(20 * var(--fluid));
+        right: calc(20 * var(--fluid));
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: calc(3.5 * var(--fluid));
+        text-align: right;
+    }
+    .case-head__row {
+        display: flex;
+        justify-content: space-between;
         gap: 1rem;
+        margin-top: calc(67 * var(--fluid));
+        padding-inline: calc(2 * var(--fluid)) calc(6 * var(--fluid));
+    }
+    /* Petits textes : le texte monte derrière le masque de son paragraphe */
+    .case-mask {
+        overflow: hidden;
+    }
+    .case-mk {
+        display: inline-block;
+    }
+    .case-cover {
+        position: relative;
+        width: calc(1359 * var(--fluid));
+        aspect-ratio: 1359 / 760;
+        margin: calc(21 * var(--fluid)) 0 0 calc(18 * var(--fluid));
+        overflow: hidden;
+        background: #D9D9D9;
+    }
+    .case-cover img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    /* Image pas encore apparue : la trame (canvas .reveal-stage) la dessine */
+    .is-reveal-pending {
+        visibility: hidden;
+    }
+    .reveal-stage {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+    .case-cover::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+    }
+
+    /* Introduction (maquette V4) : « Intro » + texte à gauche (720px),
+       accroche et lien du site à droite (430px) */
+    .case-intro {
+        display: flex;
+        justify-content: space-between;
+        gap: 2rem;
+        margin-top: calc(20 * var(--fluid));
+        margin-bottom: calc(150 * var(--fluid));
+        color: #000;
+    }
+    .case-intro__main {
+        display: flex;
+        flex-direction: column;
+        gap: calc(20 * var(--fluid));
+        width: calc(720 * var(--fluid));
+    }
+    .case-intro__aside {
+        display: flex;
+        flex-direction: column;
+        gap: calc(80 * var(--fluid));
+        width: calc(430 * var(--fluid));
+        margin-top: calc(42 * var(--fluid));
+        margin-right: calc(3 * var(--fluid));
+    }
+    .case-label,
+    .case-desc,
+    .case-site {
+        margin: 0;
         font-family: 'IBM Plex Mono', monospace;
-        font-size: calc(12 * var(--fluid));
-        line-height: 1.4;
+        font-size: calc(14 * var(--fluid));
+        line-height: 1.3;
+        letter-spacing: calc(-0.28 * var(--fluid));
+    }
+    .case-label {
         text-transform: uppercase;
-        letter-spacing: calc(1 * var(--fluid));
+        opacity: 0.4;
     }
-    .case-meta > div {
-        border-top: 1px solid currentColor;
-        padding-top: 0.6rem;
+    .case-intro__text {
+        margin: 0;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: calc(28 * var(--fluid));
+        line-height: 1.3;
+        letter-spacing: calc(-0.56 * var(--fluid));
     }
-    .case-meta dt { opacity: 0.5; margin-bottom: 0.3rem; }
+    .case-desc {
+        opacity: 0.6;
+    }
+    .case-visit {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: calc(20 * var(--fluid));
+    }
+    .case-site {
+        display: inline-flex;
+        align-items: center;
+        gap: calc(10 * var(--fluid));
+        padding: calc(12 * var(--fluid)) calc(14 * var(--fluid));
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        border-radius: calc(8 * var(--fluid));
+        text-transform: uppercase;
+        transition: background 0.3s var(--hover-ease), border-color 0.3s var(--hover-ease);
+    }
+    .case-site:hover {
+        background: rgba(0, 0, 0, 0.06);
+        border-color: rgba(0, 0, 0, 0.4);
+    }
+
+    /* Mobile : agence et rôle au-dessus du titre, colonnes empilées */
+    @media (width < 48rem) {
+        .case-head { padding-top: 1rem; }
+        .case-head__meta {
+            position: static;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+        .case-head__row { margin-top: 2rem; padding-inline: 0; }
+        .case-cover { width: auto; margin: 0.75rem 1rem 0; }
+        .case-intro { flex-direction: column; gap: 3rem; margin-top: 2rem; margin-bottom: 4rem; }
+        .case-intro__main,
+        .case-intro__aside { width: auto; margin: 0; }
+        .case-intro__aside { gap: 2rem; }
+        .case-intro__text { font-size: 20px; }
+    }
 
     /* Fond aux couleurs du client derrière les maquettes */
     .case-stage {
@@ -697,7 +908,7 @@ h6 {
     }
     /* Haut de la page suivante : exactement la hauteur visible du panneau */
     .case-preview {
-        height: calc(100dvh - 56px);
+        height: calc(100dvh - var(--project-nav-h));
         overflow: hidden;
         padding-bottom: 0;
     }

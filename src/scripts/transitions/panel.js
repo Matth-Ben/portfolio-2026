@@ -139,6 +139,36 @@ export function openPanel(panel, { delay = 0, duration = PANEL_CONFIG.open } = {
 }
 
 /**
+ * Fermeture vers la home (prototype V4) : le masque de la page se referme par
+ * le haut ET par le bas en même temps, jusqu'à redevenir la ligne du milieu de
+ * l'écran. La page reste où on l'a laissée (pas de retour en haut).
+ * @returns {gsap.core.Tween}
+ */
+export function closePanelToLine(panel, { duration = PANEL_CONFIG.close } = {}) {
+    const state = { k: 0 };
+    let top0 = 0;
+    return gsap.to(state, {
+        k: 1,
+        duration,
+        ease: 'none',
+        onStart: () => {
+            resetPanel(panel);
+            panel.dataset.panelClosed = '';
+            top0 = panel.getBoundingClientRect().top; // haut du panneau à l'écran au départ
+        },
+        onUpdate: () => {
+            const e = EASE_PANEL(state.k);
+            const vh = window.innerHeight;
+            const mid = vh / 2 - top0; // la ligne du milieu, dans le repère du panneau
+            const width = panel.offsetWidth;
+            const top = Math.max(0, mid * e);
+            const bottom = Math.max(top + (state.k >= 1 ? 0 : 1), vh - top0 + (mid - (vh - top0)) * e);
+            panel.style.clipPath = `polygon(0px ${top.toFixed(1)}px, ${width}px ${top.toFixed(1)}px, ${width}px ${bottom.toFixed(1)}px, 0px ${bottom.toFixed(1)}px)`;
+        },
+    });
+}
+
+/**
  * Le panneau remonte dans la ligne, bord droit.
  * @returns {gsap.core.Tween}
  */

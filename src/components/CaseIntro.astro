@@ -1,6 +1,6 @@
 ---
 /**
- * Haut d'une étude de cas : en-tête, fiche et image principale.
+ * Haut d'une étude de cas : en-tête et image principale.
  * Rendu deux fois : en haut de la page du projet, et en bas de la page
  * précédente comme aperçu du projet suivant. Les deux rendus sont identiques
  * au pixel près, ce qui permet de changer de page sans saut visible.
@@ -17,43 +17,31 @@ interface Props {
 
 const { project, index, total, lang, preview = false } = Astro.props;
 const t = useTranslations(lang);
-const { title, tagline, category, year, url, agency, client, role, services = [], image, imageAlt } = project;
-const host = url ? new URL(url).host.replace(/^www\./, '') : null;
-const pad = (n: number) => String(n).padStart(2, '0');
+const { title, category, year, agency, client, role, image, imageAlt } = project;
 const Title = preview ? 'p' : 'h1';
+// En haut à droite : l'agence (« Avec Danka »), sinon le client
+const tag = agency?.name ? `${t('case.with')} ${agency.name}` : client;
+const kind = [category, year].filter(Boolean).join(' — ');
 ---
 
-<header class="case-pad pt-4">
-  <div class="flex justify-between gap-4 ts-little">
-    <span>{[category, year].filter(Boolean).join(' — ')}</span>
-    <span>{pad(index + 1)} / {pad(total)}</span>
+<!-- Structure de la maquette V4 : grand titre, agence et rôle en haut à
+     droite, catégorie et « Défiler » au-dessus de l'image principale.
+     Les petits textes sont dans un masque (.case-mask) : ils montent à
+     l'apparition de la page (scripts/case-reveal.js). -->
+<header class="case-head case-pad">
+  <div class="case-head__meta ts-little">
+    {tag && <p class="case-mask"><span class="case-mk">{tag}</span></p>}
+    {role && <p class="case-mask"><span class="case-mk">{role}</span></p>}
   </div>
-  <Title class="ts-big mt-6 md:mt-10">{title}</Title>
-  <div class="grid grid-cols-6 md:grid-cols-12 gap-4 mt-8 md:mt-14">
-    {tagline && <p class="col-span-6 md:col-span-7 ts-lead">{tagline}</p>}
-    <div class="col-span-6 md:col-span-5 flex md:justify-end items-end gap-8 ts-little">
-      {url && <a class="case-link" href={url} target="_blank" rel="noopener" tabindex={preview ? -1 : undefined}>{t('case.visit')}</a>}
-      <span class="max-md:hidden">{t('case.scroll')}</span>
-    </div>
+  <Title class="ts-big case-title">{title}</Title>
+  <div class="case-head__row ts-little">
+    <p class="case-mask"><span class="case-mk">{kind}</span></p>
+    <p class="case-mask max-md:hidden"><span class="case-mk">{t('case.scroll')}</span></p>
   </div>
 </header>
 
-<dl class="case-pad case-meta mt-10 md:mt-16">
-  {client && <div><dt>{t('case.client')}</dt><dd>{client}</dd></div>}
-  {role && <div><dt>{t('case.role')}</dt><dd>{role}</dd></div>}
-  {year && <div><dt>{t('case.year')}</dt><dd>{year}</dd></div>}
-  {agency && (
-    <div>
-      <dt>{t('case.agency')}</dt>
-      <dd>{agency.url ? <a class="case-link" href={agency.url} target="_blank" rel="noopener" tabindex={preview ? -1 : undefined}>{agency.name}</a> : agency.name}</dd>
-    </div>
-  )}
-  {services.length > 0 && <div><dt>{t('case.services')}</dt><dd>{services.join(', ')}</dd></div>}
-  {host && <div><dt>{t('case.online')}</dt><dd><a class="case-link" href={url} target="_blank" rel="noopener" tabindex={preview ? -1 : undefined}>{host}</a></dd></div>}
-</dl>
-
 {image && (
-  <figure class="case-pad mt-5">
-    <img src={image} alt={preview ? '' : imageAlt || title} loading={preview ? 'lazy' : undefined} class="w-full aspect-[16/9] object-cover" />
+  <figure class="case-cover">
+    <img src={image} alt={preview ? '' : imageAlt || title} loading={preview ? 'lazy' : undefined} />
   </figure>
 )}

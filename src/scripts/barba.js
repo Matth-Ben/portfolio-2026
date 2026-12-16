@@ -19,6 +19,7 @@ import { cleanupVideos } from './videos.js';
 import { destroyHomeSlider } from './home-slider.js';
 import { stopProjectScroll } from './project.js';
 import { destroyProjectBackground } from './project-background.js';
+import { destroyCaseReveal } from './case-reveal.js';
 import { updateLangSwitch } from './i18n.js';
 import { langFromPath } from '../i18n/index.js';
 
@@ -73,6 +74,7 @@ export function initBarba() {
         if (current.namespace === 'project-detail' && next.namespace !== 'project-detail') stopProjectScroll();
         // Fond WebGL d'une page projet ou de la bande d'À propos / Contact (sans effet ailleurs)
         destroyProjectBackground(current.container);
+        destroyCaseReveal(current.container);
 
         // Filet de sécurité : sans effet si la transition a déjà animé le contenu
         initPageContent(next.container);

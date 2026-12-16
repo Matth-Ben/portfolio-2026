@@ -33,6 +33,9 @@ export const ui = {
         'case.scroll': 'Défiler',
         'case.identity': 'Identité',
         'case.next': 'Projet suivant',
+        'case.with': 'Avec',
+        'case.intro': 'Intro',
+        'case.visitHere': 'Voir le site ici',
     },
     en: {
         'meta.home': 'Portfolio - Home',
@@ -64,5 +67,8 @@ export const ui = {
         'case.scroll': 'Scroll',
         'case.identity': 'Identity',
         'case.next': 'Next project',
+        'case.with': 'With',
+        'case.intro': 'Intro',
+        'case.visitHere': 'Visit the site here',
     },
 };

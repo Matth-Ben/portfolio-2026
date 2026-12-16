@@ -1,0 +1,248 @@
+import gsap from 'gsap';
+import { SplitText } from 'gsap/SplitText';
+import { cubicBezier } from './easing.js';
+import { createRevealStage, REVEAL } from './webgl/reveal.js';
+import { splitMaskedLines, lineTravel } from './heading.js';
+
+gsap.registerPlugin(SplitText);
+
+/**
+ * Apparition d'une page projet (prototype V4).
+ *
+ *  - Le grand titre descend ligne par ligne dans ses masques, les petits
+ *    textes de l'en-tête (agence, rôle, catégorie, « Défiler ») montent dans
+ *    les leurs, en cascade.
+ *  - Les images (image principale, puis celles des blocs quand elles entrent
+ *    dans l'écran) apparaissent avec la trame de points de la home, du haut vers
+ *    le bas, depuis la couleur du fond, pendant qu'elles se dézooment
+ *    (webgl/reveal.js). Sans WebGL : elles se découvrent du bas vers le haut
+ *    (masque), en se dézoomant.
+ *
+ * L'aperçu du projet suivant (bas de page) n'est jamais concerné : il doit
+ * rester identique au haut de la page suivante.
+ */
+export const CASE_REVEAL = {
+    title: { duration: 1.2, stagger: 0.11 }, // les lignes descendent dans leurs masques
+    small: { duration: 0.9, delay: 0.25, stagger: 0.07, from: 110 },
+    ease: cubicBezier(0.16, 1, 0.3, 1),
+    coverDim: 0.15,
+    cover: 0.1, // s après le début du titre : l'image principale commence à apparaître
+    enter: 1.05, // une image apparaît dès que son haut arrive en bas de l'écran (un peu avant, même)
+    // Sans WebGL : le masque se lève du bas vers le haut pendant le dézoom
+    fallback: { clip: 1.4, clipEase: cubicBezier(0.76, 0, 0.24, 1), zoom: 1.45, zoomDuration: 2 },
+};
+
+/** s après le début de la descente du panneau : le titre commence à apparaître. */
+export const CASE_REVEAL_DELAY = 0.25;
+
+const PENDING = 'is-reveal-pending';
+const instances = new Map(); // conteneur → état
+const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/** Partie de la page concernée (pas l'aperçu du projet suivant). */
+const pageBody = (container) => container.querySelector('.case-body:not(.case-preview)');
+
+/** Couleur de fond derrière un élément (premier parent non transparent), en rgb 0..1. */
+function paperBehind(el) {
+    for (let node = el.parentElement; node; node = node.parentElement) {
+        const match = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(getComputedStyle(node).backgroundColor);
+        if (match && (match[4] === undefined || parseFloat(match[4]) > 0.5)) {
+            return [match[1], match[2], match[3]].map((v) => parseFloat(v) / 255);
+        }
+    }
+    return [234 / 255, 232 / 255, 222 / 255]; // #EAE8DE
+}
+
+/**
+ * Cadre qui découpe une image (maquettes : fenêtre de navigateur, téléphone) :
+ * premier parent qui masque ce qui dépasse, sous la page. La trame est
+ * découpée pareil (coins arrondis compris), sinon l'image apparaîtrait entière
+ * puis serait coupée d'un coup à la fin.
+ */
+function clipFrame(el, stop) {
+    for (let node = el.parentElement; node && node !== stop; node = node.parentElement) {
+        const cs = getComputedStyle(node);
+        if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+        const border = ['Top', 'Right', 'Bottom', 'Left'].map((side) => parseFloat(cs[`border${side}Width`]) || 0);
+        // Rayon intérieur : celui du cadre moins sa bordure
+        const radius = Math.max(0, (parseFloat(cs.borderTopLeftRadius) || 0) - Math.max(border[0], border[3]));
+        return { node, border, radius };
+    }
+    return null;
+}
+
+/** Zone visible du cadre (sa boîte sans la bordure), en coordonnées de la page. */
+function frameRect({ node, border, radius }) {
+    const r = node.getBoundingClientRect();
+    return {
+        left: r.left + border[3],
+        top: r.top + border[0],
+        width: r.width - border[1] - border[3],
+        height: r.height - border[0] - border[2],
+        radius,
+    };
+}
+
+/**
+ * États de départ, avant que la page soit visible.
+ * @param {{ head?: boolean }} options - head : l'en-tête jouera son apparition
+ *        (false quand la page arrive déjà affichée : passage au projet suivant)
+ */
+export function prepareCaseReveal(container, { head = true } = {}) {
+    destroyCaseReveal(container);
+    const body = pageBody(container);
+    if (!body || reduced()) return;
+
+    const state = { body, split: null, items: [], started: false, start: 0, stage: null, tick: null, tweens: [] };
+    instances.set(container, state);
+
+    if (head) {
+        const title = body.querySelector('.case-head .case-title');
+        if (title) {
+            // Masques agrandis : les lettres débordent de l'interligne (heading.js)
+            state.split = splitMaskedLines(title, 'case-title-line');
+            gsap.set(state.split.lines, { y: (i, line) => -lineTravel(line) });
+        }
+        state.small = Array.from(body.querySelectorAll('.case-head .case-mk'));
+        gsap.set(state.small, { yPercent: CASE_REVEAL.small.from });
+    }
+
+    // Images : l'image principale (le cadre entier est caché), puis celles des blocs
+    const cover = body.querySelector('.case-cover');
+    const media = Array.from(body.querySelectorAll('img, video')).filter((el) => !cover?.contains(el));
+    if (cover && head) {
+        const img = cover.querySelector('img');
+        // Voile de 15 % (.case-cover::after) : dessiné aussi, pour finir sur l'image exacte
+        if (img) state.items.push({ el: img, host: cover, delay: CASE_REVEAL.cover, dim: CASE_REVEAL.coverDim });
+    }
+    media.forEach((el) => state.items.push({ el, host: el, delay: 0 }));
+    state.items.forEach((item) => item.host.classList.add(PENDING));
+}
+
+/**
+ * Lance l'apparition (`delay` s plus tard) : l'en-tête, puis les images au fil
+ * du scroll.
+ */
+export function playCaseReveal(container, { delay = 0 } = {}) {
+    const state = instances.get(container);
+    if (!state || state.started) return;
+    state.started = true;
+    state.start = gsap.ticker.time + delay;
+
+    const { title, small, ease } = CASE_REVEAL;
+    if (state.split) {
+        state.tweens.push(
+            gsap.to(state.split.lines, {
+                y: 0,
+                duration: title.duration,
+                stagger: title.stagger,
+                ease,
+                delay,
+                onComplete: () => {
+                    state.split?.revert();
+                    state.split = null;
+                },
+            })
+        );
+    }
+    if (state.small?.length) {
+        state.tweens.push(gsap.to(state.small, { yPercent: 0, duration: small.duration, stagger: small.stagger, ease, delay: delay + small.delay }));
+    }
+
+    if (!state.items.length) return;
+    const panel = container.querySelector('.progress-project');
+    state.stage = panel ? createRevealStage(panel) : null;
+    state.tick = () => update(state);
+    gsap.ticker.add(state.tick);
+}
+
+/** À chaque frame : démarre les images qui entrent dans l'écran, dessine celles en cours. */
+function update(state) {
+    const now = gsap.ticker.time;
+    if (now < state.start) return;
+    const vh = window.innerHeight;
+    const active = [];
+
+    for (const item of state.items) {
+        if (item.done) continue;
+        if (item.t0 === undefined) {
+            if (now < state.start + item.delay) continue;
+            const rect = item.host.getBoundingClientRect();
+            if (rect.top > vh * CASE_REVEAL.enter) continue;
+            if (rect.bottom < 0) {
+                // Déjà passée (scroll très rapide) : affichée telle quelle
+                finish(item);
+                continue;
+            }
+            const el = item.el;
+            const ready = el.tagName === 'VIDEO' ? el.readyState >= 2 : el.complete && el.naturalWidth > 0;
+            if (!ready) {
+                if (el.tagName === 'IMG' && el.complete && !el.naturalWidth) finish(item); // image cassée
+                continue;
+            }
+            item.t0 = now;
+            if (!state.stage || state.stage.lost) {
+                fallback(item, state);
+                continue;
+            }
+            item.texture = state.stage.upload(el);
+            item.w = el.videoWidth || el.naturalWidth;
+            item.h = el.videoHeight || el.naturalHeight;
+            item.paper = paperBehind(item.host);
+            item.frame = clipFrame(item.el, state.body);
+        }
+        if (item.css) continue;
+
+        const t = now - item.t0;
+        const { zoomDuration, fade } = REVEAL;
+        if (t >= zoomDuration) item.host.classList.remove(PENDING); // la vraie image, identique, est dessous
+        if (t >= zoomDuration + fade) {
+            finish(item);
+            continue;
+        }
+        if (item.el.tagName === 'VIDEO' && item.el.readyState >= 2) state.stage.upload(item.el, item.texture);
+        active.push({ rect: item.el.getBoundingClientRect(), texture: item.texture, w: item.w, h: item.h, t, paper: item.paper, dim: item.dim, clip: item.frame ? frameRect(item.frame) : null });
+    }
+
+    // Canvas vidé une fois après la dernière image, puis laissé tel quel
+    if (active.length || state.drawn) state.stage?.render(now, active);
+    state.drawn = active.length > 0;
+    if (state.items.every((item) => item.done)) {
+        gsap.ticker.remove(state.tick);
+        state.tick = null;
+        state.stage?.destroy();
+        state.stage = null;
+    }
+}
+
+/** Sans WebGL : le masque se lève du bas vers le haut, l'image se dézoome. */
+function fallback(item, state) {
+    item.css = true;
+    const { clip, clipEase, zoom, zoomDuration } = CASE_REVEAL.fallback;
+    item.host.classList.remove(PENDING);
+    const tl = gsap.timeline({ onComplete: () => finish(item) });
+    tl.fromTo(item.host, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: clip, ease: clipEase, clearProps: 'clipPath' }, 0);
+    tl.fromTo(item.el, { scale: zoom }, { scale: 1, duration: zoomDuration, ease: CASE_REVEAL.ease, clearProps: 'scale' }, 0);
+    state.tweens.push(tl);
+}
+
+function finish(item) {
+    item.done = true;
+    item.host.classList.remove(PENDING);
+}
+
+/** Tout est affiché tel quel (départ de la page, changement de page). */
+export function destroyCaseReveal(container) {
+    const state = instances.get(container);
+    if (!state) return;
+    instances.delete(container);
+    state.tweens.forEach((tween) => tween.kill());
+    if (state.tick) gsap.ticker.remove(state.tick);
+    state.stage?.destroy();
+    state.split?.revert();
+    if (state.small) gsap.set(state.small, { clearProps: 'transform' });
+    state.items.forEach((item) => {
+        item.host.classList.remove(PENDING);
+        gsap.set([item.host, item.el], { clearProps: 'clipPath,scale' });
+    });
+}

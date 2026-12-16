@@ -59,7 +59,7 @@ function createGrid(cols, rows) {
 const UNIFORMS = [
     'uRect', 'uRes', 'uSkew', 'uPad', 'uDpr', 'uTexA', 'uTexB', 'uCoverA', 'uCoverB',
     'uProgress', 'uDir', 'uTime', 'uAlpha', 'uGray', 'uDim', 'uZoomA', 'uZoomB', 'uWave', 'uWaveAmount',
-    'uFabric', 'uSplit', 'uVert', 'uBend', 'uRipple', 'uClick', 'uClickAmp',
+    'uFabric', 'uSplit', 'uVert', 'uBend', 'uRipple', 'uClick', 'uClickAmp', 'uShiftA', 'uShiftB',
 ];
 
 // Onde au clic sur une image (maquette V2) : un seul anneau part du point
@@ -80,6 +80,8 @@ class Plane {
         this.direction = 1;        // +1 suivant, -1 précédent
         this.scale = 1;            // agrandissement de l'image (1 = cadrage `cover` exact)
         this.nextScale = 1;        // agrandissement de l'image entrante
+        this.shift = 0;            // translation horizontale de l'image (en largeur d'image, signée)
+        this.nextShift = 0;        // translation horizontale de l'image entrante
         this.wave = 0;             // vague façon tissu : 0 = image immobile, 1 = ondulation complète
         this.waveBoost = 0;        // 0 → 1 : accélère la vague (comme au milieu d'une transition)
         this.fabric = 0;           // vague en plus, en largeur d'image (changement d'échelle, défilement)
@@ -245,13 +247,29 @@ class Stage {
     loadTexture(src) {
         const url = new URL(src, window.location.href).href;
         if (!this.textures.has(url)) {
-            const promise = this._loadTexture(url).catch((error) => {
+            // Une image à la fois (décodage, réduction, envoi au GPU) : une
+            // dizaine en parallèle saturent le GPU et font saccader l'animation
+            const promise = this._queueLoad(() => this._loadTexture(url)).catch((error) => {
                 this.textures.delete(url);
                 throw error;
             });
             this.textures.set(url, promise);
         }
         return this.textures.get(url);
+    }
+
+    /** Chargements de textures l'un après l'autre, dans l'ordre des demandes. */
+    _queueLoad(load) {
+        const run = (this._loads || Promise.resolve()).then(load);
+        this._loads = run.catch(() => {});
+        return run;
+    }
+
+    /** Prochaine frame libre pour un envoi de texture (une par frame, dans l'ordre). */
+    _uploadSlot() {
+        const slot = (this._uploads || Promise.resolve()).then(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
+        this._uploads = slot;
+        return slot;
     }
 
     async _loadTexture(url) {
@@ -281,6 +299,9 @@ class Stage {
             }
         }
 
+        // Envoi au GPU (et mipmaps) : un seul par frame, sinon une dizaine
+        // d'images envoyées d'un coup bloquent l'animation en cours
+        await this._uploadSlot();
         if (this.lost) throw new Error('WebGL context lost');
 
         const texture = gl.createTexture();
@@ -357,7 +378,7 @@ class Stage {
             queue.push(plane, rect, alpha);
             signature.push(
                 rect.left, rect.top, rect.width, rect.height, alpha,
-                plane.progress, plane.direction, plane.gray, plane.scale, plane.nextScale, plane.wave, plane.waveBoost,
+                plane.progress, plane.direction, plane.gray, plane.scale, plane.nextScale, plane.shift, plane.nextShift, plane.wave, plane.waveBoost,
                 plane.dim.r, plane.dim.g, plane.dim.b, plane.dim.a,
                 plane.split, plane.vertical ? 1 : 0
             );
@@ -441,6 +462,8 @@ class Stage {
             gl.uniform1f(uniforms.uVert, plane.vertical ? 1 : 0);
             gl.uniform1f(uniforms.uBend, plane.bend);
             gl.uniform1f(uniforms.uRipple, plane.ripple);
+            gl.uniform1f(uniforms.uShiftA, plane.shift);
+            gl.uniform1f(uniforms.uShiftB, plane.nextTexture ? plane.nextShift : plane.shift);
 
             gl.drawElements(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_SHORT, 0);
         }

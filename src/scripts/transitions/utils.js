@@ -9,6 +9,7 @@ import { initProjectBackground, playProjectOpen } from '../project-background.js
 import { PANEL_CONFIG, closePanelInstant, closePanel, isPanelClosed, openPanel, resetPanel } from './panel.js';
 import { hideHomeUI, animateHomeUIIn } from '../home-ui.js';
 import { url } from '../i18n.js';
+import { prepareCaseReveal, playCaseReveal, CASE_REVEAL_DELAY } from '../case-reveal.js';
 
 /**
  * Briques partagées par les transitions Barba.
@@ -203,6 +204,11 @@ export function prepareProjectPage(container, { panelClosed = false, linksHidden
 
     if (panelClosed) closePanelInstant(panel);
 
+    // Titre, petits textes et images partent cachés : ils apparaissent pendant
+    // la descente du panneau (case-reveal.js). Panneau déjà ouvert (projet
+    // suivant) : seules les images des blocs apparaîtront, au scroll.
+    prepareCaseReveal(container, { head: panelClosed });
+
     if (linksHidden) {
         gsap.set(container.querySelectorAll('.transition-link'), { opacity: 0, yPercent: -100 });
         gsap.set(container.querySelectorAll('.progress-back'), { scaleX: 0, transformOrigin: 'left center' });
@@ -234,8 +240,11 @@ export function introProjectPage(container, { panelDelay = PANEL_CONFIG.delay } 
     if (isPanelClosed(panel)) {
         tl.add(openPanel(panel, { delay: panelDelay }), 0);
         tl.add(() => initProjectScroll(container));
+        // Les textes apparaissent peu après le début de la descente du panneau
+        playCaseReveal(container, { delay: panelDelay + CASE_REVEAL_DELAY });
     } else {
         initProjectScroll(container);
+        playCaseReveal(container);
     }
 
     initPageContent(container);

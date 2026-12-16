@@ -22,26 +22,28 @@ uniform float uVert;       // 1 = la trame balaie du bas vers le haut (passage a
 uniform vec2 uRes;         // taille du viewport (px CSS)
 uniform vec3 uClick;       // onde du clic : x, y (px d'écran), avancement 0 → 1 (< 0 : aucune)
 uniform float uClickAmp;   // amplitude de l'onde, en hauteur d'écran
+uniform float uShiftA;     // translation horizontale de l'image courante (UV) : changement de slide, glisser
+uniform float uShiftB;     // translation horizontale de l'image entrante (UV)
 
 varying vec2 vUv;
 varying vec2 vPx;
 
 vec4 fromTex(vec2 uv) {
-    return texture2D(uTexA, (uv - 0.5) * uZoomA * uCoverA + 0.5);
+    return texture2D(uTexA, (uv - 0.5) * uZoomA * uCoverA + 0.5 + vec2(uShiftA, 0.0));
 }
 
 vec4 toTex(vec2 uv) {
-    return texture2D(uTexB, (uv - 0.5) * uZoomB * uCoverB + 0.5);
+    return texture2D(uTexB, (uv - 0.5) * uZoomB * uCoverB + 0.5 + vec2(uShiftB, 0.0));
 }
 
 // Variantes floues : `bias` décale le niveau de mipmap lu (sans effet en WebGL1,
 // où les textures n'ont pas de mipmaps)
 vec4 fromTex(vec2 uv, float bias) {
-    return texture2D(uTexA, (uv - 0.5) * uZoomA * uCoverA + 0.5, bias);
+    return texture2D(uTexA, (uv - 0.5) * uZoomA * uCoverA + 0.5 + vec2(uShiftA, 0.0), bias);
 }
 
 vec4 toTex(vec2 uv, float bias) {
-    return texture2D(uTexB, (uv - 0.5) * uZoomB * uCoverB + 0.5, bias);
+    return texture2D(uTexB, (uv - 0.5) * uZoomB * uCoverB + 0.5 + vec2(uShiftB, 0.0), bias);
 }
 
 float hash(vec2 p) {
