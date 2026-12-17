@@ -1,26 +1,28 @@
 {
   "fr": {
     "hero": {
-      "title": "Salut, moi c’est Matthias,</br>développeur créatif",
-      "description": "Développeur front-end créatif, je conçois des sites qui se ressentent autant qu’ils se lisent : animations GSAP, transitions fluides, shaders WebGL et intégration au pixel près. J’accompagne agences et institutions culturelles (théâtres, musées, salles de concert) pour donner à chaque projet une identité en mouvement, sans sacrifier la performance ni l’accessibilité."
+      "title": "Salut, moi c’est Matthias,</br>développeur front-end freelance à Lyon",
+      "description": "Développeur front-end freelance à Lyon et expert WordPress, je conçois des sites sur-mesure qui se ressentent autant qu’ils se lisent : intégration au pixel près, UI/UX soignée, accessibilité (RGAA, WCAG) et performance. Animations GSAP, transitions fluides et WebGL : j’accompagne agences, institutions culturelles et marques pour donner à chaque projet une identité en mouvement."
     },
     "skills": [
       "Front-end sur-mesure",
-      "Animations web",
-      "WebGL",
-      "Expériences immersives"
+      "WordPress",
+      "UI & UX",
+      "Accessibilité",
+      "Animations web"
     ]
   },
   "en": {
     "hero": {
-      "title": "Hey, I’m Matthias,</br>a French creative developer",
-      "description": "Creative front-end developer, I build websites you feel as much as you read: GSAP animation, seamless transitions, WebGL shaders and pixel-perfect integration. I work with agencies and cultural institutions (theatres, museums, concert venues) to give every project an identity in motion, without trading off performance or accessibility."
+      "title": "Hey, I’m Matthias,</br>a freelance front-end developer in Lyon",
+      "description": "Freelance front-end developer in Lyon, France, and WordPress expert, I build bespoke websites you feel as much as you read: pixel-perfect integration, considered UI/UX, accessibility (WCAG) and performance. GSAP animation, seamless transitions and WebGL: I work with agencies, cultural institutions and brands to give every project an identity in motion."
     },
     "skills": [
       "Bespoke front-end",
-      "Web animation",
-      "WebGL",
-      "Immersive experiences"
+      "WordPress",
+      "UI & UX",
+      "Accessibility",
+      "Web animation"
     ]
   }
 }

@@ -3,6 +3,7 @@ import MainLayout from "../layouts/MainLayout.astro";
 import contactContent from "../data/contact-data.json";
 import { pick } from "../i18n/content.js";
 import { localizePath, useTranslations } from "../i18n/index.js";
+import { absoluteUrl, getSeo, contactJsonLd } from "../i18n/seo.js";
 
 interface Props {
   lang: string;
@@ -10,13 +11,21 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const meta = getSeo(lang).contact;
+const pageUrl = absoluteUrl(localizePath("/contact", lang));
 const contactData = pick(contactContent, lang);
 
 // Lien mailto avec un objet et un message de départ à compléter
 const mailto = `mailto:${contactData.email}?subject=${encodeURIComponent(contactData.mail.subject)}&body=${encodeURIComponent(contactData.mail.body)}`;
 ---
 
-<MainLayout title={t("meta.contact")} namespace="contact" lang={lang}>
+<MainLayout
+  title={meta.title}
+  description={meta.description}
+  jsonLd={contactJsonLd(lang, pageUrl)}
+  namespace="contact"
+  lang={lang}
+>
   <section
     class="transition-section absolute inset-0 w-full h-screen m-auto overflow-hidden z-20"
     style="right: calc(100% - var(--sidebar-width)); height: var(--sidebar-height); width: var(--sidebar-width);"
@@ -35,7 +44,7 @@ const mailto = `mailto:${contactData.email}?subject=${encodeURIComponent(contact
       <img
         id="transition-image"
         src="/images/chaillot/e242fbc5805242d87b1ede75387c2de2d13c0fbd_3908f48bc3.png"
-        alt="Project"
+        alt=""
         class="w-full h-full object-cover"
       />
     </div>

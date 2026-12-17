@@ -6,6 +6,7 @@ import CaseBlocks from '../components/CaseBlocks.astro';
 import homeData from '../data/home-data.json';
 import { getProject } from '../i18n/content.js';
 import { LOCALES, localizePath, useTranslations } from '../i18n/index.js';
+import { absoluteUrl, projectDescription, projectJsonLd, projectTitle } from '../i18n/seo.js';
 
 /**
  * Page projet (étude de cas), rendue pour chaque langue par src/pages/[slug].astro
@@ -54,11 +55,26 @@ const nextProject = next && next.slug !== project.slug ? getProject(next.slug, l
 const host = url ? new URL(url).host.replace(/^www\./, '') : null;
 const pad = (n) => String(n).padStart(2, '0');
 
+// Référencement : titre, description et données structurées de la page
+const pageTitle = projectTitle(project, lang);
+const pageDescription = projectDescription(project);
+const pageUrl = absoluteUrl(localizePath(`/${project.slug}`, lang));
+const jsonLd = projectJsonLd(project, lang, pageUrl, pageDescription);
+
 // L'identité prend le numéro qui suit le dernier chapitre
 const chapterCount = blocks.filter((block) => block.discriminant === 'chapter').length;
 ---
 
-<MainLayout title={t('meta.project').replace('{title}', title)} namespace="project-detail" lang={lang}>
+<MainLayout
+    title={pageTitle}
+    description={pageDescription}
+    image={image}
+    imageAlt={project.imageAlt}
+    jsonLd={jsonLd}
+    type="article"
+    namespace="project-detail"
+    lang={lang}
+>
     <section class="mainProject fixed z-10 w-full h-dvh top-0 left-0 overflow-hidden">
       <nav class="relative px-4 md:px-5 pt-5 pb-5 md:pb-[calc(24*var(--fluid))]">
         <!-- Trois colonnes : "Retour" reste centré quelle que soit la largeur

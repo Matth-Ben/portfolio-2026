@@ -3,6 +3,7 @@ import barba from '@barba/core';
 import { lockScroll } from './lenis.js';
 import { EASE_LEAVE, EASE_PANEL } from './easing.js';
 import { scrubProjectNext, PROJECT_CONFIG } from './project-background.js';
+import { revealNextCover } from './case-reveal.js';
 
 /**
  * Fin de page et passage au projet suivant (prototype).
@@ -183,6 +184,8 @@ export function initProjectScroll(container = document) {
         force = 0;
         lockScroll();
         barba.prefetch?.(href);
+        // L'image de l'aperçu apparaîtra avec la trame en entrant dans l'écran
+        revealNextCover(container);
 
         const panelHeight = panel?.offsetHeight || window.innerHeight * 0.5;
         const from = contentOffset(shown) + pull;

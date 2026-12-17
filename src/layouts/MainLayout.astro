@@ -1,14 +1,44 @@
 ---
 import { LANG_STORAGE_KEY, LOCALES, localizePath, useTranslations } from "../i18n/index.js";
+import { DEFAULT_IMAGE, absoluteUrl, alternates, getSeo, seo } from "../i18n/seo.js";
 
 interface Props {
   title: string;
   namespace: string;
   lang?: string;
+  /** Description affichée par Google sous le titre (≈ 155 caractères). */
+  description?: string;
+  /** Image de partage (réseaux sociaux), chemin du site. */
+  image?: string;
+  imageAlt?: string;
+  /** Données structurées schema.org de la page. */
+  jsonLd?: object;
+  /** Page à ne pas indexer (ancienne page, brouillon…). */
+  noindex?: boolean;
+  /** Type Open Graph : "website" (accueil, pages) ou "article" (étude de cas). */
+  type?: string;
 }
 
-const { title, namespace, lang = "fr" } = Astro.props;
+const {
+  title,
+  namespace,
+  lang = "fr",
+  description,
+  image = DEFAULT_IMAGE,
+  imageAlt,
+  jsonLd,
+  noindex = false,
+  type = "website",
+} = Astro.props;
 const t = useTranslations(lang);
+
+// Adresse officielle de la page et ses versions dans les autres langues
+const versions = alternates(Astro.url.pathname);
+const canonical = versions.find((version) => version.lang === lang)?.href ?? absoluteUrl(Astro.url.pathname);
+const xDefault = versions.find((version) => version.lang === "fr")?.href;
+const ogImage = absoluteUrl(image);
+const ogLocale = getSeo(lang).locale;
+const ogAlternateLocales = LOCALES.filter((locale) => locale !== lang).map((locale) => seo[locale].locale);
 
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
@@ -24,7 +54,35 @@ import "../styles/loader.css";
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <meta name="author" content="Matthias Benoit" />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <!-- Adresse officielle et versions FR / EN de la page (src/i18n/seo.js) -->
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {!noindex && versions.map((version) => (
+      <link rel="alternate" hreflang={version.lang} href={version.href} />
+    ))}
+    {!noindex && xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+
+    <!-- Partage sur les réseaux sociaux et messageries (Open Graph) -->
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Matthias Benoit" />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    <meta property="og:locale" content={ogLocale} />
+    {ogAlternateLocales.map((locale) => <meta property="og:locale:alternate" content={locale} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Données structurées pour Google (schema.org) -->
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <meta name="theme-color" content="#232323" />
     <meta name="generator" content={Astro.generator} />
 
     <!-- Langue : au premier passage, on suit la langue principale du

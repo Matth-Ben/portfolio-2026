@@ -150,10 +150,70 @@ export function playCaseReveal(container, { delay = 0 } = {}) {
     }
 
     if (!state.items.length) return;
-    const panel = container.querySelector('.progress-project');
-    state.stage = panel ? createRevealStage(panel) : null;
+    run(container, state);
+}
+
+/** Démarre (ou relance) la boucle de dessin, avec sa trame WebGL. */
+function run(container, state) {
+    if (state.tick) return;
+    if (!state.stage) {
+        const panel = container.querySelector('.progress-project');
+        state.stage = panel ? createRevealStage(panel) : null;
+    }
     state.tick = () => update(state);
     gsap.ticker.add(state.tick);
+    // Première image tout de suite : une image reprise d'une autre page
+    // (passage au projet suivant) ne doit pas disparaître une frame
+    state.tick();
+}
+
+/** Image principale de l'aperçu du projet suivant (bas de page). */
+const previewCover = (container) => container.querySelector('.case-preview .case-cover');
+
+/**
+ * Passage au projet suivant : l'image principale de l'aperçu, encore sous
+ * l'écran, apparaît avec la trame quand elle y entre (comme celles des blocs),
+ * au lieu de surgir d'un coup. La page suivante reprend cette apparition là
+ * où elle en est (takeNextCover, continueCoverReveal).
+ */
+export function revealNextCover(container) {
+    const cover = previewCover(container);
+    const img = cover?.querySelector('img');
+    if (!img) return;
+    img.loading = 'eager'; // chargée dès maintenant : elle arrive dans l'écran
+    const state = instances.get(container);
+    if (!state?.started || state.items.some((item) => item.el === img)) return;
+    // Déjà visible : elle reste telle quelle
+    if (cover.getBoundingClientRect().top < window.innerHeight) return;
+    cover.classList.add(PENDING);
+    state.items.push({ el: img, host: cover, delay: 0, dim: CASE_REVEAL.coverDim });
+    run(container, state);
+}
+
+/**
+ * État de l'apparition de l'image de l'aperçu, au moment de changer de page.
+ * @returns {{ t0: number | null } | null} null : rien à reprendre (image
+ *          affichée telle quelle) ; t0 null : apparition pas encore commencée
+ */
+export function takeNextCover(container) {
+    const img = previewCover(container)?.querySelector('img');
+    const item = img && instances.get(container)?.items.find((entry) => entry.el === img);
+    if (!item || item.done) return null;
+    return { t0: item.t0 ?? null };
+}
+
+/**
+ * Page suivante : son image principale (identique à celle de l'aperçu)
+ * continue l'apparition commencée sur la page précédente.
+ * À appeler entre prepareCaseReveal et playCaseReveal.
+ */
+export function continueCoverReveal(container, carry) {
+    const state = instances.get(container);
+    const cover = state && carry ? state.body.querySelector('.case-cover') : null;
+    const img = cover?.querySelector('img');
+    if (!img || state.items.some((item) => item.el === img)) return;
+    cover.classList.add(PENDING);
+    state.items.unshift({ el: img, host: cover, delay: 0, dim: CASE_REVEAL.coverDim, resume: carry.t0 ?? undefined });
 }
 
 /** À chaque frame : démarre les images qui entrent dans l'écran, dessine celles en cours. */
@@ -180,7 +240,8 @@ function update(state) {
                 if (el.tagName === 'IMG' && el.complete && !el.naturalWidth) finish(item); // image cassée
                 continue;
             }
-            item.t0 = now;
+            // Reprise d'une apparition commencée sur la page précédente
+            item.t0 = item.resume ?? now;
             if (!state.stage || state.stage.lost) {
                 fallback(item, state);
                 continue;

@@ -2,6 +2,7 @@
 import MainLayout from "../layouts/MainLayout.astro";
 import homeData from "../data/home-data.json";
 import { localizePath, useTranslations } from "../i18n/index.js";
+import { getSeo, homeJsonLd } from "../i18n/seo.js";
 
 interface Props {
   lang: string;
@@ -9,9 +10,16 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const meta = getSeo(lang).home;
 ---
 
-<MainLayout title={t("meta.home")} namespace="home" lang={lang}>
+<MainLayout
+  title={meta.title}
+  description={meta.description}
+  jsonLd={homeJsonLd(lang)}
+  namespace="home"
+  lang={lang}
+>
   <!-- Hero Section -->
   <section
     class="mainHome absolute inset-0 w-full h-screen m-auto overflow-hidden"
