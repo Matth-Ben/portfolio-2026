@@ -14,6 +14,8 @@ const isDev = process.argv.includes('dev');
 
 // https://astro.build/config
 export default defineConfig({
+  // Adresse du site en production : balises canonical, hreflang, sitemap
+  site: 'https://www.matthiasbenoit.fr',
   prefetch: false, // Disable prefetching to avoid conflicts with Barba.js
   integrations: isDev ? [react(), keystatic()] : [],
   vite: {

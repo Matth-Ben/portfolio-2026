@@ -3,6 +3,7 @@ import MainLayout from "../layouts/MainLayout.astro";
 import aboutContent from "../data/about-data.json";
 import { pick } from "../i18n/content.js";
 import { localizePath, useTranslations } from "../i18n/index.js";
+import { absoluteUrl, getSeo, aboutJsonLd } from "../i18n/seo.js";
 
 interface Props {
   lang: string;
@@ -10,15 +11,29 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const meta = getSeo(lang).about;
+const pageUrl = absoluteUrl(localizePath("/about", lang));
 const aboutData = pick(aboutContent, lang);
 ---
 
-<MainLayout title={t("meta.about")} namespace="about" lang={lang}>
+<MainLayout
+  title={meta.title}
+  description={meta.description}
+  jsonLd={aboutJsonLd(lang, pageUrl)}
+  namespace="about"
+  lang={lang}
+>
   <!-- Hero Section
        Desktop : grille 12 colonnes, la 12e est laissée à la bande image.
+       Trois rangées 1fr / auto / 1fr : le titre est centré dans l'écran tant
+       que la description tient dessous, sinon il remonte (jamais de
+       chevauchement, les rangées 1fr ne descendent pas sous leur contenu).
+       Colonne fixée (grid-cols-1) : en `auto`, sa largeur suivrait le contenu
+       et changerait au découpage des textes, qui seraient alors redécoupés
+       en pleine animation (et apparaîtraient d'un coup).
        Mobile  : une colonne, la bande est réservée par un padding. -->
   <section
-    class="relative h-dvh flex flex-col justify-between p-6 max-md:pr-[calc(var(--sidebar-width)+1.5rem)] overflow-hidden"
+    class="relative h-dvh flex flex-col justify-between md:grid md:grid-cols-1 md:grid-rows-[1fr_auto_1fr] md:gap-6 p-6 max-md:pr-[calc(var(--sidebar-width)+1.5rem)] overflow-hidden"
   >
     <div class="grid md:grid-cols-12 gap-6">
       <div class="md:col-span-11 text-center">
@@ -37,13 +52,11 @@ const aboutData = pick(aboutContent, lang);
         </p>
       </div>
     </div>
-    <div
-      class="md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-full"
-    >
+    <div>
       <div class="md:grid md:grid-cols-12 md:gap-6">
         <div class="md:col-span-11">
           <h1
-            class="ts-big text-center"
+            class="ts-big ts-big--fit text-center"
             data-text-split="lines"
             data-text-animation="reveal"
             data-text-trigger="load"
@@ -55,7 +68,7 @@ const aboutData = pick(aboutContent, lang);
         </div>
       </div>
     </div>
-    <div class="grid md:grid-cols-12 gap-6">
+    <div class="grid md:grid-cols-12 gap-6 md:self-end">
       <div class="md:col-span-3 md:col-start-5">
         <p
           class="ts-little text-center"
@@ -90,7 +103,7 @@ const aboutData = pick(aboutContent, lang);
       <img
         id="transition-image"
         src="/images/chaillot/e242fbc5805242d87b1ede75387c2de2d13c0fbd_3908f48bc3.png"
-        alt="Project"
+        alt=""
         class="w-full h-full object-cover"
       />
     </div>

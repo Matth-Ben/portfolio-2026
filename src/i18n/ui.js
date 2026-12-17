@@ -4,17 +4,12 @@
  */
 export const ui = {
     fr: {
-        'meta.home': 'Portfolio - Accueil',
-        'meta.about': 'Portfolio - À propos',
-        'meta.contact': 'Portfolio - Contact',
-        'meta.project': 'Projet : {title} - BENOIT Matthias',
-
         'nav.about': 'À propos',
         'nav.contact': 'Contact',
         'nav.back': 'Retour',
         'lang.switch': 'Langue',
 
-        'home.title': 'Matthias Benoit<br />Développeur créatif',
+        'home.title': 'Matthias Benoit<br />Développeur front-end freelance',
         'home.discover': 'Découvrir',
         'home.previous': 'Précédent',
         'home.next': 'Suivant',
@@ -38,17 +33,12 @@ export const ui = {
         'case.visitHere': 'Voir le site ici',
     },
     en: {
-        'meta.home': 'Portfolio - Home',
-        'meta.about': 'Portfolio - About',
-        'meta.contact': 'Portfolio - Contact',
-        'meta.project': 'Project: {title} - Matthias BENOIT',
-
         'nav.about': 'About',
         'nav.contact': 'Contact',
         'nav.back': 'Back',
         'lang.switch': 'Language',
 
-        'home.title': 'Matthias Benoit<br />French creative developer',
+        'home.title': 'Matthias Benoit<br />Freelance front-end developer',
         'home.discover': 'Discover',
         'home.previous': 'Previous',
         'home.next': 'Next',

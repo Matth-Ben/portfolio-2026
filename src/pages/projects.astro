@@ -3,7 +3,8 @@ import MainLayout from "../layouts/MainLayout.astro";
 import projectsData from "../data/projects-data.json";
 ---
 
-<MainLayout title="Portfolio - Projets" namespace="projects">
+<!-- Ancienne page, plus liée depuis le site : exclue de Google et du sitemap -->
+<MainLayout title="Portfolio - Projets" namespace="projects" noindex>
   <!-- Hero Section -->
   <section
     class="mainProjects absolute inset-0 w-full h-screen m-auto overflow-hidden bg-black"

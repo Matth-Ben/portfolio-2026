@@ -71,7 +71,7 @@ const SPLIT_TYPES = { char: 'chars', word: 'words', line: 'lines', chars: 'chars
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** element → { split, targets, preset, stagger, duration, delay, tween, observer, revealed } */
+/** element → { split, targets, preset, stagger, duration, delay, tween, observer, revealed, revealStart } */
 const registry = new Map();
 
 // Inits en attente (polices, stabilisation du layout), par conteneur. Un nouvel
@@ -152,6 +152,10 @@ function setupElement(element) {
             entry.targets = self[splitType] || [];
             // Tant que le texte n'a pas été révélé, il reste dans son état initial
             if (!entry.revealed) gsap.set(entry.targets, preset.hidden);
+            // Redécoupé pendant son apparition (police chargée tard, largeur
+            // qui change) : les nouveaux morceaux reprennent là où en était
+            // l'animation, au lieu d'apparaître d'un coup
+            else resumeReveal(entry);
         },
     });
 
@@ -190,6 +194,7 @@ export async function swapSplitText(element, html) {
     }
 
     const wasRevealed = entry.revealed;
+    entry.revealStart = undefined;
     if (wasRevealed && entry.targets.length) {
         await gsap.to(entry.targets, {
             ...entry.preset.exit,
@@ -238,6 +243,7 @@ export function animateTextOut(container, { duration = 0.4, stagger = 0.02 } = {
         entry.observer?.disconnect();
         entry.tween?.kill();
         entry.revealed = true; // un redécoupage tardif ne doit plus rien remettre à zéro
+        entry.revealStart = undefined; // ni relancer l'apparition
 
         tl.to(
             entry.targets,
@@ -306,6 +312,8 @@ async function waitForFonts() {
 
 function reveal(entry, delay = 0) {
     entry.revealed = true;
+    // Début de l'apparition, sur l'horloge de GSAP (voir resumeReveal)
+    entry.revealStart = gsap.ticker.time + delay;
     entry.tween = gsap.to(entry.targets, {
         ...entry.preset.visible,
         duration: entry.duration,
@@ -314,6 +322,28 @@ function reveal(entry, delay = 0) {
         ease: entry.preset.ease,
         overwrite: true,
     });
+}
+
+/** Reprend l'apparition en cours sur les morceaux d'un nouveau découpage. */
+function resumeReveal(entry) {
+    if (entry.revealStart === undefined) return; // sortie ou changement de langue
+    const elapsed = gsap.ticker.time - entry.revealStart;
+    const total = entry.duration + entry.stagger * Math.max(0, entry.targets.length - 1);
+    if (elapsed >= total) {
+        entry.revealStart = undefined; // terminée : les morceaux restent visibles
+        return;
+    }
+    entry.tween?.kill();
+    gsap.set(entry.targets, entry.preset.hidden);
+    entry.tween = gsap.to(entry.targets, {
+        ...entry.preset.visible,
+        duration: entry.duration,
+        stagger: entry.stagger,
+        delay: Math.max(0, -elapsed),
+        ease: entry.preset.ease,
+        overwrite: true,
+    });
+    if (elapsed > 0) entry.tween.totalTime(elapsed);
 }
 
 function observe(element, entry) {

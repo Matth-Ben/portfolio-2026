@@ -68,4 +68,10 @@
     .ts-big {
         font-size: calc(200 * var(--fluid));
     }
+
+    /* Titre d'À propos (3 lignes) : plafonné par la hauteur de l'écran pour
+       laisser la place à la description sur les écrans bas */
+    .ts-big--fit {
+        font-size: min(calc(200 * var(--fluid)), 26dvh);
+    }
 }

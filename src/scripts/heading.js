@@ -132,6 +132,10 @@ export function headingOut(el, vars = {}) {
     if (reduced()) return gsap.to(el, { opacity: 0, duration: 0.3 });
     const current = kill(el);
     const targets = lines(el) || split(el);
+    // Les lignes ne se recoupent plus : vers About / Contact, la section de la
+    // home rétrécit en bande pendant la sortie ; une ligne qui passerait sur
+    // plusieurs rangs grandirait avec son masque et en ressortirait en partie
+    gsap.set(targets, { whiteSpace: 'nowrap' });
     current.tween = gsap.to(targets, { y: (i, line) => below(line), ...HEADING.out, ...vars });
     return current.tween;
 }
