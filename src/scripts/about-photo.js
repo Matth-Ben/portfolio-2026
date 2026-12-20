@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { TEXT_SPLIT_EVENT } from './text-animations.js';
 
 /**
  * Photo de la page À propos (maquette V2).
@@ -488,12 +489,104 @@ class AboutPhoto {
     }
 }
 
+/*
+ * Place de la photo d'après le titre (desktop) : dans la maquette, elle
+ * commence 72px avant la fin de la 2e ligne, dont le dernier mot passe devant
+ * elle (la 1re ligne ne passe que derrière son bord). Les lignes dépendent du
+ * texte, de la langue et de la largeur : la photo est recalée à chaque
+ * découpage du titre (TEXT_SPLIT_EVENT) et au redimensionnement. Sans titre
+ * découpé, elle garde sa place CSS par défaut. Mobile : sous le titre (CSS).
+ */
+const PLACE = {
+    width: 319, // px de la maquette : largeur de la photo, qui donne l'échelle
+    overlap: 72, // px : avant la fin de la 2e ligne
+    clearance: 40, // px : écart minimal avec la bande (inclinaison comprise)
+};
+
+const layouts = new WeakMap(); // conteneur Barba → AbortController
+
+/** Bord droit du texte d'une ligne, sans l'espace qui la termine (px écran). */
+function lineTextRight(line) {
+    const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    let last = null;
+    let end = 0;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const index = node.data.search(/\S\s*$/);
+        if (index !== -1) {
+            last = node;
+            end = index + 1;
+        }
+    }
+    if (!last) return null;
+    const range = document.createRange();
+    range.setStart(line, 0);
+    range.setEnd(last, end);
+    const rights = [...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => rect.right);
+    return rights.length ? Math.max(...rights) : null;
+}
+
+/** Largeur de la bande (--sidebar-width, en rem ou en px). */
+function sidebarWidth(element) {
+    const value = getComputedStyle(element).getPropertyValue('--sidebar-width').trim();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    return value.endsWith('rem') ? parseFloat(value) * rem : parseFloat(value) || 0;
+}
+
+/** Cale la photo sur la fin de la 2e ligne du titre (variable --photo-x). */
+function placePhoto(section, figure) {
+    const lines = section.querySelectorAll('.about-title .split-line');
+    const right = lines.length > 1 ? lineTextRight(lines[1]) : null;
+    if (right === null) {
+        figure.style.removeProperty('--photo-x');
+        return;
+    }
+    const unit = figure.offsetWidth / PLACE.width; // offsetWidth : sans l'inclinaison
+    const max = section.clientWidth - sidebarWidth(section) - (PLACE.width + PLACE.clearance) * unit;
+    const x = Math.max(0, Math.min(right - section.getBoundingClientRect().left - PLACE.overlap * unit, max));
+    figure.style.setProperty('--photo-x', `${x.toFixed(1)}px`);
+}
+
+/** Suit le titre : la photo se recale à chaque nouveau découpage de ses lignes. */
+function initPhotoLayout(container) {
+    const section = container.querySelector('.about');
+    const figure = section?.querySelector('.about-photo');
+    if (!figure || layouts.has(container)) return;
+
+    const abort = new AbortController();
+    layouts.set(container, abort);
+    let frame = 0;
+    const update = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+            if (abort.signal.aborted) return;
+            placePhoto(section, figure);
+            // Premier calage d'un coup (photo encore cachée), les suivants
+            // glissent (changement de langue, redimensionnement)
+            if (!figure.classList.contains('is-placed') && figure.style.getPropertyValue('--photo-x')) {
+                requestAnimationFrame(() => figure.classList.add('is-placed'));
+            }
+        });
+    };
+    abort.signal.addEventListener('abort', () => cancelAnimationFrame(frame));
+
+    section.addEventListener(
+        TEXT_SPLIT_EVENT,
+        (event) => {
+            if (event.target.classList?.contains('about-title')) update();
+        },
+        { signal: abort.signal }
+    );
+    window.addEventListener('resize', update, { signal: abort.signal, passive: true });
+    update();
+}
+
 const instances = new WeakMap(); // conteneur Barba → AboutPhoto
 
 /** Prépare la photo d'une page (sans effet si la page n'en a pas). */
 export async function prepareAboutPhoto(container) {
     const figure = container?.querySelector('.about-photo');
     if (!figure || instances.has(container)) return;
+    initPhotoLayout(container);
     const photo = new AboutPhoto(figure);
     instances.set(container, photo);
     try {
@@ -521,4 +614,6 @@ export function hideAboutPhoto(container) {
 export function destroyAboutPhoto(container) {
     instances.get(container)?.destroy();
     instances.delete(container);
+    layouts.get(container)?.abort();
+    layouts.delete(container);
 }

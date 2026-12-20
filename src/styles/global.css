@@ -496,6 +496,12 @@ h6 {
     position: absolute;
 }
 
+/* Previous / Next / All projects sont des <button> : le style du navigateur
+   leur retire la casse héritée, on la leur rend */
+.home-info button {
+    text-transform: inherit;
+}
+
 .home-info .project-info {
     top: 21px;
     right: 1rem;
@@ -558,13 +564,19 @@ h6 {
     .home-info .project-title-box {
         white-space: normal;
         clip-path: none;
-        text-indent: calc(58 * var(--fluid));
     }
 
-    /* Nom découpé en lignes (changement de projet) : seule la première ligne
-       garde le retrait */
-    .home-info .project-title > * + * {
-        text-indent: 0;
+    /* Place du compteur devant la première ligne du nom : un flottant d'1px
+       de haut, pas un retrait (text-indent). Au changement de projet, le nom
+       est découpé en lignes et le retrait se reportait sur chaque mot du
+       découpage : les lignes n'étaient plus les mêmes pendant l'animation
+       (« Le / Transbordeur », puis « Le Transbordeur » à la fin). Le flottant
+       ne décale que la première ligne, découpée ou non. */
+    .home-info .project-title-box > *::before {
+        content: '';
+        float: left;
+        width: calc(58 * var(--fluid));
+        height: 1px;
     }
 
     .home-info .project-counter {
@@ -1088,13 +1100,19 @@ body:has([data-barba-namespace="project-detail"]) .lang-switch {
     --tilt: 5.97deg; /* lu aussi par about-photo.js (survol) */
     position: absolute;
     z-index: 1;
-    left: calc(700.7 * var(--u));
+    /* --photo-x : fin de la 2e ligne du titre moins 72px (about-photo.js) */
+    left: var(--photo-x, calc(700.7 * var(--u)));
     top: calc(139.6 * var(--u));
     width: calc(319 * var(--u));
     height: calc(357.3 * var(--u));
     margin: 0;
     overflow: hidden;
     transform: rotate(var(--tilt));
+}
+
+/* Recalée au changement de langue ou de largeur : elle glisse */
+.about-photo.is-placed {
+    transition: left 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .about-photo img {
@@ -1236,9 +1254,15 @@ body:has([data-barba-namespace="project-detail"]) .lang-switch {
     text-transform: uppercase;
 }
 
+/* Zone cliquable agrandie autour du texte (marges négatives : rien ne
+   bouge). Les liens se visent sans viser les lettres, et l'adresse s'efface
+   dès qu'on entre dans cette zone. */
 .contact-link {
+    --hit-x: calc(30 * var(--u));
+    --hit-y: calc(22 * var(--u));
     display: block;
-    text-underline-offset: 3px;
+    padding: var(--hit-y) var(--hit-x);
+    margin: calc(-1 * var(--hit-y)) calc(-1 * var(--hit-x));
 }
 
 /* Masque de l'apparition prolongé vers le bas : il laisse passer le soulignement */
@@ -1246,23 +1270,37 @@ body:has([data-barba-namespace="project-detail"]) .lang-switch {
     clip-path: inset(-0.1em -0.1em -0.45em);
 }
 
+/* Soulignement, 3px sous la ligne de base : il se trace de gauche à droite
+   en entrant, part vers la droite en sortant, pendant que l'adresse se
+   résorbe dans le curseur ou en ressort */
+.contact-link .split-line {
+    padding-bottom: 2px;
+    background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 1px;
+    transition: background-size 0.5s var(--hover-ease);
+}
+
 .contact-link:focus-visible {
-    text-decoration: underline;
+    outline: none;
+}
+
+.contact-link:focus-visible .split-line {
+    background-position: 0 100%;
+    background-size: 100% 1px;
 }
 
 @media (hover: hover) {
-    .contact-link:hover {
-        text-decoration: underline;
+    .contact-link:hover .split-line {
+        background-position: 0 100%;
+        background-size: 100% 1px;
     }
 }
 
-/* L'adresse : étiquette centrée sur le curseur (bordure blanche, 12px).
-   --open (0 → 1, contact-mail.js) : elle s'ouvre du centre vers les bords. */
+/* L'adresse : étiquette centrée sur le curseur (bordure blanche, 12px), en
+   minuscules. --open (0 → 1, contact-mail.js) règle son opacité ; elle
+   grandit en même temps (échelle posée par le script). */
 .contact-mail {
     --open: 1;
     opacity: var(--open);
-    scale: calc(0.92 + 0.08 * var(--open));
-    clip-path: inset(0 calc(50% - 50% * var(--open)) round 3px);
     position: absolute;
     z-index: 6;
     left: var(--mail-x);
@@ -1274,12 +1312,12 @@ body:has([data-barba-namespace="project-detail"]) .lang-switch {
     font-family: 'IBM Plex Mono', monospace;
     font-size: max(11px, calc(12 * var(--u)));
     line-height: calc(14 / 12);
-    text-transform: uppercase;
+    text-transform: none;
     white-space: nowrap;
     pointer-events: none;
 }
 
-/* Focus clavier : couleurs inversées (un contour serait coupé par le clip-path) */
+/* Focus clavier : couleurs inversées */
 .contact-mail:focus-visible {
     outline: none;
     background: #EAE8DE;
@@ -1310,6 +1348,11 @@ body:has([data-barba-namespace="project-detail"]) .lang-switch {
         margin-top: calc(31 * var(--u));
         margin-right: 0;
         font-size: 14px;
+    }
+
+    .contact-link {
+        --hit-x: calc(12 * var(--u));
+        --hit-y: 15px;
     }
 
     .contact-mail {

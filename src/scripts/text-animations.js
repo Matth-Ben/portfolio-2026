@@ -20,6 +20,12 @@ import { SplitText } from 'gsap/SplitText';
 gsap.registerPlugin(SplitText);
 
 /**
+ * Événement émis (et propagé) par un élément à chaque découpage : premier
+ * découpage, redécoupage au redimensionnement, nouveau texte (langue).
+ */
+export const TEXT_SPLIT_EVENT = 'text:split';
+
+/**
  * Animations disponibles.
  * - hidden / visible : état initial et état final de chaque morceau de texte
  * - exit             : état de sortie (transition de page)
@@ -178,6 +184,8 @@ function setupElement(element) {
             // qui change) : les nouveaux morceaux reprennent là où en était
             // l'animation, au lieu d'apparaître d'un coup
             else resumeReveal(entry);
+            // Les mises en page qui dépendent des lignes (photo d'À propos) se recalent
+            element.dispatchEvent(new CustomEvent(TEXT_SPLIT_EVENT, { bubbles: true }));
         },
     });
 
