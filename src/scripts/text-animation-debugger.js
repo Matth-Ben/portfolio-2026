@@ -65,6 +65,8 @@ class TextAnimationDebugger {
               <label class="text-debugger-label">Animation</label>
               <select class="text-debugger-select" id="debugger-animation">
                 <option value="reveal">Reveal (mask)</option>
+                <option value="drop">Drop (mask)</option>
+                <option value="rise">Rise</option>
                 <option value="fade">Fade</option>
                 <option value="slideUp">Slide Up</option>
                 <option value="slideDown">Slide Down</option>

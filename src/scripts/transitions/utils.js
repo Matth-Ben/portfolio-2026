@@ -10,6 +10,9 @@ import { PANEL_CONFIG, closePanelInstant, closePanel, isPanelClosed, openPanel, 
 import { hideHomeUI, animateHomeUIIn } from '../home-ui.js';
 import { url } from '../i18n.js';
 import { prepareCaseReveal, playCaseReveal, CASE_REVEAL_DELAY } from '../case-reveal.js';
+import { initSidebarPage, releaseSidebarPage } from '../sidebar-page.js';
+import { prepareAboutPhoto, playAboutPhoto, hideAboutPhoto } from '../about-photo.js';
+import { prepareContactMail, initContactMail, hideContactMail } from '../contact-mail.js';
 
 /**
  * Briques partagées par les transitions Barba.
@@ -68,6 +71,10 @@ export async function prepareSidebarPage(container) {
     const section = container.querySelector('.transition-section');
     const image = container.querySelector('#transition-image');
     const backLink = container.querySelector('.transition-section .transition-link');
+    // Photo d'À propos : masquée, son canvas se prépare pendant ce temps
+    const photo = prepareAboutPhoto(container);
+    // Adresse e-mail de Contact (curseur) : masquée
+    prepareContactMail(container);
 
     gsap.set(container.querySelectorAll('.transition-link'), { opacity: 0, yPercent: 100 });
     gsap.set(container.querySelectorAll('.progress-back'), { scaleX: 0, opacity: 0 });
@@ -88,12 +95,17 @@ export async function prepareSidebarPage(container) {
 
     // Image de la bande en WebGL : elle ondule comme celles de la home
     initProjectBackground(container);
+    await photo;
 }
 
-/** Entrée d'une page sidebar : lien, ligne, puis textes. */
+/**
+ * Entrée d'une page sidebar : lien, ligne, puis textes (et, après le titre,
+ * la photo d'À propos ou l'adresse e-mail de Contact) ; survol de la bande actif.
+ */
 export function introSidebarPage(container, namespace) {
     const { origin } = SIDES[namespace];
     const tl = gsap.timeline();
+    initSidebarPage(container, namespace);
 
     tl.to(container.querySelectorAll('.transition-link'), { opacity: 1, yPercent: 0, duration: 0.4, stagger: 0.1, ease: 'power2.out' }, 0);
     tl.fromTo(
@@ -104,16 +116,23 @@ export function introSidebarPage(container, namespace) {
     );
 
     initPageContent(container, { delay: 0.15 });
+    playAboutPhoto(container, { delay: 0.55 });
+    initContactMail(container);
     return tl;
 }
 
-/** Sortie d'une page sidebar : textes, lien et ligne en même temps. */
+/** Sortie d'une page sidebar : textes, photo ou adresse, lien et ligne en même temps. */
 export function outroSidebarPage(container, namespace) {
     const { origin } = SIDES[namespace];
     const tl = gsap.timeline();
+    releaseSidebarPage();
     const fadeElements = container.querySelectorAll('.fade-in');
+    const photo = hideAboutPhoto(container);
+    const mail = hideContactMail(container);
 
     tl.add(animateTextOut(container, { duration: 0.4, stagger: 0.02 }), 0);
+    if (photo) tl.add(photo, 0);
+    if (mail) tl.add(mail, 0);
     if (fadeElements.length) {
         tl.to(fadeElements, { opacity: 0, y: 20, duration: 0.3, stagger: 0.05, ease: 'power2.in' }, 0);
     }
@@ -147,14 +166,17 @@ export function shrinkToSidebar(element, namespace, { fixed = false, duration = 
  *
  * La bande est dimensionnée en `var(--sidebar-*)` dans le balisage, et GSAP
  * ne sait pas partir d'une valeur `var()` : il la lit comme 0 et la bande
- * repartirait d'un point. Largeur et hauteur de départ sont donc explicites.
+ * repartirait d'un point. Largeur et hauteur de départ sont donc explicites :
+ * celles de la bande à l'écran, glissement du survol compris (sidebar-page.js).
  * Le bord, lui, est un `calc()` : GSAP le lit correctement tout seul (style
  * calculé), mais pas quand on le lui passe comme valeur de départ.
  */
 export function expandSidebar(container, namespace, { duration = 0.8, ease = 'power3.inOut' } = {}) {
-    const { width, height } = getSidebarSize();
+    const section = container.querySelector('.transition-section');
+    const rect = section?.getBoundingClientRect();
+    const { width, height } = rect?.width ? { width: rect.width, height: rect.height } : getSidebarSize();
     return gsap.fromTo(
-        container.querySelector('.transition-section'),
+        section,
         { width, height },
         {
             width: '100%',

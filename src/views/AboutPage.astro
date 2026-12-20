@@ -23,81 +23,67 @@ const aboutData = pick(aboutContent, lang);
   namespace="about"
   lang={lang}
 >
-  <!-- Hero Section
-       Desktop : grille 12 colonnes, la 12e est laissée à la bande image.
-       Trois rangées 1fr / auto / 1fr : le titre est centré dans l'écran tant
-       que la description tient dessous, sinon il remonte (jamais de
-       chevauchement, les rangées 1fr ne descendent pas sous leur contenu).
-       Colonne fixée (grid-cols-1) : en `auto`, sa largeur suivrait le contenu
-       et changerait au découpage des textes, qui seraient alors redécoupés
-       en pleine animation (et apparaîtraient d'un coup).
-       Mobile  : une colonne, la bande est réservée par un padding. -->
-  <section
-    class="relative h-dvh flex flex-col justify-between md:grid md:grid-cols-1 md:grid-rows-[1fr_auto_1fr] md:gap-6 p-6 max-md:pr-[calc(var(--sidebar-width)+1.5rem)] overflow-hidden"
-  >
-    <div class="grid md:grid-cols-12 gap-6">
-      <div class="md:col-span-11 text-center">
-        <!-- Une seule ligne de texte (pas de flex) : le découpage lettre par
-             lettre garde les espaces et ne coupe pas les mots -->
-        <p
-          class="ts-body"
-          data-text-split="chars"
-          data-text-animation="reveal"
-          data-text-trigger="load"
-          data-text-duration="0.9"
-          data-text-stagger="0.012"
-          data-text-delay="0.35"
-        >
-          {aboutData.skills.join(" / ")}
-        </p>
-      </div>
-    </div>
-    <div>
-      <div class="md:grid md:grid-cols-12 md:gap-6">
-        <div class="md:col-span-11">
-          <h1
-            class="ts-big ts-big--fit text-center"
-            data-text-split="lines"
-            data-text-animation="reveal"
-            data-text-trigger="load"
-            data-text-duration="1.2"
-            data-text-stagger="0.1"
-          >
-            <Fragment set:html={aboutData.hero.title} />
-          </h1>
-        </div>
-      </div>
-    </div>
-    <div class="grid md:grid-cols-12 gap-6 md:self-end">
-      <div class="md:col-span-3 md:col-start-5">
-        <p
-          class="ts-little text-center"
-          data-text-split="lines"
-          data-text-animation="reveal"
-          data-text-trigger="load"
-          data-text-duration="0.9"
-          data-text-stagger="0.05"
-          data-text-delay="0.45"
-        >
-          {aboutData.hero.description}
-        </p>
-      </div>
-    </div>
+  <!-- Page À propos (maquette V2), mise en page dans global.css (.about)
+       Desktop : titre en haut à gauche, photo inclinée à côté (la 2e ligne
+       du titre passe devant), présentation dessous, compétences en bas,
+       au-dessus du sélecteur de langue.
+       Mobile  : les mêmes éléments les uns sous les autres, la bande est
+       réservée par un padding.
+       Apparition : le titre descend ligne par ligne dans ses masques, puis la
+       photo arrive en trame (about-photo.js), puis les textes. -->
+  <section class="about relative h-dvh overflow-hidden">
+    <h1
+      class="about-title"
+      data-text-split="lines"
+      data-text-animation="drop"
+      data-text-trigger="load"
+    >
+      <Fragment set:html={aboutData.hero.title} />
+    </h1>
+    {aboutContent.photo && (
+      <figure class="about-photo">
+        <img src={aboutContent.photo} alt={t("about.photoAlt")} decoding="async" />
+        <!-- Canvas de la trame (ajouté par le script) : ignoré au changement de langue -->
+        <div class="about-photo__fx" data-lang-keep aria-hidden="true"></div>
+      </figure>
+    )}
+    <p
+      class="about-text"
+      data-text-split="lines"
+      data-text-animation="rise"
+      data-text-trigger="load"
+      data-text-delay="0.6"
+    >
+      {aboutData.hero.description}
+    </p>
+    <p
+      class="about-skills"
+      data-text-split="lines"
+      data-text-animation="fade"
+      data-text-trigger="load"
+      data-text-duration="0.8"
+      data-text-delay="0.8"
+    >
+      {aboutData.skills.join(" / ")}
+    </p>
   </section>
 
+  <!-- Bande image : un clic n'importe où ramène en arrière. Au survol, elle
+       glisse de --peek vers la page (sidebar-page.js) ; "Retour" et la ligne
+       restent en place. -->
   <section
-    class="transition-section absolute inset-0 w-full h-screen m-auto overflow-hidden"
-    style="left: calc(100% - var(--sidebar-width)); height: var(--sidebar-height); width: var(--sidebar-width);"
+    class="transition-section absolute inset-0 w-full h-screen m-auto overflow-hidden cursor-pointer"
+    style="left: calc(100% - var(--sidebar-width) - var(--peek, 0px)); height: var(--sidebar-height); width: calc(var(--sidebar-width) + var(--peek, 0px));"
   >
-    <nav class="absolute top-1/2 left-4 right-0 z-20 pr-4 md:pr-5 -translate-y-full pb-5">
+    <nav class="absolute top-1/2 left-[calc(1rem_+_var(--peek,0px))] right-0 z-20 pr-4 md:pr-5 -translate-y-full pb-[17.4px] md:pb-[calc(15.2*var(--fluid))]">
         <ul class="flex items-center justify-start w-full">
             <li>
-            <a class="ts-little transition-link block" href={localizePath("/", lang)} data-barba>{t("nav.back")}</a
+            <a class="ts-nav transition-link nav-link nav-link--start block" href={localizePath("/", lang)} data-barba><span class="nav-link__label">{t("nav.back")}</span></a
             >
             </li>
         </ul>
     </nav>
-    <div class="progress-back absolute top-1/2 z-20 left-5 md:left-5 right-0 h-[1px] bg-white translate-y-1/2"></div>
+    <div class="progress-back absolute top-1/2 z-20 left-[calc(1.25rem_+_var(--peek,0px))] right-0 h-[1px] bg-white translate-y-1/2"></div>
     <div class="sidebar-bg relative w-full h-full">
       <div class="absolute inset-0 w-full h-full bg-[#00000033] z-[1]"></div>
       <img

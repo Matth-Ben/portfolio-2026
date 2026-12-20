@@ -129,6 +129,17 @@
     font-display: swap;
 }
 
+/* Instrument Sans 400 : texte de présentation de la page À propos (maquette du
+   DA). Fichier repris du prototype (sous-ensemble latin : accents, ’ « » — …).
+   SIL Open Font License. */
+@font-face {
+    font-family: 'Instrument Sans';
+    src: url('/fonts/InstrumentSans-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
 /* ===================================
    CONFIGURATION DES POLICES PAR DÉFAUT
    =================================== */

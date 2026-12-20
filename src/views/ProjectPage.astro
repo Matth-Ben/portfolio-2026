@@ -76,12 +76,13 @@ const chapterCount = blocks.filter((block) => block.discriminant === 'chapter').
     lang={lang}
 >
     <section class="mainProject fixed z-10 w-full h-dvh top-0 left-0 overflow-hidden">
-      <nav class="relative px-4 md:px-5 pt-5 pb-5 md:pb-[calc(24*var(--fluid))]">
+      <!-- Liens à 36px au-dessus de la ligne (33px sur mobile), comme sur la home -->
+      <nav class="relative px-4 md:px-5 pt-5 pb-[17.4px] md:pb-[calc(15.2*var(--fluid))]">
         <!-- Trois colonnes : "Retour" reste centré quelle que soit la largeur
              du groupe de droite (langues + Contact) -->
         <ul class="grid grid-cols-3 items-center w-full">
-          <li class="justify-self-start"><a class="ts-little transition-link block" href={localizePath('/about', lang)} data-barba>{t('nav.about')}</a></li>
-          <li class="justify-self-center"><a class="ts-little transition-link back-link block" href={localizePath('/', lang)} data-barba>{t('nav.back')}</a></li>
+          <li class="justify-self-start"><a class="ts-nav transition-link nav-link nav-link--start block" href={localizePath('/about', lang)} data-barba><span class="nav-link__label">{t('nav.about')}</span></a></li>
+          <li class="justify-self-center"><a class="ts-nav transition-link nav-link nav-link--start back-link block" href={localizePath('/', lang)} data-barba><span class="nav-link__label">{t('nav.back')}</span></a></li>
           <li class="justify-self-end flex items-center gap-6 md:gap-10">
             <!-- Langues : s'animent comme "Retour" (back-link) et rechargent la page -->
             <span class="lang-inline ts-little transition-link back-link" aria-label={t('lang.switch')}>
@@ -99,7 +100,7 @@ const chapterCount = blocks.filter((block) => block.discriminant === 'chapter').
                 </Fragment>
               ))}
             </span>
-            <a class="ts-little transition-link block" href={localizePath('/contact', lang)} data-barba>{t('nav.contact')}</a>
+            <a class="ts-nav transition-link nav-link nav-link--end block" href={localizePath('/contact', lang)} data-barba><span class="nav-link__label">{t('nav.contact')}</span></a>
           </li>
         </ul>
       </nav>

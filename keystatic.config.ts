@@ -390,24 +390,28 @@ export default config({
             path: 'src/data/about-data',
             previewUrl: '/about',
             format: { data: 'json' },
-            schema: Object.fromEntries(
-                ['fr', 'en'].map((lang) => [
-                    lang,
-                    fields.object(
-                        {
-                            hero: fields.object({
-                                title: fields.text({ label: 'Titre', description: 'Retour à la ligne : </br>' }),
-                                description: fields.text({ label: 'Présentation (bas de page)', multiline: true }),
-                            }),
-                            skills: fields.array(fields.text({ label: 'Compétence' }), {
-                                label: 'En-tête (compétences)',
-                                itemLabel: (props) => props.value,
-                            }),
-                        },
-                        { label: lang === 'fr' ? 'Français' : 'Anglais' },
-                    ),
-                ]),
-            ),
+            schema: {
+                // Commune aux deux langues (texte alternatif : src/i18n/ui.js)
+                photo: mediaField('Photo (portrait à côté du titre)', { video: false, optional: true }),
+                ...Object.fromEntries(
+                    ['fr', 'en'].map((lang) => [
+                        lang,
+                        fields.object(
+                            {
+                                hero: fields.object({
+                                    title: fields.text({ label: 'Titre', description: 'Retour à la ligne : </br>' }),
+                                    description: fields.text({ label: 'Présentation (sous le titre)', multiline: true }),
+                                }),
+                                skills: fields.array(fields.text({ label: 'Compétence' }), {
+                                    label: 'Compétences (bas de page)',
+                                    itemLabel: (props) => props.value,
+                                }),
+                            },
+                            { label: lang === 'fr' ? 'Français' : 'Anglais' },
+                        ),
+                    ]),
+                ),
+            },
         }),
 
         contact: singleton({

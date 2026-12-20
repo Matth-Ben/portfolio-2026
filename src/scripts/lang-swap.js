@@ -140,9 +140,16 @@ function prepareIncoming(incoming, container, lang) {
     }
 }
 
-/** Nœuds comparés : éléments et textes (les commentaires sont ignorés). */
+/**
+ * Nœuds comparés : éléments et textes (les commentaires sont ignorés, comme le
+ * canvas WebGL que les fonds d'image ajoutent à la page affichée).
+ */
 const childrenOf = (node) =>
-    [...node.childNodes].filter((child) => child.nodeType === Node.ELEMENT_NODE || child.nodeType === Node.TEXT_NODE);
+    [...node.childNodes].filter(
+        (child) =>
+            child.nodeType === Node.TEXT_NODE ||
+            (child.nodeType === Node.ELEMENT_NODE && !child.classList.contains('gl-stage'))
+    );
 
 const normalize = (text) => text.replace(/\s+/g, ' ').trim();
 

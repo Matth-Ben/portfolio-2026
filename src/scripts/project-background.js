@@ -119,10 +119,16 @@ class ProjectBackground {
 
         if (!this.image) return;
 
+        // Survol de la bande d'À propos / Contact (voir setBackgroundHover) :
+        // il s'ajoute à la vague du mouvement en cours
+        this.hover = { fabric: 0, boost: 0, bend: 0, ripple: 0 };
+        this._motionValues = null;
+
         // Cible du mouvement de l'image (ouverture / fermeture du projet)
         this.motionTarget = (values) => {
             gsap.set(this.image, { scale: values.scale });
-            if (this.plane) applyFabric(this.plane, values);
+            this._motionValues = values;
+            this._applyWave();
         };
         if (motion) {
             motion.targets.add(this.motionTarget);
@@ -137,7 +143,7 @@ class ProjectBackground {
         this.plane = stage.addPlane(this.mask);
         this.plane.wave = 1;
         this.plane.direction = 1;
-        if (motion) applyFabric(this.plane, motion.values);
+        this._applyWave();
         this._syncScale();
 
         // Une autre page dessine encore dans le canvas : elle reste visible
@@ -196,6 +202,29 @@ class ProjectBackground {
         const scale = Number(gsap.getProperty(this.image, 'scale')) || 1;
         this.plane.scale = scale;
         this.plane.nextScale = scale;
+    }
+
+    /**
+     * Vague du plan : celle du mouvement de l'image (ouverture, fermeture,
+     * changement de taille) et celle du survol de la bande, la plus forte des deux.
+     */
+    _applyWave() {
+        if (!this.plane) return;
+        const values = this._motionValues || { fabric: 0, split: 0, boost: 0 };
+        const { hover } = this;
+        applyFabric(this.plane, {
+            fabric: Math.max(values.fabric, hover.fabric),
+            split: values.split,
+            boost: Math.max(values.boost, hover.boost),
+        });
+        this.plane.bend = hover.bend;
+        this.plane.ripple = hover.ripple;
+    }
+
+    /** Survol de la bande : voir setBackgroundHover. */
+    setHover(values) {
+        Object.assign(this.hover, values);
+        this._applyWave();
     }
 
     _tick(time) {
@@ -295,6 +324,16 @@ export function playProjectClose(container, { to = sliderZoomRest(), duration = 
 /** Passage au projet suivant (voir ProjectBackground.scrubNext). */
 export function scrubProjectNext(container, progress) {
     return instances.get(container)?.scrubNext(progress) || false;
+}
+
+/**
+ * Survol de la bande d'À propos / Contact (sidebar-page.js) : vague tissu
+ * légère, flexion et ondulation des bords, ajoutées à la vague en cours.
+ * @param {{ fabric?: number, boost?: number, bend?: number, ripple?: number }} values
+ *        fabric en largeur d'image, boost 0 → 1, bend et ripple en px
+ */
+export function setBackgroundHover(container, values) {
+    instances.get(container)?.setHover(values);
 }
 
 /** L'image s'immobilise (avant de rejoindre une page sans vague). */

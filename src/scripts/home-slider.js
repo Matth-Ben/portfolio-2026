@@ -363,6 +363,7 @@ class HomeSlider {
         this.prevBtn?.addEventListener('click', () => this.navigate('prev'), { signal });
         this.nextBtn?.addEventListener('click', () => this.navigate('next'), { signal });
         this.toggleBtn?.addEventListener('click', () => this.toggleCarousel(), { signal });
+        this._bindToggleBlink(signal);
 
         window.addEventListener(
             'keydown',
@@ -386,6 +387,49 @@ class HomeSlider {
 
         window.addEventListener('wheel', (event) => this._onWheel(event), { signal, passive: false });
         window.addEventListener('resize', () => this._onResize(), { signal });
+    }
+
+    /**
+     * « Tous les projets » : son carré clignote au survol, comme le curseur
+     * d'un vieux terminal (classe `is-blinking`, animation dans global.css).
+     * En sortant pendant une phase éteinte, on attend la fin de cette phase
+     * avant d'arrêter : le carré se rallume au rythme normal, sans flash.
+     */
+    _bindToggleBlink(signal) {
+        const button = this.toggleBtn;
+        const square = button?.querySelector('.all-projects-icon');
+        if (!button || !square) return;
+
+        const BLINK = 1060; // ms, = --blink-duration
+        const canHover = window.matchMedia('(hover: hover)');
+        let stopTimer = null;
+
+        const start = () => {
+            if (stopTimer) {
+                // On revient avant la fin de la phase éteinte : il clignote déjà
+                clearTimeout(stopTimer);
+                stopTimer = null;
+                return;
+            }
+            button.classList.add('is-blinking');
+        };
+
+        const stop = () => {
+            if (stopTimer || !button.classList.contains('is-blinking')) return;
+            const animation = square.getAnimations()[0];
+            const time = animation ? Number(animation.currentTime) % BLINK : BLINK;
+            const wait = time < BLINK / 2 ? BLINK / 2 - time : 0; // phase éteinte en cours ?
+            stopTimer = setTimeout(() => {
+                button.classList.remove('is-blinking');
+                stopTimer = null;
+            }, wait);
+        };
+
+        button.addEventListener('mouseenter', () => canHover.matches && start(), { signal });
+        button.addEventListener('mouseleave', stop, { signal });
+        button.addEventListener('focus', () => button.matches(':focus-visible') && start(), { signal });
+        button.addEventListener('blur', () => !button.matches(':hover') && stop(), { signal });
+        signal.addEventListener('abort', () => clearTimeout(stopTimer));
     }
 
     // ==========================================
@@ -1928,7 +1972,7 @@ class HomeSlider {
     /**
      * Compteur : le numéro courant (dans un span, qui disparaît puis réapparaît
      * au changement) suivi du total, qui ne bouge pas. Rendu identique au
-     * texte d'origine ("(01 / 12)").
+     * texte d'origine ("(01/12)", maquette V2).
      */
     _buildCounter() {
         if (!this.counterEl) return;
@@ -1937,7 +1981,7 @@ class HomeSlider {
         const current = document.createElement('span');
         current.className = 'project-counter__current';
         this._counterCurrent = current;
-        this.counterEl.replaceChildren(document.createTextNode('('), current, document.createTextNode(` / ${total})`));
+        this.counterEl.replaceChildren(document.createTextNode('('), current, document.createTextNode(`/${total})`));
         this._counterIndex = -1;
     }
 

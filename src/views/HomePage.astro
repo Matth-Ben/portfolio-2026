@@ -24,18 +24,19 @@ const meta = getSeo(lang).home;
   <section
     class="mainHome absolute inset-0 w-full h-screen m-auto overflow-hidden"
   >
+    {/* Liens à 36px au-dessus de la ligne (33px sur mobile), maquette V2 */}
     <nav
-      class="absolute top-1/2 left-0 right-0 z-20 px-4 md:px-5 -translate-y-full pb-5 md:pb-[calc(24*var(--fluid))]"
+      class="absolute top-1/2 left-0 right-0 z-20 px-4 md:px-5 -translate-y-full pb-[17.4px] md:pb-[calc(15.2*var(--fluid))]"
     >
       <ul class="flex items-center justify-between w-full">
         <li>
-          <a class="ts-little transition-link block" href={localizePath("/about", lang)} data-barba
-            >{t("nav.about")}</a
+          <a class="ts-nav transition-link nav-link nav-link--start block" href={localizePath("/about", lang)} data-barba
+            ><span class="nav-link__label">{t("nav.about")}</span></a
           >
         </li>
         <li>
-          <a class="ts-little transition-link block" href={localizePath("/contact", lang)} data-barba
-            >{t("nav.contact")}</a
+          <a class="ts-nav transition-link nav-link nav-link--end block" href={localizePath("/contact", lang)} data-barba
+            ><span class="nav-link__label">{t("nav.contact")}</span></a
           >
         </li>
       </ul>
@@ -54,106 +55,95 @@ const meta = getSeo(lang).home;
         </div>
         <div class="progress-project absolute top-0 left-0 h-0 px-4 md:px-5 bg-[#EAE8DE] w-full"></div>
       </div>
-      <div class="grid grid-cols-8 md:grid-cols-12 gap max-md:h-full pt-5 md:pt-[calc(25*var(--fluid))]">
+      <div class="grid grid-cols-8 md:grid-cols-12 gap max-md:h-full pt-5 md:pt-[calc(18*var(--fluid))]">
         <div
-          class="col-span-8 md:col-span-7 order-2 md:order-1 max-md:flex max-md:justify-center max-md:items-end max-md:pb-5"
+          class="col-span-8 md:col-span-7 max-md:flex max-md:justify-center max-md:items-end max-md:pb-5"
         >
-          <h1 class="ts-title text-center md:text-left" data-home-title={t("home.title")}>
+          <h1 class="ts-title ts-title--home text-center md:text-left" data-home-title={t("home.title")}>
             <Fragment set:html={t("home.title")} />
           </h1>
         </div>
-        <div
-          class="home-info col-span-8 flex flex-col items-end order-1 md:order-2 ts-body"
-        >
-          {/* À partir de 768px, chaque élément est placé comme dans la maquette :
-              colonne à 1120px (sur 1440), décalages verticaux depuis la ligne
-              (global.css, « Infos du projet de la home ») */}
-          {/* Titres des projets et numéro : tenus à jour par le slider, ils ne
+        {/* Chaque élément est placé comme dans la maquette V2, depuis la ligne
+            (global.css, « Infos du projet de la home ») */}
+        <div class="home-info ts-ui">
+          {/* Noms des projets et numéro : tenus à jour par le slider, ils ne
               changent pas avec la langue (data-lang-keep) */}
-          <div class="flex flex-col items-end gap-4 w-full md:contents">
-            <div
-              class="project-info flex items-start justify-between gap-4 w-full"
-            >
-              {/* Tous les titres sont empilés, invisibles, dans la même case
-                  que le titre affiché : la zone prend la hauteur du plus long,
-                  et rien ne bouge en dessous quand le titre change */}
-              <div class="project-title-box grid flex-1" data-lang-keep>
-                {
-                  homeData.projects.map((project) => (
-                    <span class="invisible [grid-area:1/1]" aria-hidden="true">
-                      {project.title || "Projet sans titre"}
-                    </span>
-                  ))
-                }
-                <div class="project-title [grid-area:1/1]" data-lang-keep>
-                  {homeData.projects[0].title || "Projet sans titre"}
-                </div>
+          <div class="project-info">
+            {/* Tous les noms sont empilés, invisibles, dans la même case que
+                le nom affiché : la zone prend la hauteur du plus long, et rien
+                ne bouge quand il change */}
+            <div class="project-title-box" data-lang-keep>
+              {
+                homeData.projects.map((project) => (
+                  <span class="invisible" aria-hidden="true">
+                    {project.title || "Projet sans titre"}
+                  </span>
+                ))
+              }
+              <div class="project-title" data-lang-keep>
+                {homeData.projects[0].title || "Projet sans titre"}
               </div>
-              <p class="project-counter ts-body" data-lang-keep>
-                (01 / {String(homeData.projects.length).padStart(2, "0")})
-              </p>
             </div>
+            <p class="project-counter ts-counter" data-lang-keep>
+              (01/{String(homeData.projects.length).padStart(2, "0")})
+            </p>
+          </div>
 
-            {/* Bouton Discover */}
-            {
-              homeData.projects[0].slug && (
-                <a
-                  href={localizePath(`/${homeData.projects[0].slug}`, lang)}
-                  class="discover-btn flex items-center gap-2"
+          {/* Discover : la flèche et le texte glissent, un carré entre par la
+              droite (global.css, « Discover ») */}
+          {
+            homeData.projects[0].slug && (
+              <a
+                href={localizePath(`/${homeData.projects[0].slug}`, lang)}
+                class="discover-btn"
+              >
+                <svg
+                  class="discover-icon"
+                  width="10"
+                  height="9"
+                  viewBox="0 0 10 9"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
                 >
-                  <svg
-                    class="discover-icon"
-                    width="10"
-                    height="9"
-                    viewBox="0 0 10 9"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M1 0V5.5H9M9 5.5L6 2.5M9 5.5L6 8.5"
-                      stroke="#EAE8DE"
-                    />
-                  </svg>
-                  <span class="discover-label">{t("home.discover")}</span>
-                </a>
-              )
-            }
-          </div>
+                  <path
+                    d="M1 0V5.5H9M9 5.5L6 2.5M9 5.5L6 8.5"
+                    stroke="#EAE8DE"
+                  />
+                </svg>
+                <span class="discover-label">{t("home.discover")}</span>
+                <span class="discover-square" aria-hidden="true"></span>
+              </a>
+            )
+          }
 
-          {/* Boutons de navigation */}
-          <div class="w-full mt-4 md:contents">
-            <div class="flex items-center justify-between md:contents">
-              {/* Survol : le texte glisse et un carré entre par le bord
-                  extérieur du bouton (global.css, « Previous / Next ») */}
-              <button
-                class="carousel-btn carousel-btn-prev ts-body"
-                aria-label={t("home.previousAria")}
-              >
-                <span class="carousel-btn__square" aria-hidden="true"></span>
-                <span class="carousel-btn__label">{t("home.previous")}</span>
-              </button>
+          {/* Survol : le texte glisse et un carré entre par le bord extérieur
+              du bouton (global.css, « Previous / Next ») */}
+          <button
+            class="carousel-btn carousel-btn-prev"
+            aria-label={t("home.previousAria")}
+          >
+            <span class="carousel-btn__square" aria-hidden="true"></span>
+            <span class="carousel-btn__label">{t("home.previous")}</span>
+          </button>
 
-              <button
-                class="carousel-btn carousel-btn-next ts-body"
-                aria-label={t("home.nextAria")}
-              >
-                <span class="carousel-btn__label">{t("home.next")}</span>
-                <span class="carousel-btn__square" aria-hidden="true"></span>
-              </button>
-            </div>
-          </div>
+          <button
+            class="carousel-btn carousel-btn-next"
+            aria-label={t("home.nextAria")}
+          >
+            <span class="carousel-btn__label">{t("home.next")}</span>
+            <span class="carousel-btn__square" aria-hidden="true"></span>
+          </button>
 
-          {/* Bouton All projects */}
-          <div class="mt-4 md:contents">
-            <button
-              class="all-projects-btn flex items-center gap-4 md:gap-[calc(10*var(--fluid))] ts-body"
-              data-label-open={t("home.allProjects")}
-              data-label-close={t("home.close")}
-            >
-              <span class="all-projects-label">{t("home.allProjects")}</span>
-              <span class="all-projects-icon w-[8px] h-[10px] bg-white"></span>
-            </button>
-          </div>
+          {/* All projects : le carré clignote au survol (home-slider.js) */}
+          <button
+            class="all-projects-btn"
+            data-label-open={t("home.allProjects")}
+            data-label-close={t("home.close")}
+          >
+            <span class="all-projects-label">{t("home.allProjects")}</span>
+            <span class="all-projects-icon" aria-hidden="true"></span>
+          </button>
         </div>
       </div>
     </div>

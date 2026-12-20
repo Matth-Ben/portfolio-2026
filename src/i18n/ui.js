@@ -18,6 +18,8 @@ export const ui = {
         'home.allProjects': 'Tous les projets',
         'home.close': 'Fermer',
 
+        'about.photoAlt': 'Portrait de Matthias Benoit',
+
         'case.client': 'Client',
         'case.role': 'Rôle',
         'case.year': 'Année',
@@ -46,6 +48,8 @@ export const ui = {
         'home.nextAria': 'Next project',
         'home.allProjects': 'All projects',
         'home.close': 'Close',
+
+        'about.photoAlt': 'Portrait of Matthias Benoit',
 
         'case.client': 'Client',
         'case.role': 'Role',

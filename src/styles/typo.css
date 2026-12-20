@@ -8,15 +8,60 @@
    --fluid : 1px de la maquette, à l'échelle de l'écran (à partir de 768px). */
 :root {
     --fluid: 1px;
-    /* Hauteur de la nav des pages projet (marges + une ligne de .ts-little) :
-       le panneau, une fois remonté, s'arrête juste dessous */
-    --project-nav-h: calc(2.5rem + 15 * var(--fluid));
+    /* Hauteur de la nav des pages projet (marge haute + une ligne de .ts-nav +
+       écart jusqu'à la ligne) : le panneau, une fois remonté, s'arrête juste
+       dessous. Mobile : 15,6px de texte + 17,4px d'écart (texte à 33px de la ligne) */
+    --project-nav-h: calc(1.25rem + 33px);
 }
 
 @media (width >= 48rem) {
     :root {
         --fluid: calc(100vw / 1440);
-        --project-nav-h: calc(1.25rem + 39 * var(--fluid));
+        /* 20,8px de texte + 15,2px d'écart : texte à 36px au-dessus de la ligne */
+        --project-nav-h: calc(1.25rem + 36 * var(--fluid));
+    }
+}
+
+/* Liens de navigation (About, Contact, Retour) : 16px, interligne « normal »
+   d'IBM Plex Mono (1,3), approche de 0,32px (maquette V2). Mobile : 12px. */
+.ts-nav {
+    font-size: calc(16 * var(--fluid));
+    line-height: 1.3;
+    text-transform: uppercase;
+    letter-spacing: calc(0.32 * var(--fluid));
+    font-weight: 400;
+    font-family: 'IBM Plex Mono', monospace;
+}
+
+/* Infos du slider de la home (nom du projet, Discover, Previous / Next, All
+   projects) : 16 / 16px (maquette V2). Mobile : 14 / 14px. */
+.ts-ui {
+    font-size: calc(16 * var(--fluid));
+    line-height: calc(16 * var(--fluid));
+    text-transform: uppercase;
+    font-weight: 400;
+    font-family: 'IBM Plex Mono', monospace;
+}
+
+/* Compteur "(01/12)" devant le nom du projet : 12 / 14px. Mobile : 14 / 14px. */
+.ts-counter {
+    font-size: calc(12 * var(--fluid));
+    line-height: calc(14 * var(--fluid));
+    text-transform: uppercase;
+    font-weight: 400;
+    font-family: 'IBM Plex Mono', monospace;
+}
+
+@media (width < 48rem) {
+    .ts-nav {
+        font-size: 12px;
+        letter-spacing: 0.24px;
+    }
+
+    .ts-ui,
+    .ts-counter {
+        font-size: 14px;
+        line-height: 14px;
     }
 }
 
@@ -28,11 +73,25 @@
     font-family: 'Cinderblock-100', sans-serif;
 }
 
+/* Titre de la home : interligne de 78px (maquette V2) */
+@media (width >= 48rem) {
+    .ts-title--home {
+        line-height: calc(78 * var(--fluid));
+    }
+}
+
 /* Mobile : taille d'avant, le titre de la home tient sur l'écran */
 @media (width < 48rem) {
     .ts-title {
         font-size: 80px;
         line-height: 60px;
+    }
+
+    /* Titre de la home : 67 / 57px sur un écran de 393px (maquette V2), à
+       l'échelle de l'écran, plafonné à la taille d'avant */
+    .ts-title--home {
+        font-size: min(calc(100vw * 67 / 393), 80px);
+        line-height: 0.85em;
     }
 }
 
@@ -67,11 +126,5 @@
 @media (width >= 48rem) {
     .ts-big {
         font-size: calc(200 * var(--fluid));
-    }
-
-    /* Titre d'À propos (3 lignes) : plafonné par la hauteur de l'écran pour
-       laisser la place à la description sur les écrans bas */
-    .ts-big--fit {
-        font-size: min(calc(200 * var(--fluid)), 26dvh);
     }
 }

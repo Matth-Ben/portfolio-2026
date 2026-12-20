@@ -106,162 +106,171 @@ h6 {
 
 @layer components {
     /* Un seul interrupteur : l'élément cliquable passe `--hover` à 1, et ses
-       libellés / icônes le lisent. Pour un nouveau bouton : l'ajouter aux deux
+       libellés / carrés le lisent. Pour un nouveau bouton : l'ajouter aux deux
        listes ci-dessous, puis utiliser `--hover` dans ses enfants.
        (Survol réservé aux pointeurs qui survolent : pas d'état collé au doigt.) */
     @media (hover: hover) {
         :is(.transition-link, .carousel-btn, .discover-btn, .all-projects-btn):hover {
             --hover: 1;
-            --hover-origin: left;
         }
     }
 
     :is(.transition-link, .carousel-btn, .discover-btn, .all-projects-btn):focus-visible {
         --hover: 1;
-        --hover-origin: left;
     }
 
-    /* Libellés : un trait se dessine sous le texte depuis la gauche et se
-       retire vers la droite. C'est un pseudo-élément : il ne touche ni au
-       `transform` ni à l'`opacity` du lien, que GSAP anime.
-       (Discover, All projects, Previous et Next ont leur propre survol, plus bas.) */
-    .transition-link {
-        position: relative;
-    }
-
-    .transition-link::after {
-        content: "";
-        position: absolute;
-        right: 0;
-        bottom: -0.3em;
-        left: 0;
-        height: 1px;
-        background: currentColor;
-        pointer-events: none;
-        transform: scaleX(var(--hover, 0));
-        transform-origin: var(--hover-origin, right) center;
-        transition: transform var(--hover-duration) var(--hover-ease);
-    }
-
-    /* Discover et All projects : un carré clignotant (8 × 10 px, comme celui
-       d'All projects) prend la place de l'icône de l'autre côté du texte.
-         Discover      : la flèche s'efface, le texte glisse à sa place (vers
-                         la gauche), le carré apparaît à droite du texte.
-         All projects  : le carré de droite s'efface, le texte glisse vers la
-                         droite, le carré apparaît à gauche du texte.
-       Le carré qui apparaît est un pseudo-élément du libellé : il suit son
-       déplacement et ne change pas la largeur du bouton. */
-    .discover-btn,
-    .all-projects-btn {
-        --square-width: 8px;
-        --square-height: 10px;
-    }
-
-    .discover-btn {
-        --icon-width: 10px; /* largeur du SVG */
-        --icon-gap: 0.5rem; /* gap-2 */
-    }
-
-    .all-projects-btn {
-        --icon-width: var(--square-width);
-        --icon-gap: 1rem; /* gap-4 */
-    }
-
-    @media (width >= 48rem) {
-        .all-projects-btn {
-            --icon-gap: calc(10 * var(--fluid)); /* maquette V4 */
-        }
-    }
-
-    .all-projects-btn {
-        --square-color: #fff; /* comme le carré d'origine (bg-white) */
-    }
-
-    .discover-icon,
-    .all-projects-icon,
-    .discover-label,
-    .all-projects-label {
-        transition:
-            transform var(--button-duration) var(--hover-ease),
-            opacity var(--button-duration) var(--hover-ease);
-    }
-
-    .discover-label,
-    .all-projects-label {
-        position: relative;
-    }
-
-    .discover-label::after,
-    .all-projects-label::before {
-        content: "";
-        position: absolute;
-        top: 50%;
-        width: var(--square-width);
-        height: var(--square-height);
-        margin-top: calc(var(--square-height) / -2);
-        background: var(--square-color, currentColor);
-        pointer-events: none;
-        opacity: var(--hover, 0);
-        transition: opacity var(--button-duration) var(--hover-ease);
-    }
-
-    /* Discover : la flèche sort par la gauche, le texte prend sa place */
-    .discover-icon {
-        opacity: calc(1 - var(--hover, 0));
-        transform: translateX(calc(var(--hover, 0) * -0.5rem));
-    }
-
-    .discover-label {
-        transform: translateX(calc(var(--hover, 0) * -1 * (var(--icon-width) + var(--icon-gap))));
-    }
-
-    .discover-label::after {
-        left: calc(100% + var(--icon-gap));
-    }
-
-    /* All projects : le carré de droite s'efface, le texte glisse vers la droite */
-    .all-projects-icon {
-        opacity: calc(1 - var(--hover, 0));
-        transform: scaleX(calc(1 - var(--hover, 0)));
-        transform-origin: right center;
-    }
-
-    .all-projects-label {
-        transform: translateX(calc(var(--hover, 0) * (var(--icon-width) + var(--icon-gap))));
-    }
-
-    .all-projects-label::before {
-        right: calc(100% + var(--icon-gap));
-    }
-
-    /* Le carré clignote une fois en place */
-    @keyframes square-blink {
-        0%, 49% { opacity: 1; }
+    /* Carrés des survols (maquette V2) : ils arrivent, puis clignotent comme le
+       curseur d'un vieux terminal (allumé / éteint, sans fondu) */
+    @keyframes sq-blink {
+        0%, 49.9% { opacity: 1; }
         50%, 100% { opacity: 0; }
     }
 
-    @media (hover: hover) {
-        .discover-btn:hover .discover-label::after,
-        .all-projects-btn:hover .all-projects-label::before {
-            animation: square-blink var(--blink-duration) var(--button-duration) infinite;
-        }
+    /* All projects : le carré est déjà là, il clignote en commençant éteint */
+    @keyframes cursor-blink {
+        0%, 49.9% { opacity: 0; }
+        50%, 100% { opacity: 1; }
     }
 
-    .discover-btn:focus-visible .discover-label::after,
-    .all-projects-btn:focus-visible .all-projects-label::before {
-        animation: square-blink var(--blink-duration) var(--button-duration) infinite;
-    }
-
-    /* Previous / Next : le texte glisse de 13 px et un carré (8 × 10 px,
-       comme les autres) entre par le bord extérieur du bouton : par la gauche
-       pour Previous, par la droite pour Next. Le bouton a 13 px de marge de
-       ce côté, où le carré attend, caché par `overflow: hidden`. */
-    .carousel-btn {
-        --shift: 13px; /* largeur du carré + 5 px d'écart */
+    /* Liens About / Contact / Retour (home, pages projet, bande des pages
+       À propos et Contact) : le texte glisse de 13px et un carré entre par le
+       bord du lien, puis clignote. Carré à gauche (`.nav-link--start` : About,
+       Retour des pages projet et d'À propos) ou à droite (`.nav-link--end` :
+       Contact, Retour de Contact). Le texte glisse dans une marge prise de
+       l'autre côté (padding, compensé par une marge négative : le lien ne
+       bouge pas) ; le carré attend hors du lien, coupé par le `clip-path`.
+       Tailles en em : elles suivent le corps du lien (16px, 12px sur mobile).
+       Rien ne touche au `transform` ni à l'`opacity` du lien, que GSAP anime. */
+    .nav-link {
+        --shift: 0.8125em; /* 13px pour 16px */
         position: relative;
-        overflow: hidden;
-        flex-shrink: 0; /* avec overflow: hidden, le bouton pourrait rétrécir et couper son texte */
+        clip-path: inset(-0.2em 0);
+    }
+
+    .nav-link--start {
+        padding-right: var(--shift);
+        margin-right: calc(var(--shift) * -1);
+    }
+
+    .nav-link--end {
+        padding-left: var(--shift);
+        margin-left: calc(var(--shift) * -1);
+    }
+
+    .nav-link__label {
+        display: block;
+        transition: transform var(--button-duration) var(--hover-ease);
+    }
+
+    .nav-link--start .nav-link__label {
+        transform: translateX(calc(var(--hover, 0) * var(--shift)));
+    }
+
+    .nav-link--end .nav-link__label {
+        transform: translateX(calc(var(--hover, 0) * var(--shift) * -1));
+    }
+
+    /* 8 × 12px pour 16px, à la hauteur des capitales */
+    .nav-link::before {
+        content: "";
+        position: absolute;
+        top: 0.28em;
+        width: 0.5em;
+        height: 0.75em;
+        background: currentColor;
+        pointer-events: none;
+        opacity: var(--hover, 0);
+        transition:
+            transform var(--button-duration) var(--hover-ease),
+            opacity 0.3s var(--hover-ease);
+    }
+
+    .nav-link--start::before {
+        left: 0;
+        transform: translateX(calc((1 - var(--hover, 0)) * -100%));
+    }
+
+    .nav-link--end::before {
+        right: 0;
+        transform: translateX(calc((1 - var(--hover, 0)) * 100%));
+    }
+
+    /* Discover (maquette V2) : la flèche et le texte glissent de 15px vers la
+       gauche (la flèche sort du bouton), un carré entre par la droite puis
+       clignote. Le bouton coupe ce qui dépasse sur les côtés (`clip-path` :
+       en haut, les accents restent visibles). */
+    .discover-btn {
+        --shift: calc(15 * var(--fluid));
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: calc(3.75 * var(--fluid));
+        letter-spacing: calc(0.32 * var(--fluid));
         white-space: nowrap;
+        clip-path: inset(-0.3em 0);
+    }
+
+    .discover-icon {
+        flex-shrink: 0;
+        width: calc(10 * var(--fluid));
+        height: calc(9 * var(--fluid));
+        margin-top: calc(2 * var(--fluid));
+    }
+
+    .discover-icon,
+    .discover-label {
+        transform: translateX(calc(var(--hover, 0) * var(--shift) * -1));
+        transition: transform var(--button-duration) var(--hover-ease);
+    }
+
+    /* Le carré : au survol, collé au bord droit du bouton ; au repos, 5px
+       au-delà, hors du bouton */
+    .discover-square {
+        position: absolute;
+        top: calc(2 * var(--fluid));
+        right: 0;
+        width: calc(8 * var(--fluid));
+        height: calc(12 * var(--fluid));
+        background: currentColor;
+        pointer-events: none;
+        transform: translateX(calc((1 - var(--hover, 0)) * (100% + 5 * var(--fluid))));
+        transition: transform var(--button-duration) var(--hover-ease);
+    }
+
+    /* All projects (maquette V2) : rien ne bouge, le carré clignote au survol.
+       La classe `is-blinking` est posée par le slider (home-slider.js), qui
+       laisse finir la phase éteinte quand on quitte le bouton : pas de flash. */
+    .all-projects-btn {
+        display: flex;
+        align-items: flex-start;
+        gap: calc(10 * var(--fluid));
+        white-space: nowrap;
+    }
+
+    .all-projects-icon {
+        display: block;
+        flex-shrink: 0;
+        width: calc(8 * var(--fluid));
+        height: calc(12 * var(--fluid));
+        margin-top: calc(1 * var(--fluid));
+        background: currentColor;
+    }
+
+    .all-projects-btn.is-blinking .all-projects-icon {
+        animation: cursor-blink var(--blink-duration) steps(1, end) infinite;
+    }
+
+    /* Previous / Next : le texte glisse de 13px et un carré (8 × 12px) entre
+       par le bord extérieur du bouton, par la gauche pour Previous, par la
+       droite pour Next, puis clignote. Le texte glisse dans une marge de 13px
+       prise de l'autre côté ; le carré attend hors du bouton, coupé par le
+       `clip-path`. */
+    .carousel-btn {
+        --shift: calc(13 * var(--fluid)); /* largeur du carré + 5px d'écart */
+        position: relative;
+        flex-shrink: 0;
+        white-space: nowrap;
+        clip-path: inset(-0.3em 0);
     }
 
     .carousel-btn > * {
@@ -275,10 +284,9 @@ h6 {
 
     .carousel-btn__square {
         position: absolute;
-        top: 50%;
-        width: 8px;
-        height: 10px;
-        margin-top: -5px;
+        top: calc(2 * var(--fluid));
+        width: calc(8 * var(--fluid));
+        height: calc(12 * var(--fluid));
         background: currentColor;
         pointer-events: none;
         transform: translateX(calc((1 - var(--hover, 0)) * -100% * var(--direction)));
@@ -302,21 +310,53 @@ h6 {
         right: 0;
     }
 
+    /* Mobile (texte en 14px) : carrés de 8 × 10px, comme la maquette */
+    @media (width < 48rem) {
+        .discover-btn {
+            letter-spacing: 0.28px;
+        }
+
+        .discover-square,
+        .carousel-btn__square,
+        .all-projects-icon {
+            height: 10px;
+        }
+
+        .all-projects-icon {
+            margin-top: 2px;
+        }
+    }
+
+    /* Les carrés clignotent une fois arrivés */
+    @media (hover: hover) {
+        .nav-link:hover::before,
+        .discover-btn:hover .discover-square,
+        .carousel-btn:hover .carousel-btn__square {
+            animation: sq-blink var(--blink-duration) steps(1, end) 0.45s infinite;
+        }
+    }
+
+    .nav-link:focus-visible::before,
+    .discover-btn:focus-visible .discover-square,
+    .carousel-btn:focus-visible .carousel-btn__square {
+        animation: sq-blink var(--blink-duration) steps(1, end) 0.45s infinite;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-        .transition-link::after,
+        .nav-link::before,
+        .nav-link__label,
         .carousel-btn > *,
         .discover-icon,
-        .all-projects-icon,
         .discover-label,
-        .all-projects-label,
-        .discover-label::after,
-        .all-projects-label::before {
+        .discover-square {
             transition-duration: 0.01s;
         }
 
-        /* Pas de clignotement : le carré reste allumé */
-        .discover-label::after,
-        .all-projects-label::before {
+        /* Pas de clignotement : les carrés restent allumés */
+        .nav-link::before,
+        .discover-square,
+        .carousel-btn__square,
+        .all-projects-icon {
             animation: none !important;
         }
     }
@@ -436,65 +476,131 @@ h6 {
     aspect-ratio: var(--carousel-item-ratio);
 }
 
-/* Infos du projet de la home (maquette V4, à partir de 768px) : colonne à
-   1120px sur 1440, décalages verticaux mesurés depuis la ligne du milieu.
-   Le bloc est posé sur la ligne (top: 0 de #navigation-info) ; ses éléments
-   sont placés un à un, sans dépendre de la hauteur du titre du projet. */
+/* Infos du projet de la home (maquette V2). Chaque élément est placé depuis
+   la ligne du milieu (top: 0 de #navigation-info), sans dépendre de la
+   hauteur du nom du projet :
+     mobile  : nom et compteur à 21px sous la ligne, Discover et All projects
+               à 45px, Previous / Next à 99px ;
+     ≥ 768px : nom à 1078px (sur 1440), 203px de large, le compteur devant sa
+               première ligne ; Discover en face, au bord droit ; Previous /
+               Next à 94px ; All projects à 134px. */
+.home-info {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 0;
+}
+
+.home-info > * {
+    position: absolute;
+}
+
+.home-info .project-info {
+    top: 21px;
+    right: 1rem;
+    left: 1rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+/* Tous les noms sont empilés, invisibles, dans la même case que le nom
+   affiché : la zone prend la hauteur du plus long, rien ne bouge quand il
+   change. Mobile : une seule ligne, coupée sur le côté si elle est trop longue */
+.home-info .project-title-box {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    clip-path: inset(-0.3em 0);
+}
+
+.home-info .project-title-box > * {
+    grid-area: 1 / 1;
+}
+
+.home-info .discover-btn {
+    top: 45px;
+    left: 1rem;
+}
+
+.home-info .all-projects-btn {
+    top: 45px;
+    right: 1rem;
+    line-height: calc(14 * var(--fluid));
+}
+
+.home-info .carousel-btn {
+    top: 99px;
+}
+
+.home-info .carousel-btn-prev {
+    left: 1rem;
+}
+
+.home-info .carousel-btn-next {
+    right: 1rem;
+}
+
 @media (width >= 48rem) {
-    .home-info {
-        position: absolute;
-        top: 0;
-        right: 0;
-        left: 0;
+    .home-info .project-info {
+        top: calc(16 * var(--fluid));
+        right: auto;
+        left: calc(1078 * var(--fluid));
         display: block;
-        height: 0;
+        width: calc(203 * var(--fluid));
     }
 
-    .home-info .project-info {
-        position: absolute;
-        top: calc(21 * var(--fluid));
-        right: calc(17 * var(--fluid));
-        left: calc(1120 * var(--fluid));
-        width: auto;
-        gap: calc(20 * var(--fluid));
+    /* Le compteur est posé devant la première ligne du nom, qui lui laisse
+       sa place (le retrait est hérité par les noms empilés) */
+    .home-info .project-title-box {
+        white-space: normal;
+        clip-path: none;
+        text-indent: calc(58 * var(--fluid));
+    }
+
+    /* Nom découpé en lignes (changement de projet) : seule la première ligne
+       garde le retrait */
+    .home-info .project-title > * + * {
+        text-indent: 0;
     }
 
     .home-info .project-counter {
-        margin-top: calc(-2 * var(--fluid));
+        position: absolute;
+        top: calc(1 * var(--fluid));
+        left: calc(-1 * var(--fluid));
     }
 
     .home-info .discover-btn {
-        position: absolute;
-        top: calc(59 * var(--fluid));
+        top: calc(16 * var(--fluid));
         right: calc(20 * var(--fluid));
-        letter-spacing: calc(0.28 * var(--fluid));
-    }
-
-    .home-info .carousel-btn-prev,
-    .home-info .carousel-btn-next {
-        position: absolute;
-        top: calc(100 * var(--fluid));
-    }
-
-    .home-info .carousel-btn-prev {
-        left: calc(1120 * var(--fluid));
-    }
-
-    .home-info .carousel-btn-next {
-        right: calc(20 * var(--fluid));
+        left: auto;
     }
 
     .home-info .all-projects-btn {
-        position: absolute;
-        top: calc(124 * var(--fluid));
+        top: calc(134 * var(--fluid));
+        right: calc(20 * var(--fluid));
+    }
+
+    .home-info .carousel-btn {
+        top: calc(94 * var(--fluid));
+    }
+
+    .home-info .carousel-btn-prev {
+        left: calc(1077 * var(--fluid));
+    }
+
+    .home-info .carousel-btn-next {
         right: calc(20 * var(--fluid));
     }
 }
 
-/* Compteur "01 / 12" de la home : le numéro disparaît puis réapparaît sur
+/* Compteur "(01/12)" de la home : le numéro disparaît puis réapparaît sur
    place (voir _setCounter dans scripts/home-slider.js) */
 .project-counter {
-    font-variant-numeric: tabular-nums; /* largeur fixe : " / 12" ne bouge pas */
+    font-variant-numeric: tabular-nums; /* largeur fixe : "/12)" ne bouge pas */
 }
 
 /* Home : l'image ouvre le projet au clic ; le carrousel se fait glisser */
@@ -940,10 +1046,274 @@ body:has([data-barba-namespace="project-detail"]) .lang-switch {
 :is(.lang-switch, .lang-inline) a[aria-current="true"] {
     opacity: 1;
 }
-/* Le groupe s'anime comme les liens de la nav, sans leur trait de survol */
-.lang-inline::after {
-    display: none;
-}
 @media (min-width: 768px) {
     .lang-switch { left: 1.25rem; bottom: 1.25rem; }
+}
+
+/* ==========================================
+   Page À propos (maquette V2)
+   ========================================== */
+
+/* --u : 1px de la maquette (1440 × 900), à l'échelle de l'écran, plafonné par
+   sa hauteur : tout tient dans l'écran, même bas. Les marges gauches restent
+   celles du sélecteur de langue, pour que tout s'aligne dessus. */
+.about {
+    --u: min(100vw / 1440, 100dvh / 900);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-left: 1.25rem;
+}
+
+/* Haut des capitales à 20px du bord, comme dans le prototype : avec les
+   métriques de Cinderblock-100, il est à 36px du haut de la ligne (200 / 160),
+   la boîte du titre dépasse donc du bord. 3 lignes à 1440px. */
+.about-title {
+    margin-top: calc(-16 * var(--u));
+    max-width: calc(1180 * var(--u));
+    font-family: 'Cinderblock-100', sans-serif;
+    font-size: calc(200 * var(--u));
+    line-height: calc(160 * var(--u));
+    text-transform: uppercase;
+}
+
+/* La 2e ligne du titre passe devant la photo, les autres derrière (masques de
+   l'animation "drop", ou lignes seules en mouvement réduit) */
+.about-title > :nth-child(2 of .split-line-mask, .split-line) {
+    position: relative;
+    z-index: 2;
+}
+
+.about-photo {
+    --tilt: 5.97deg; /* lu aussi par about-photo.js (survol) */
+    position: absolute;
+    z-index: 1;
+    left: calc(700.7 * var(--u));
+    top: calc(139.6 * var(--u));
+    width: calc(319 * var(--u));
+    height: calc(357.3 * var(--u));
+    margin: 0;
+    overflow: hidden;
+    transform: rotate(var(--tilt));
+}
+
+.about-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Trame d'apparition et effet du survol (about-photo.js), par-dessus la photo */
+.about-photo__fx,
+.about-photo__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* À 580px du haut de l'écran sous un titre de 3 lignes */
+.about-text {
+    margin-top: calc(116 * var(--u));
+    width: calc(518 * var(--u));
+    font-family: 'Instrument Sans', system-ui, sans-serif;
+    font-size: max(13px, calc(18 * var(--u)));
+    line-height: 1.4;
+    text-transform: none;
+}
+
+/* Plus spécifique que [data-text-split].split-ready (opacité 1) */
+.about .about-text {
+    opacity: 0.7;
+}
+
+/* Au-dessus du sélecteur de langue (12px de texte, interligne 15px) */
+.about-skills {
+    position: absolute;
+    left: 1.25rem;
+    bottom: calc(1.25rem + 32 * var(--fluid));
+    max-width: calc(100% - var(--sidebar-width) - 2.5rem);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: calc(14 * var(--u));
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+@media (width < 48rem) {
+    /* 1px de la maquette mobile (393 × 852) */
+    .about {
+        --u: min(100vw / 393, 100dvh / 852);
+        /* Haut des capitales à 60px, comme la maquette mobile */
+        padding: calc(50 * var(--u)) calc(var(--sidebar-width) + 1rem) 0 1rem;
+    }
+
+    .about-title {
+        margin-top: 0;
+        max-width: none;
+        font-size: calc(56 * var(--u));
+        line-height: calc(46 * var(--u));
+    }
+
+    /* Sous le titre, décalée vers la droite */
+    .about-photo {
+        position: relative;
+        top: auto;
+        left: auto;
+        flex: none;
+        margin: calc(8 * var(--u)) 0 0 calc(154 * var(--u));
+        width: calc(120 * var(--u));
+        height: calc(134 * var(--u));
+    }
+
+    .about-text {
+        margin-top: calc(26 * var(--u));
+        width: auto;
+        max-width: calc(270 * var(--u));
+        font-size: max(12.5px, calc(14 * var(--u)));
+    }
+
+    .about-skills {
+        left: 1rem;
+        bottom: calc(1rem + 27px);
+        font-size: 12px;
+        line-height: 1.25;
+    }
+}
+
+/* ==========================================
+   Page Contact (maquette V2)
+   ========================================== */
+
+/* --u : comme sur la page À propos */
+.contact {
+    --u: min(100vw / 1440, 100dvh / 900);
+    /* Centre de l'adresse tant que la souris n'a pas bougé */
+    --mail-x: calc(455 * var(--u));
+    --mail-y: calc(350 * var(--u));
+}
+
+/* Avec une souris, l'adresse remplace le curseur (contact-mail.js) */
+.contact.has-mail-cursor {
+    cursor: none;
+}
+
+.contact.has-mail-cursor a {
+    cursor: pointer;
+}
+
+/* Titre et liens en haut à droite. Même calage que le titre d'À propos (haut
+   des capitales à 20px du bord) ; liens 57px sous la dernière ligne de base. */
+.contact-head {
+    position: absolute;
+    z-index: 3;
+    top: calc(-16 * var(--u));
+    right: calc(22 * var(--u));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.contact-title {
+    max-width: calc(100vw - var(--sidebar-width) - 2.5rem - 22 * var(--u));
+    font-family: 'Cinderblock-100', sans-serif;
+    font-size: calc(200 * var(--u));
+    line-height: calc(160 * var(--u));
+    text-align: right;
+    text-transform: uppercase;
+}
+
+.contact-links {
+    display: flex;
+    gap: calc(79 * var(--u));
+    margin-top: calc(73 * var(--u));
+    margin-right: calc(-2 * var(--u));
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: max(12px, calc(14 * var(--u)));
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.contact-link {
+    display: block;
+    text-underline-offset: 3px;
+}
+
+/* Masque de l'apparition prolongé vers le bas : il laisse passer le soulignement */
+.contact-link .split-line-mask {
+    clip-path: inset(-0.1em -0.1em -0.45em);
+}
+
+.contact-link:focus-visible {
+    text-decoration: underline;
+}
+
+@media (hover: hover) {
+    .contact-link:hover {
+        text-decoration: underline;
+    }
+}
+
+/* L'adresse : étiquette centrée sur le curseur (bordure blanche, 12px).
+   --open (0 → 1, contact-mail.js) : elle s'ouvre du centre vers les bords. */
+.contact-mail {
+    --open: 1;
+    opacity: var(--open);
+    scale: calc(0.92 + 0.08 * var(--open));
+    clip-path: inset(0 calc(50% - 50% * var(--open)) round 3px);
+    position: absolute;
+    z-index: 6;
+    left: var(--mail-x);
+    top: var(--mail-y);
+    padding: calc(8 * var(--u)) calc(10 * var(--u));
+    border: 1px solid #fff;
+    border-radius: 3px;
+    background: #232323;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: max(11px, calc(12 * var(--u)));
+    line-height: calc(14 / 12);
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* Focus clavier : couleurs inversées (un contour serait coupé par le clip-path) */
+.contact-mail:focus-visible {
+    outline: none;
+    background: #EAE8DE;
+    color: #232323;
+}
+
+@media (width < 48rem) {
+    .contact {
+        --u: min(100vw / 393, 100dvh / 852);
+        /* Au milieu de la page, à droite de la bande */
+        --mail-x: calc((100vw + var(--sidebar-width)) / 2);
+        --mail-y: 62%;
+    }
+
+    .contact-head {
+        top: calc(49 * var(--u));
+        right: 1rem;
+    }
+
+    .contact-title {
+        max-width: calc(100vw - var(--sidebar-width) - 2rem);
+        font-size: calc(60 * var(--u));
+        line-height: calc(50 * var(--u));
+    }
+
+    .contact-links {
+        gap: calc(24 * var(--u));
+        margin-top: calc(31 * var(--u));
+        margin-right: 0;
+        font-size: 14px;
+    }
+
+    .contact-mail {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
 }

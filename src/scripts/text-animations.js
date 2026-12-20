@@ -5,7 +5,7 @@
  *
  * Attributs lus sur chaque élément :
  *   data-text-split      chars | words | lines             (défaut : chars)
- *   data-text-animation  reveal | fade | slideUp | slideDown | scale
+ *   data-text-animation  reveal | drop | rise | fade | slideUp | slideDown | scale
  *   data-text-trigger    load | scroll                      (défaut : scroll)
  *   data-text-duration   durée d'un morceau, en secondes
  *   data-text-stagger    décalage entre deux morceaux, en secondes
@@ -42,6 +42,28 @@ const ANIMATIONS = {
         exitEase: 'power3.in',
         duration: 1.1,
         stagger: 0.08,
+    },
+    // Inverse de "reveal" (titre d'À propos, maquette V2) : le texte descend
+    // dans son masque, et en sort par le bas.
+    drop: {
+        mask: true,
+        hidden: { yPercent: -140 },
+        visible: { yPercent: 0 },
+        exit: { yPercent: 140 },
+        ease: 'expo.out',
+        exitEase: 'power3.in',
+        duration: 1.2,
+        stagger: 0.11,
+    },
+    // Fondu avec une petite montée (présentation d'À propos, maquette V2)
+    rise: {
+        hidden: { opacity: 0, y: 20 },
+        visible: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: -10 },
+        ease: 'expo.out',
+        exitEase: 'power2.in',
+        duration: 1.1,
+        stagger: 0.06,
     },
     fade: {
         hidden: { opacity: 0 },
