@@ -8,7 +8,6 @@ import { initHomeSlider, getHomeSlider } from '../home-slider.js';
 import { initProjectBackground, playProjectOpen } from '../project-background.js';
 import { PANEL_CONFIG, closePanelInstant, closePanel, isPanelClosed, openPanel, resetPanel } from './panel.js';
 import { hideHomeUI, animateHomeUIIn } from '../home-ui.js';
-import { url } from '../i18n.js';
 import { prepareCaseReveal, playCaseReveal, CASE_REVEAL_DELAY } from '../case-reveal.js';
 import { initSidebarPage, releaseSidebarPage } from '../sidebar-page.js';
 import { prepareAboutPhoto, playAboutPhoto, hideAboutPhoto } from '../about-photo.js';
@@ -80,7 +79,7 @@ export async function prepareSidebarPage(container) {
     gsap.set(container.querySelectorAll('.progress-back'), { scaleX: 0, opacity: 0 });
 
     // En venant d'un projet, "Back" y retourne ; sinon il ramène à la home
-    if (backLink) backLink.setAttribute('href', url(state.projectUrl || '/'));
+    if (backLink) backLink.setAttribute('href', state.projectUrl || '/');
 
     if (image && state.image && image.getAttribute('src') !== state.image) {
         if (section) gsap.set(section, { autoAlpha: 0 });

@@ -1,7 +1,7 @@
 {
   "title": "Vivlio",
-  "tagline": "Donner envie de lire, sur papier électronique.",
-  "category": "Tech — Lecture numérique",
+  "tagline": "Making people want to read, on e-paper.",
+  "category": "Tech — Digital reading",
   "year": "2026",
   "url": "https://www.vivlio.com",
   "agency": {
@@ -9,22 +9,22 @@
     "url": "https://www.danka.fr"
   },
   "client": "Vivlio, Lyon",
-  "role": "Développeur front",
+  "role": "Front-end developer",
   "services": [
-    "Intégration",
-    "Développement front-end",
+    "Integration",
+    "Front-end development",
     "Animations"
   ],
   "image": "/images/vivlio/hero.jpg",
-  "imageAlt": "Main tenant une liseuse Vivlio couleur affichant la bibliothèque de couvertures, sur fond d'ardoise sombre (page Liseuses)",
-  "intro": "Vivlio conçoit des liseuses et une plateforme de lecture numérique diffusée avec des réseaux de libraires en Europe. Le site présente tout l’écosystème : liseuses, applications et librairie en ligne.",
+  "imageAlt": "Hand holding a colour Vivlio e-reader showing a library of book covers, against dark slate (E-readers page)",
+  "intro": "Vivlio designs e-readers and a digital reading platform distributed through bookshop networks across Europe. The website presents the whole ecosystem: e-readers, apps and online bookstore.",
   "blocks": [
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Contexte",
+        "title": "Context",
         "text": [
-          "Une marque tech qui défend la librairie : le site devait parler produit sans perdre la chaleur de la lecture, et fonctionner en cinq langues."
+          "A tech brand that stands up for bookshops: the site had to talk product without losing the warmth of reading, and work in five languages."
         ]
       }
     },
@@ -32,16 +32,16 @@
       "discriminant": "browser",
       "value": {
         "src": "/images/vivlio/cover.jpg",
-        "alt": "Vivlio : Accueil : hero vidéo « Lire nous connecte »",
+        "alt": "Vivlio: Home: video hero “Lire nous connecte” (Reading connects us)",
         "playback": "auto"
       }
     },
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Approche",
+        "title": "Approach",
         "text": [
-          "Le ton est lifestyle : vidéo plein écran, photos de lecteurs, galerie qui défile à l’horizontale. Sur les pages produit, une liseuse en 3D se manipule du bout du doigt, accompagnée d’un comparateur de modèles."
+          "The tone is lifestyle: full-screen video, photos of readers, a horizontally scrolling gallery. On product pages, a 3D e-reader can be handled with a fingertip, alongside a model comparison tool."
         ]
       }
     },
@@ -51,18 +51,18 @@
         "screens": [
           {
             "src": "/images/vivlio/mobile-01.jpg",
-            "alt": "Vivlio sur mobile, écran 1",
+            "alt": "Vivlio on mobile, screen 1",
             "playback": "auto"
           },
           {
             "src": "/images/vivlio/mobile-02.jpg",
-            "alt": "Vivlio sur mobile, écran 2",
+            "alt": "Vivlio on mobile, screen 2",
             "playback": "auto"
           }
         ],
         "photo": {
           "src": "/images/vivlio/photo-01.jpg",
-          "alt": "Jeune femme lisant sur sa liseuse, assise près d'une fenêtre dans une lumière douce (page Lire en numérique)",
+          "alt": "Young woman reading on her e-reader, sitting by a window in soft light (Reading digitally page)",
           "playback": "auto"
         }
       }
@@ -70,9 +70,9 @@
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Résultat",
+        "title": "Outcome",
         "text": [
-          "Une vitrine claire et vivante qui fait le lien entre les liseuses, les applications et la boutique, avec un header discret qui s’efface au scroll pour laisser place aux images."
+          "A clear, lively showcase linking the e-readers, the apps and the store, with a discreet header that fades away on scroll to make room for the images."
         ]
       }
     },
@@ -81,12 +81,12 @@
       "value": {
         "screen": {
           "src": "/images/vivlio/02.jpg",
-          "alt": "Page Liseuses numériques : hero avec liseuse en main",
+          "alt": "E-readers page: hero with an e-reader in hand",
           "playback": "auto"
         },
         "photo": {
           "src": "/images/vivlio/photo-02.jpg",
-          "alt": "Liseuse tenue en main au-dessus d'une pile de livres papier posés sur un drap gris",
+          "alt": "E-reader held above a stack of paper books lying on a grey sheet",
           "playback": "auto"
         }
       }
@@ -94,7 +94,7 @@
     {
       "discriminant": "quote",
       "value": {
-        "text": "Lire nous connecte."
+        "text": "Reading connects us."
       }
     }
   ],
@@ -105,12 +105,12 @@
   "identity": {
     "colors": [
       {
-        "name": "Fond",
+        "name": "Background",
         "hex": "#ffffff",
         "on": "#111111"
       },
       {
-        "name": "Texte",
+        "name": "Text",
         "hex": "#000000",
         "on": "#ffffff"
       },
@@ -122,11 +122,11 @@
     ],
     "fonts": [
       {
-        "role": "Titres",
+        "role": "Headings",
         "name": "Satoshi"
       },
       {
-        "role": "Textes",
+        "role": "Body",
         "name": "Source Serif 4"
       }
     ]

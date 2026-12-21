@@ -1,7 +1,7 @@
 {
   "title": "Chaillot",
-  "tagline": "Le Théâtre national de la Danse, mis en page comme une affiche.",
-  "category": "Culture — Théâtre national",
+  "tagline": "France’s national dance theatre, laid out like a poster.",
+  "category": "Culture — National theatre",
   "year": "2023",
   "url": "https://theatre-chaillot.fr/fr",
   "agency": {
@@ -9,22 +9,22 @@
     "url": "https://www.danka.fr"
   },
   "client": "Chaillot – Théâtre national de la Danse, Paris",
-  "role": "Développeur front",
+  "role": "Front-end developer",
   "services": [
-    "Intégration",
-    "Développement front-end",
+    "Integration",
+    "Front-end development",
     "Animations"
   ],
   "image": "/images/theatre-chaillot/hero.jpg",
-  "imageAlt": "Silhouette d'une danseuse en mouvement, cheveux au vent, devant la tour Eiffel dans un camaïeu violet (photo ldscarla)",
-  "intro": "Installé au Palais de Chaillot, face à la tour Eiffel, le Théâtre national de la Danse programme spectacles, créations, rencontres et visites tout au long de la saison.",
+  "imageAlt": "Silhouette of a dancer in motion, hair flying, in front of the Eiffel Tower in shades of violet (photo ldscarla)",
+  "intro": "Housed in the Palais de Chaillot, facing the Eiffel Tower, France’s national dance theatre programmes performances, new works, talks and tours throughout the season.",
   "blocks": [
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Contexte",
+        "title": "Context",
         "text": [
-          "Une institution aux nombreuses missions (création, accueil d’artistes, mécénat, archives) et une programmation qu’on doit pouvoir trier par date, lieu, public ou accessibilité."
+          "An institution with many missions (new work, artist residencies, patronage, archives) and a programme that has to be sortable by date, venue, audience or accessibility."
         ]
       }
     },
@@ -32,16 +32,16 @@
       "discriminant": "browser",
       "value": {
         "src": "/images/theatre-chaillot/cover.jpg",
-        "alt": "Chaillot : Accueil : hero vidéo avec logotype violet « chaillot danse »",
+        "alt": "Chaillot: home page, video hero with the violet “chaillot danse” logotype",
         "playback": "auto"
       }
     },
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Approche",
+        "title": "Approach",
         "text": [
-          "Noir, blanc et violet électrique, un logotype géant sur vidéo plein écran et des titres immenses : chaque spectacle est présenté comme une affiche. Un méga-menu organise les nombreuses rubriques sans alourdir la navigation."
+          "Black, white and electric violet, a giant logotype over full-screen video and oversized headlines: every show is presented like a poster. A mega menu organises the many sections without weighing down navigation."
         ]
       }
     },
@@ -51,18 +51,18 @@
         "screens": [
           {
             "src": "/images/theatre-chaillot/mobile-01.jpg",
-            "alt": "Chaillot sur mobile, écran 1",
+            "alt": "Chaillot on mobile, screen 1",
             "playback": "auto"
           },
           {
             "src": "/images/theatre-chaillot/mobile-02.jpg",
-            "alt": "Chaillot sur mobile, écran 2",
+            "alt": "Chaillot on mobile, screen 2",
             "playback": "auto"
           }
         ],
         "photo": {
           "src": "/images/theatre-chaillot/photo-01.jpg",
-          "alt": "Danseurs sur un plateau sombre : un duo en portée et une danseuse en costume de fils au premier plan flou (photo Rahi Rezvani)",
+          "alt": "Dancers on a dark stage: a duo mid-lift and a dancer in a costume of threads, blurred in the foreground (photo Rahi Rezvani)",
           "playback": "auto"
         }
       }
@@ -70,9 +70,9 @@
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Résultat",
+        "title": "Outcome",
         "text": [
-          "Un site à la hauteur d’une scène nationale, expressif dans sa forme et précis dans l’usage, de la découverte d’un spectacle à la réservation."
+          "A website worthy of a national stage, expressive in form and precise in use, from discovering a show to booking a seat."
         ]
       }
     },
@@ -81,12 +81,12 @@
       "value": {
         "screen": {
           "src": "/images/theatre-chaillot/02.jpg",
-          "alt": "Page Programmation saison 26→27 et filtres",
+          "alt": "Programme page for the 26→27 season, with filters",
           "playback": "auto"
         },
         "photo": {
           "src": "/images/theatre-chaillot/photo-02.jpg",
-          "alt": "Battle de breakdance vue d'en haut : un danseur au centre d'un cercle de spectateurs dans la pénombre (Chill City / Breakleague)",
+          "alt": "Breakdance battle seen from above: a dancer at the centre of a circle of spectators in the half-light (Chill City / Breakleague)",
           "playback": "auto"
         }
       }
@@ -94,7 +94,7 @@
     {
       "discriminant": "quote",
       "value": {
-        "text": "La danse en grand format."
+        "text": "Dance, at full scale."
       }
     }
   ],
@@ -105,12 +105,12 @@
   "identity": {
     "colors": [
       {
-        "name": "Fond",
+        "name": "Background",
         "hex": "#ffffff",
         "on": "#111111"
       },
       {
-        "name": "Texte",
+        "name": "Text",
         "hex": "#000000",
         "on": "#ffffff"
       },
@@ -122,7 +122,7 @@
     ],
     "fonts": [
       {
-        "role": "Titres",
+        "role": "Headings",
         "name": "Supreme"
       }
     ]

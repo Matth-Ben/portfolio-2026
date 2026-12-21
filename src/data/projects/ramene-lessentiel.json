@@ -1,27 +1,27 @@
 {
   "title": "Ramène l'essentiel",
-  "tagline": "Un mail club qui sent bon le papier.",
-  "category": "E-commerce — Abonnement",
+  "tagline": "A mail club with the scent of fresh paper.",
+  "category": "E-commerce — Subscription",
   "year": "2026",
   "url": "https://ramenelessentiel.fr",
   "agency": null,
   "client": "Ramène l’essentiel",
-  "role": "Développeur front et DA",
+  "role": "Front-end developer & art direction",
   "services": [
-    "Direction artistique",
-    "Développement front-end",
+    "Art direction",
+    "Front-end development",
     "E-commerce"
   ],
   "image": "/images/ramene-lessentiel/hero.jpg",
-  "imageAlt": "Côte bretonne au coucher du soleil : crique de sable, rochers et mer calme sous un ciel pastel",
-  "intro": "Ramène l’essentiel envoie chaque mois une enveloppe thématique par la poste, entre loisirs créatifs et désencombrement. J’ai conçu la direction artistique et développé le site.",
+  "imageAlt": "Breton coastline at sunset: sandy cove, rocks and calm sea under a pastel sky",
+  "intro": "Every month, Ramène l’essentiel posts out a themed envelope, somewhere between creative hobbies and decluttering. I created the art direction and built the website.",
   "blocks": [
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Contexte",
+        "title": "Context",
         "text": [
-          "Un projet qui se lance : il fallait une identité, expliquer un concept nouveau et convertir vers l’abonnement, avec une période de pré-commande."
+          "A brand-new venture: it needed an identity, a clear way to explain an unfamiliar concept and a path to subscription, including a pre-order period."
         ]
       }
     },
@@ -29,16 +29,16 @@
       "discriminant": "browser",
       "value": {
         "src": "/images/ramene-lessentiel/cover.jpg",
-        "alt": "Ramène l'essentiel : Accueil : hero illustré « Libère toi du superflu »",
+        "alt": "Ramène l'essentiel: home page, illustrated hero “Libère toi du superflu”",
         "playback": "auto"
       }
     },
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Approche",
+        "title": "Approach",
         "text": [
-          "L’univers part du courrier : enveloppes, timbres illustrés, tampons, nuages et vagues dessinés, titres manuscrits sur une palette bleue, lavande et crème. Le parcours d’abonnement est découpé en étapes numérotées, avec un comparateur de formules et un compte à rebours de pré-commande."
+          "The whole world is built around the post: envelopes, illustrated stamps, postmarks, hand-drawn clouds and waves, handwritten headings on a blue, lavender and cream palette. The subscription flow is split into numbered steps, with a plan comparison and a pre-order countdown."
         ]
       }
     },
@@ -48,18 +48,18 @@
         "screens": [
           {
             "src": "/images/ramene-lessentiel/mobile-01.jpg",
-            "alt": "Ramène l'essentiel sur mobile, écran 1",
+            "alt": "Ramène l'essentiel on mobile, screen 1",
             "playback": "auto"
           },
           {
             "src": "/images/ramene-lessentiel/mobile-02.jpg",
-            "alt": "Ramène l'essentiel sur mobile, écran 2",
+            "alt": "Ramène l'essentiel on mobile, screen 2",
             "playback": "auto"
           }
         ],
         "photo": {
           "src": "/images/ramene-lessentiel/photo-01.jpg",
-          "alt": "Illustration : cachet postal « Mail Club – Since 2026 – Ramène l'essentiel » et timbre aquarelle représentant un phare bleu et blanc",
+          "alt": "Illustration: “Mail Club – Since 2026 – Ramène l'essentiel” postmark and a watercolour stamp of a blue and white lighthouse",
           "playback": "auto"
         }
       }
@@ -67,9 +67,9 @@
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Résultat",
+        "title": "Outcome",
         "text": [
-          "Une boutique chaleureuse et cohérente, de l’identité à l’espace abonné."
+          "A warm, consistent shop, from the brand identity all the way to the subscriber area."
         ]
       }
     },
@@ -78,12 +78,12 @@
       "value": {
         "screen": {
           "src": "/images/ramene-lessentiel/02.jpg",
-          "alt": "Accueil : les 3 formules à découvrir avec filtres",
+          "alt": "Home: the 3 plans on offer, with filters",
           "playback": "auto"
         },
         "photo": {
           "src": "/images/ramene-lessentiel/01.jpg",
-          "alt": "Accueil : présentation du mail club et étapes en 4 temps",
+          "alt": "Home: introduction to the mail club and its 4-step process",
           "playback": "auto"
         }
       }
@@ -91,7 +91,7 @@
     {
       "discriminant": "quote",
       "value": {
-        "text": "Libère-toi du superflu."
+        "text": "Free yourself from the clutter."
       }
     }
   ],
@@ -102,12 +102,12 @@
   "identity": {
     "colors": [
       {
-        "name": "Fond",
+        "name": "Background",
         "hex": "#fffdfb",
         "on": "#111111"
       },
       {
-        "name": "Texte",
+        "name": "Text",
         "hex": "#2e1a38",
         "on": "#ffffff"
       },
@@ -119,11 +119,11 @@
     ],
     "fonts": [
       {
-        "role": "Titres",
+        "role": "Headings",
         "name": "Grand Hotel"
       },
       {
-        "role": "Textes",
+        "role": "Body",
         "name": "Comic Neue"
       }
     ]

@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { cubicBezier } from './easing.js';
-import { createRevealStage, REVEAL } from './webgl/reveal.js';
+import { acquireRevealStage, releaseRevealStage, warmRevealTexture, REVEAL } from './webgl/reveal.js';
 import { splitMaskedLines, lineTravel } from './heading.js';
 
 gsap.registerPlugin(SplitText);
@@ -97,12 +97,8 @@ export function prepareCaseReveal(container, { head = true } = {}) {
     instances.set(container, state);
 
     if (head) {
-        const title = body.querySelector('.case-head .case-title');
-        if (title) {
-            // Masques agrandis : les lettres débordent de l'interligne (heading.js)
-            state.split = splitMaskedLines(title, 'case-title-line');
-            gsap.set(state.split.lines, { y: (i, line) => -lineTravel(line) });
-        }
+        state.title = body.querySelector('.case-head .case-title');
+        if (state.title) hideTitle(state);
         state.small = Array.from(body.querySelectorAll('.case-head .case-mk'));
         gsap.set(state.small, { yPercent: CASE_REVEAL.small.from });
     }
@@ -120,6 +116,17 @@ export function prepareCaseReveal(container, { head = true } = {}) {
 }
 
 /**
+ * Grand titre découpé en lignes, chacune cachée au-dessus de son masque
+ * agrandi (les lettres débordent de l'interligne, voir heading.js). Redécoupe
+ * si besoin : les lignes sont figées au découpage.
+ */
+function hideTitle(state) {
+    state.split?.revert();
+    state.split = splitMaskedLines(state.title, 'case-title-line');
+    gsap.set(state.split.lines, { y: (i, line) => -lineTravel(line) });
+}
+
+/**
  * Lance l'apparition (`delay` s plus tard) : l'en-tête, puis les images au fil
  * du scroll.
  */
@@ -131,26 +138,58 @@ export function playCaseReveal(container, { delay = 0 } = {}) {
 
     const { title, small, ease } = CASE_REVEAL;
     if (state.split) {
-        state.tweens.push(
-            gsap.to(state.split.lines, {
-                y: 0,
-                duration: title.duration,
-                stagger: title.stagger,
-                ease,
-                delay,
-                onComplete: () => {
-                    state.split?.revert();
-                    state.split = null;
-                },
-            })
-        );
+        // Redécoupé au départ : à la préparation (premier chargement), la
+        // police du titre (Cinderblock) pouvait ne pas être encore là, et des
+        // lignes coupées avec une autre police resteraient fausses toute
+        // l'animation, puis le titre sauterait à sa vraie mise en page à la
+        // fin. Le titre est caché avant comme après : rien ne se voit.
+        hideTitle(state);
+        const width = window.innerWidth;
+        const tween = gsap.to(state.split.lines, {
+            y: 0,
+            duration: title.duration,
+            stagger: title.stagger,
+            ease,
+            delay,
+            onComplete: () => {
+                window.removeEventListener('resize', state.onResize);
+                state.split?.revert();
+                state.split = null;
+            },
+        });
+        // Largeur changée en cours de route (téléphone tourné) : les lignes
+        // découpées ne correspondent plus, le titre finit d'apparaître d'un coup
+        state.onResize = () => {
+            if (window.innerWidth !== width) tween.progress(1);
+        };
+        window.addEventListener('resize', state.onResize);
+        state.tweens.push(tween);
     }
     if (state.small?.length) {
         state.tweens.push(gsap.to(state.small, { yPercent: 0, duration: small.duration, stagger: small.stagger, ease, delay: delay + small.delay }));
     }
 
+    warmNextCover(container, state);
     if (!state.items.length) return;
     run(container, state);
+}
+
+/**
+ * Image de l'aperçu du projet suivant : sa texture est préparée dès que le
+ * navigateur est libre (après l'apparition de la page). Au passage au projet
+ * suivant, elle apparaît sans envoi au GPU en plein mouvement.
+ */
+function warmNextCover(container, state) {
+    const img = previewCover(container)?.querySelector('img');
+    if (!img) return;
+    const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 200));
+    window.setTimeout(() => {
+        idle(() => {
+            if (instances.get(container) !== state) return; // page quittée
+            img.loading = 'eager';
+            warmRevealTexture(img).catch(() => {});
+        });
+    }, 2500);
 }
 
 /** Démarre (ou relance) la boucle de dessin, avec sa trame WebGL. */
@@ -158,7 +197,7 @@ function run(container, state) {
     if (state.tick) return;
     if (!state.stage) {
         const panel = container.querySelector('.progress-project');
-        state.stage = panel ? createRevealStage(panel) : null;
+        state.stage = panel ? acquireRevealStage(panel, state) : null;
     }
     state.tick = () => update(state);
     gsap.ticker.add(state.tick);
@@ -182,6 +221,12 @@ export function revealNextCover(container) {
     if (!img) return;
     img.loading = 'eager'; // chargée dès maintenant : elle arrive dans l'écran
     const state = instances.get(container);
+    // Images des blocs pas encore apparues : le contenu file jusqu'en bas, trop
+    // vite pour voir leur trame. Affichées telles quelles, sans envoi au GPU
+    // (chacun bloquerait le mouvement plusieurs dizaines de ms).
+    state?.items.forEach((item) => {
+        if (!item.done && item.t0 === undefined) finish(item);
+    });
     if (!state?.started || state.items.some((item) => item.el === img)) return;
     // Déjà visible : elle reste telle quelle
     if (cover.getBoundingClientRect().top < window.innerHeight) return;
@@ -246,9 +291,18 @@ function update(state) {
                 fallback(item, state);
                 continue;
             }
-            item.texture = state.stage.upload(el);
-            item.w = el.videoWidth || el.naturalWidth;
-            item.h = el.videoHeight || el.naturalHeight;
+            if (el.tagName === 'VIDEO') {
+                item.texture = state.stage.upload(el);
+                item.ownTexture = true;
+                item.w = el.videoWidth;
+                item.h = el.videoHeight;
+            } else {
+                // Envoyée une seule fois : déjà prête si l'image était dans l'aperçu
+                const entry = state.stage.imageTexture(el);
+                item.texture = entry.texture;
+                item.w = entry.w;
+                item.h = entry.h;
+            }
             item.paper = paperBehind(item.host);
             item.frame = clipFrame(item.el, state.body);
         }
@@ -258,20 +312,22 @@ function update(state) {
         const { zoomDuration, fade } = REVEAL;
         if (t >= zoomDuration) item.host.classList.remove(PENDING); // la vraie image, identique, est dessous
         if (t >= zoomDuration + fade) {
-            finish(item);
+            finish(item, state.stage);
             continue;
         }
         if (item.el.tagName === 'VIDEO' && item.el.readyState >= 2) state.stage.upload(item.el, item.texture);
         active.push({ rect: item.el.getBoundingClientRect(), texture: item.texture, w: item.w, h: item.h, t, paper: item.paper, dim: item.dim, clip: item.frame ? frameRect(item.frame) : null });
     }
 
-    // Canvas vidé une fois après la dernière image, puis laissé tel quel
-    if (active.length || state.drawn) state.stage?.render(now, active);
-    state.drawn = active.length > 0;
+    // Canvas vidé une fois après la dernière image, puis laissé tel quel.
+    // Seule la page qui a pris le canvas en dernier y dessine.
+    const owns = state.stage?.owner === state;
+    if (owns && (active.length || state.drawn)) state.stage.render(now, active);
+    state.drawn = owns && active.length > 0;
     if (state.items.every((item) => item.done)) {
         gsap.ticker.remove(state.tick);
         state.tick = null;
-        state.stage?.destroy();
+        releaseRevealStage(state);
         state.stage = null;
     }
 }
@@ -287,9 +343,14 @@ function fallback(item, state) {
     state.tweens.push(tl);
 }
 
-function finish(item) {
+function finish(item, stage) {
     item.done = true;
     item.host.classList.remove(PENDING);
+    // Textures des vidéos : propres à l'élément (celles des images restent en cache)
+    if (item.ownTexture) {
+        stage?.deleteTexture(item.texture);
+        item.ownTexture = false;
+    }
 }
 
 /** Tout est affiché tel quel (départ de la page, changement de page). */
@@ -298,8 +359,11 @@ export function destroyCaseReveal(container) {
     if (!state) return;
     instances.delete(container);
     state.tweens.forEach((tween) => tween.kill());
+    if (state.onResize) window.removeEventListener('resize', state.onResize);
     if (state.tick) gsap.ticker.remove(state.tick);
-    state.stage?.destroy();
+    state.items.forEach((item) => item.ownTexture && state.stage?.deleteTexture(item.texture));
+    releaseRevealStage(state);
+    state.stage = null;
     state.split?.revert();
     if (state.small) gsap.set(state.small, { clearProps: 'transform' });
     state.items.forEach((item) => {

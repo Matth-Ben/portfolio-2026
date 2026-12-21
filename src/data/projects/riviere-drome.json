@@ -1,30 +1,30 @@
 {
   "title": "Rivière Drôme",
-  "tagline": "Rendre lisible la gestion d’une rivière et de son territoire.",
-  "category": "Service public — Environnement",
+  "tagline": "Making the management of a river and its territory easy to grasp.",
+  "category": "Public service — Environment",
   "year": "2025",
   "url": "https://www.riviere-drome.fr",
   "agency": {
     "name": "Danka",
     "url": "https://www.danka.fr"
   },
-  "client": "Syndicat mixte de la rivière Drôme et Commission locale de l’eau",
-  "role": "Développeur front",
+  "client": "Syndicat mixte de la rivière Drôme and Commission locale de l’eau",
+  "role": "Front-end developer",
   "services": [
-    "Intégration",
-    "Développement front-end",
+    "Integration",
+    "Front-end development",
     "Animations"
   ],
   "image": "/images/riviere-drome/hero.jpg",
-  "imageAlt": "Vue aérienne zénithale de la rivière turquoise serpentant entre des bancs de graviers et de la végétation dorée (page d'accueil)",
-  "intro": "Deux structures publiques veillent sur la rivière Drôme et sa ressource en eau. Elles partagent un même site pour expliquer leurs missions et informer habitants, élus et partenaires.",
+  "imageAlt": "Top-down aerial view of the turquoise river winding between gravel bars and golden vegetation (home page)",
+  "intro": "Two public bodies look after the Drôme river and its water resources. They share one website to explain their missions and inform residents, elected officials and partners.",
   "blocks": [
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Contexte",
+        "title": "Context",
         "text": [
-          "Inondations, changement climatique, partage de l’eau : des sujets techniques, deux structures distinctes et des publics très différents à orienter."
+          "Flooding, climate change, water sharing: technical subjects, two separate organisations and very different audiences to guide."
         ]
       }
     },
@@ -32,16 +32,16 @@
       "discriminant": "browser",
       "value": {
         "src": "/images/riviere-drome/cover.jpg",
-        "alt": "Rivière Drôme : Accueil : hero « Gérer et préserver l'eau et la rivière Drôme »",
+        "alt": "Rivière Drôme: Home: hero “Gérer et préserver l'eau et la rivière Drôme” (Managing and protecting water and the Drôme river)",
         "playback": "auto"
       }
     },
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Approche",
+        "title": "Approach",
         "text": [
-          "Chaque structure a son code couleur dans une palette naturelle de bleus, jaunes et turquoises. Des parcours par profil (habitant, riverain, élu, enseignant) guident chacun vers les bons contenus, et une carte illustrée présente le bassin versant."
+          "Each organisation has its own colour code within a natural palette of blues, yellows and turquoises. Profile-based paths (resident, riverside owner, elected official, teacher) lead everyone to the right content, and an illustrated map presents the river basin."
         ]
       }
     },
@@ -51,18 +51,18 @@
         "screens": [
           {
             "src": "/images/riviere-drome/mobile-01.jpg",
-            "alt": "Rivière Drôme sur mobile, écran 1",
+            "alt": "Rivière Drôme on mobile, screen 1",
             "playback": "auto"
           },
           {
             "src": "/images/riviere-drome/mobile-02.jpg",
-            "alt": "Rivière Drôme sur mobile, écran 2",
+            "alt": "Rivière Drôme on mobile, screen 2",
             "playback": "auto"
           }
         ],
         "photo": {
           "src": "/images/riviere-drome/photo-01.jpg",
-          "alt": "Vue drone de la vallée de la Drôme à la confluence avec la Roanne : lit de galets, champs, villages et montagnes sous ciel nuageux (photo Cyril Crespeau)",
+          "alt": "Drone view of the Drôme valley at its confluence with the Roanne: pebble riverbed, fields, villages and mountains under a cloudy sky (photo Cyril Crespeau)",
           "playback": "auto"
         }
       }
@@ -70,9 +70,9 @@
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Résultat",
+        "title": "Outcome",
         "text": [
-          "Un site doux et accessible qui rend une matière complexe compréhensible, avec un centre de documentation pour aller plus loin."
+          "A gentle, accessible site that makes complex material understandable, with a resource centre for those who want to dig deeper."
         ]
       }
     },
@@ -81,12 +81,12 @@
       "value": {
         "screen": {
           "src": "/images/riviere-drome/02.jpg",
-          "alt": "Page Bassin versant : titre, introduction et sommaire",
+          "alt": "River basin page: title, introduction and table of contents",
           "playback": "auto"
         },
         "photo": {
           "src": "/images/riviere-drome/photo-02.jpg",
-          "alt": "Méandres de la Drôme en automne, bancs de galets blancs et arbres jaunes devant les montagnes (page Le bassin versant)",
+          "alt": "Meanders of the Drôme in autumn, white pebble bars and yellow trees in front of the mountains (River basin page)",
           "playback": "auto"
         }
       }
@@ -94,7 +94,7 @@
     {
       "discriminant": "quote",
       "value": {
-        "text": "Gérer et préserver l’eau, ensemble."
+        "text": "Managing and protecting water, together."
       }
     }
   ],
@@ -105,12 +105,12 @@
   "identity": {
     "colors": [
       {
-        "name": "Fond",
+        "name": "Background",
         "hex": "#fffaf0",
         "on": "#111111"
       },
       {
-        "name": "Texte",
+        "name": "Text",
         "hex": "#3e4140",
         "on": "#ffffff"
       },
@@ -122,11 +122,11 @@
     ],
     "fonts": [
       {
-        "role": "Titres",
+        "role": "Headings",
         "name": "Marund"
       },
       {
-        "role": "Textes",
+        "role": "Body",
         "name": "Inter"
       }
     ]

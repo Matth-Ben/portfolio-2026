@@ -1,7 +1,7 @@
 {
   "title": "Musée de la Plaisance",
-  "tagline": "Soixante-dix ans de plaisance, à explorer en ligne.",
-  "category": "Patrimoine — Musée virtuel",
+  "tagline": "Seventy years of pleasure boating, to explore online.",
+  "category": "Heritage — Virtual museum",
   "year": "2025",
   "url": "https://museedelaplaisance.com",
   "agency": {
@@ -9,22 +9,22 @@
     "url": "https://www.danka.fr"
   },
   "client": "Beneteau Foundation",
-  "role": "Développeur front (site principal)",
+  "role": "Front-end developer (main website)",
   "services": [
-    "Intégration",
-    "Développement front-end",
+    "Integration",
+    "Front-end development",
     "Animations"
   ],
   "image": "/images/musee-plaisance/hero.jpg",
-  "imageAlt": "Voilier blanc au mouillage dans une crique turquoise, annexe pneumatique à l'arrière, rochers au premier plan (récit « 40 ans d'Oceanis »)",
-  "intro": "Porté par la Beneteau Foundation, le Musée de la Plaisance est un musée entièrement en ligne qui raconte l’histoire de la plaisance en France, des années 1950 à nos jours. J’ai développé le site principal.",
+  "imageAlt": "White sailing yacht at anchor in a turquoise cove, inflatable tender astern, rocks in the foreground (story “40 ans d'Oceanis”)",
+  "intro": "Backed by the Beneteau Foundation, the Musée de la Plaisance is an entirely online museum telling the story of pleasure boating in France, from the 1950s to the present day. I developed the main website.",
   "blocks": [
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Contexte",
+        "title": "Context",
         "text": [
-          "Pas de murs ni de vitrines : tout le musée tient dans le site. Il fallait donner envie d’explorer des récits, des portraits et des archives, en français et en anglais."
+          "No walls, no display cases: the entire museum lives on the website. It had to make people want to explore stories, portraits and archives, in French and English."
         ]
       }
     },
@@ -32,16 +32,16 @@
       "discriminant": "browser",
       "value": {
         "src": "/images/musee-plaisance/cover.jpg",
-        "alt": "Musée de la Plaisance : Accueil : hero vidéo « Embarquez pour un voyage à travers l'histoire de la plaisance »",
+        "alt": "Musée de la Plaisance: home page, video hero “Embarquez pour un voyage à travers l'histoire de la plaisance”",
         "playback": "auto"
       }
     },
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Approche",
+        "title": "Approach",
         "text": [
-          "Une ambiance maritime en bleu marine et blanc, une vidéo d’ouverture qui mêle archives et images actuelles, et des récits filtrables par thème (bateaux, expériences, portraits), complétés de podcasts."
+          "A maritime mood in navy and white, an opening video blending archive and contemporary footage, and stories filterable by theme (boats, experiences, portraits), complemented by podcasts."
         ]
       }
     },
@@ -51,18 +51,18 @@
         "screens": [
           {
             "src": "/images/musee-plaisance/mobile-01.jpg",
-            "alt": "Musée de la Plaisance sur mobile, écran 1",
+            "alt": "Musée de la Plaisance on mobile, screen 1",
             "playback": "auto"
           },
           {
             "src": "/images/musee-plaisance/mobile-02.jpg",
-            "alt": "Musée de la Plaisance sur mobile, écran 2",
+            "alt": "Musée de la Plaisance on mobile, screen 2",
             "playback": "auto"
           }
         ],
         "photo": {
           "src": "/images/musee-plaisance/photo-01.jpg",
-          "alt": "Vue aérienne d'un bateau traçant son sillage sur une mer sombre et scintillante (page À propos)",
+          "alt": "Aerial view of a boat tracing its wake across a dark, glittering sea (About page)",
           "playback": "auto"
         }
       }
@@ -70,9 +70,9 @@
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Résultat",
+        "title": "Outcome",
         "text": [
-          "Un musée qui se visite comme un magazine, relié à une timeline immersive en 3D développée par une autre équipe."
+          "A museum you browse like a magazine, linked to an immersive 3D timeline built by another team."
         ]
       }
     },
@@ -81,12 +81,12 @@
       "value": {
         "screen": {
           "src": "/images/musee-plaisance/02.jpg",
-          "alt": "Timeline : écran d'entrée « Découvrir la plaisance » sur océan de particules",
+          "alt": "Timeline: “Découvrir la plaisance” entry screen over an ocean of particles",
           "playback": "auto"
         },
         "photo": {
           "src": "/images/musee-plaisance/photo-02.jpg",
-          "alt": "Photo d'archive noir et blanc d'un runabout classique en acajou de Guido Abbate sur l'eau (récit sur la dynastie Abbate)",
+          "alt": "Black-and-white archive photo of a classic Guido Abbate mahogany runabout on the water (story on the Abbate dynasty)",
           "playback": "auto"
         }
       }
@@ -94,7 +94,7 @@
     {
       "discriminant": "quote",
       "value": {
-        "text": "Embarquez pour un voyage dans l’histoire de la plaisance."
+        "text": "Set sail on a journey through the history of pleasure boating."
       }
     }
   ],
@@ -105,12 +105,12 @@
   "identity": {
     "colors": [
       {
-        "name": "Fond",
+        "name": "Background",
         "hex": "#ffffff",
         "on": "#111111"
       },
       {
-        "name": "Texte",
+        "name": "Text",
         "hex": "#001c45",
         "on": "#ffffff"
       },
@@ -122,7 +122,7 @@
     ],
     "fonts": [
       {
-        "role": "Titres",
+        "role": "Headings",
         "name": "TWK Lausanne"
       }
     ]

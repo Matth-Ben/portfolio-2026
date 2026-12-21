@@ -1,7 +1,7 @@
 {
   "title": "Ensemble Aedes",
-  "tagline": "Des dégradés lumineux pour dix-sept voix.",
-  "category": "Culture — Ensemble vocal",
+  "tagline": "Luminous gradients for seventeen voices.",
+  "category": "Culture — Vocal ensemble",
   "year": "2026",
   "url": "https://ensembleaedes.fr",
   "agency": {
@@ -9,22 +9,22 @@
     "url": "https://www.danka.fr"
   },
   "client": "Ensemble Aedes",
-  "role": "Développeur front",
+  "role": "Front-end developer",
   "services": [
-    "Intégration",
-    "Développement front-end",
+    "Integration",
+    "Front-end development",
     "Animations"
   ],
   "image": "/images/ensemble-aedes/hero.jpg",
-  "imageAlt": "Le chœur Aedes disposé en triangle derrière son chef Mathieu Romano, en noir sur fond dégradé jaune-rose",
-  "intro": "Fondé en 2005 par Mathieu Romano, Aedes est un chœur professionnel qui chante du baroque à la création contemporaine, souvent en dialogue avec la danse, le théâtre et les arts visuels.",
+  "imageAlt": "The Aedes choir arranged in a triangle behind conductor Mathieu Romano, dressed in black against a yellow-to-pink gradient",
+  "intro": "Founded in 2005 by Mathieu Romano, Aedes is a professional choir whose repertoire runs from Baroque to contemporary commissions, often in dialogue with dance, theatre and the visual arts.",
   "blocks": [
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Contexte",
+        "title": "Context",
         "text": [
-          "Concerts, programmes, résidences, actions culturelles et discographie : l’ensemble avait besoin d’un site bilingue à l’image de sa musique, à la fois exigeante et ouverte."
+          "Concerts, programmes, residencies, outreach and recordings: the ensemble needed a bilingual website that reflects its music, demanding yet open."
         ]
       }
     },
@@ -32,16 +32,16 @@
       "discriminant": "browser",
       "value": {
         "src": "/images/ensemble-aedes/cover.jpg",
-        "alt": "Ensemble Aedes : Accueil : photo du chœur sur fond dégradé",
+        "alt": "Ensemble Aedes: home page, photo of the choir on a gradient background",
         "playback": "auto"
       }
     },
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Approche",
+        "title": "Approach",
         "text": [
-          "Chaque rubrique est baignée dans un dégradé flou dont la teinte change (rose, bleu ciel, lilas, jaune), comme une lumière de scène. La typographie est douce et élégante, l’agenda se filtre par genre."
+          "Each section is bathed in a soft-focus gradient that shifts hue (pink, sky blue, lilac, yellow), like stage lighting. The typography is soft and elegant, and the concert calendar can be filtered by genre."
         ]
       }
     },
@@ -51,18 +51,18 @@
         "screens": [
           {
             "src": "/images/ensemble-aedes/mobile-01.jpg",
-            "alt": "Ensemble Aedes sur mobile, écran 1",
+            "alt": "Ensemble Aedes on mobile, screen 1",
             "playback": "auto"
           },
           {
             "src": "/images/ensemble-aedes/mobile-02.jpg",
-            "alt": "Ensemble Aedes sur mobile, écran 2",
+            "alt": "Ensemble Aedes on mobile, screen 2",
             "playback": "auto"
           }
         ],
         "photo": {
           "src": "/images/ensemble-aedes/photo-01.jpg",
-          "alt": "Concert du chœur sur le parvis d'une église, public assis au premier plan",
+          "alt": "The choir in concert on a church forecourt, seated audience in the foreground",
           "playback": "auto"
         }
       }
@@ -70,9 +70,9 @@
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Résultat",
+        "title": "Outcome",
         "text": [
-          "Un site sensible et coloré qui donne une identité visuelle forte à l’ensemble et met ses prochains concerts au premier plan."
+          "A sensitive, colourful website that gives the ensemble a strong visual identity and puts its upcoming concerts front and centre."
         ]
       }
     },
@@ -81,12 +81,12 @@
       "value": {
         "screen": {
           "src": "/images/ensemble-aedes/02.jpg",
-          "alt": "Page Agenda : liste des concerts sur fond rose avec filtre Genre",
+          "alt": "Calendar page: list of concerts on a pink background with a genre filter",
           "playback": "auto"
         },
         "photo": {
           "src": "/images/ensemble-aedes/photo-02.jpg",
-          "alt": "Le chef Mathieu Romano dirigeant, mains levées, sur fond sombre avec lumières bokeh (Festival de Rocamadour, photo François Le Guen)",
+          "alt": "Conductor Mathieu Romano, hands raised, against a dark background with bokeh lights (Rocamadour Festival, photo François Le Guen)",
           "playback": "auto"
         }
       }
@@ -94,7 +94,7 @@
     {
       "discriminant": "quote",
       "value": {
-        "text": "Du baroque à la création, une couleur par page."
+        "text": "From Baroque to new music, one colour per page."
       }
     }
   ],
@@ -105,12 +105,12 @@
   "identity": {
     "colors": [
       {
-        "name": "Fond",
+        "name": "Background",
         "hex": "#e2e4fe",
         "on": "#111111"
       },
       {
-        "name": "Texte",
+        "name": "Text",
         "hex": "#000000",
         "on": "#ffffff"
       },
@@ -122,11 +122,11 @@
     ],
     "fonts": [
       {
-        "role": "Titres",
+        "role": "Headings",
         "name": "Basel Classic"
       },
       {
-        "role": "Textes",
+        "role": "Body",
         "name": "Basel Grotesk"
       }
     ]

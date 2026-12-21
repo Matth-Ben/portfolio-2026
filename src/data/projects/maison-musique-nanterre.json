@@ -1,7 +1,7 @@
 {
   "title": "Maison de la musique de Nanterre",
-  "tagline": "Une saison musicale aux couleurs franches.",
-  "category": "Culture — Scène conventionnée",
+  "tagline": "A music season in bold colours.",
+  "category": "Culture — Accredited performing arts venue",
   "year": "2025",
   "url": "https://www.maisondelamusique.eu",
   "agency": {
@@ -9,22 +9,22 @@
     "url": "https://www.danka.fr"
   },
   "client": "Ville de Nanterre",
-  "role": "Développeur front",
+  "role": "Front-end developer",
   "services": [
-    "Intégration",
-    "Développement front-end",
+    "Integration",
+    "Front-end development",
     "Animations"
   ],
   "image": "/images/maison-musique-nanterre/hero.jpg",
-  "imageAlt": "Troupe de danseurs hip-hop alignés face au public sur un plateau noir (spectacle Bach Nord, page Retour sur, photo Duy Laurent Tran)",
-  "intro": "La Maison de la musique est la scène de la Ville de Nanterre dédiée à la musique, ouverte aussi à la danse, au théâtre et à l’humour, avec une forte attention à l’accueil de tous les publics.",
+  "imageAlt": "Hip-hop dance troupe lined up facing the audience on a black stage (Bach Nord show, Looking back page, photo Duy Laurent Tran)",
+  "intro": "The Maison de la musique is the City of Nanterre’s venue dedicated to music, also open to dance, theatre and comedy, with a strong commitment to welcoming every audience.",
   "blocks": [
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Contexte",
+        "title": "Context",
         "text": [
-          "Une saison riche, des temps forts thématiques et une billetterie externe : le site devait mettre en valeur chaque spectacle tout en rendant la programmation facile à explorer."
+          "A rich season, themed highlights and an external ticketing system: the site had to showcase every show while making the programme easy to explore."
         ]
       }
     },
@@ -32,16 +32,16 @@
       "discriminant": "browser",
       "value": {
         "src": "/images/maison-musique-nanterre/cover.jpg",
-        "alt": "Maison de la musique de Nanterre : Accueil : logotype et formes géométriques magenta et vert de la saison 2026-2027",
+        "alt": "Maison de la musique de Nanterre: Home: logotype and magenta and green geometric shapes of the 2026–2027 season",
         "playback": "auto"
       }
     },
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Approche",
+        "title": "Approach",
         "text": [
-          "L’identité de saison s’affirme en formes géométriques magenta et vert, avec une typographie très grasse. Un carrousel plein écran met les spectacles à l’affiche, la saison se filtre en grille et les temps forts ont leurs propres pages."
+          "The season’s identity asserts itself through magenta and green geometric shapes and very bold type. A full-screen carousel puts the current shows in the spotlight, the season can be filtered as a grid, and the highlights get their own pages."
         ]
       }
     },
@@ -51,18 +51,18 @@
         "screens": [
           {
             "src": "/images/maison-musique-nanterre/mobile-01.jpg",
-            "alt": "Maison de la musique de Nanterre sur mobile, écran 1",
+            "alt": "Maison de la musique de Nanterre on mobile, screen 1",
             "playback": "auto"
           },
           {
             "src": "/images/maison-musique-nanterre/mobile-02.jpg",
-            "alt": "Maison de la musique de Nanterre sur mobile, écran 2",
+            "alt": "Maison de la musique de Nanterre on mobile, screen 2",
             "playback": "auto"
           }
         ],
         "photo": {
           "src": "/images/maison-musique-nanterre/photo-01.jpg",
-          "alt": "Deux artistes et une contrebasse sur une scène sombre sous un plafond de projecteurs (spectacle Gorde – Intimacy, photo Antoine Jaussaud)",
+          "alt": "Two performers and a double bass on a dark stage beneath a ceiling of spotlights (Gorde – Intimacy show, photo Antoine Jaussaud)",
           "playback": "auto"
         }
       }
@@ -70,9 +70,9 @@
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Résultat",
+        "title": "Outcome",
         "text": [
-          "Un site graphique et lisible, qui fait vivre l’identité de la saison et valorise l’accessibilité."
+          "A graphic, readable site that brings the season’s identity to life and puts accessibility front and centre."
         ]
       }
     },
@@ -81,12 +81,12 @@
       "value": {
         "screen": {
           "src": "/images/maison-musique-nanterre/02.jpg",
-          "alt": "Page Saison 26-27 : grille de spectacles avec bouton Filtrer",
+          "alt": "Season 26–27 page: grid of shows with Filter button",
           "playback": "auto"
         },
         "photo": {
           "src": "/images/maison-musique-nanterre/photo-02.jpg",
-          "alt": "Portrait de musiciens : contrebassiste au premier plan et musicienne avec gong sur fond gris (Gorde & Katharina Florentin, photo Michael Breyer)",
+          "alt": "Portrait of musicians: double bassist in the foreground and a musician with a gong on a grey background (Gorde & Katharina Florentin, photo Michael Breyer)",
           "playback": "auto"
         }
       }
@@ -94,7 +94,7 @@
     {
       "discriminant": "quote",
       "value": {
-        "text": "Art et création, pour tous les publics."
+        "text": "Art and creation, for every audience."
       }
     }
   ],
@@ -105,12 +105,12 @@
   "identity": {
     "colors": [
       {
-        "name": "Fond",
+        "name": "Background",
         "hex": "#ffffff",
         "on": "#111111"
       },
       {
-        "name": "Texte",
+        "name": "Text",
         "hex": "#000000",
         "on": "#ffffff"
       },
@@ -122,7 +122,7 @@
     ],
     "fonts": [
       {
-        "role": "Titres",
+        "role": "Headings",
         "name": "BVH Eddi Grotesk"
       }
     ]

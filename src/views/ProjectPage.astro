@@ -2,16 +2,16 @@
 import MainLayout from '../layouts/MainLayout.astro';
 import ProjectBackground from '../components/ProjectBackground.astro';
 import CaseIntro from '../components/CaseIntro.astro';
+import CaseSummary from '../components/CaseSummary.astro';
 import CaseBlocks from '../components/CaseBlocks.astro';
 import homeData from '../data/home-data.json';
 import { getProject } from '../i18n/content.js';
-import { LOCALES, localizePath, useTranslations } from '../i18n/index.js';
+import { useTranslations } from '../i18n/index.js';
 import { absoluteUrl, projectDescription, projectJsonLd, projectTitle } from '../i18n/seo.js';
 
 /**
- * Page projet (étude de cas), rendue pour chaque langue par src/pages/[slug].astro
- * (français) et src/pages/en/[slug].astro (anglais).
- * Contenu : `src/data/projects/<slug>.json`, traduit dans `src/data/projects/en/<slug>.json`.
+ * Page projet (étude de cas), rendue par src/pages/[slug].astro.
+ * Contenu : `src/data/projects/<slug>.json` (en anglais, édité dans Keystatic).
  *
  * Déroulé, de haut en bas :
  *   en-tête (titre, accroche, lien du site) → fiche (client, rôle, année…)
@@ -25,18 +25,15 @@ import { absoluteUrl, projectDescription, projectJsonLd, projectTitle } from '..
  */
 interface Props {
     slug: string;
-    lang: string;
 }
 
-const { slug, lang } = Astro.props;
-const t = useTranslations(lang);
-const project = getProject(slug, lang);
+const { slug } = Astro.props;
+const t = useTranslations();
+const project = getProject(slug);
 const {
     title,
     url,
     image,
-    intro,
-    tagline,
     blocks = [],
     theme = {},
     identity = {},
@@ -50,16 +47,16 @@ const order = homeData.projects;
 const currentIndex = order.findIndex((p) => p.slug === project.slug);
 const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % order.length : 0;
 const next = order[nextIndex];
-const nextProject = next && next.slug !== project.slug ? getProject(next.slug, lang) : null;
+const nextProject = next && next.slug !== project.slug ? getProject(next.slug) : null;
 
-const host = url ? new URL(url).host.replace(/^www\./, '') : null;
+const host = url ? new URL(url).host.replace(/^www\./, '') : null; // pour CaseBlocks
 const pad = (n) => String(n).padStart(2, '0');
 
 // Référencement : titre, description et données structurées de la page
-const pageTitle = projectTitle(project, lang);
+const pageTitle = projectTitle(project);
 const pageDescription = projectDescription(project);
-const pageUrl = absoluteUrl(localizePath(`/${project.slug}`, lang));
-const jsonLd = projectJsonLd(project, lang, pageUrl, pageDescription);
+const pageUrl = absoluteUrl(`/${project.slug}`);
+const jsonLd = projectJsonLd(project, pageUrl, pageDescription);
 
 // L'identité prend le numéro qui suit le dernier chapitre
 const chapterCount = blocks.filter((block) => block.discriminant === 'chapter').length;
@@ -73,34 +70,17 @@ const chapterCount = blocks.filter((block) => block.discriminant === 'chapter').
     jsonLd={jsonLd}
     type="article"
     namespace="project-detail"
-    lang={lang}
 >
     <section class="mainProject fixed z-10 w-full h-dvh top-0 left-0 overflow-hidden">
       <!-- Liens à 36px au-dessus de la ligne (33px sur mobile), comme sur la home -->
       <nav class="relative px-4 md:px-5 pt-5 pb-[17.4px] md:pb-[calc(15.2*var(--fluid))]">
         <!-- Trois colonnes : "Retour" reste centré quelle que soit la largeur
-             du groupe de droite (langues + Contact) -->
+             du lien Contact -->
         <ul class="grid grid-cols-3 items-center w-full">
-          <li class="justify-self-start"><a class="ts-nav transition-link nav-link nav-link--start block" href={localizePath('/about', lang)} data-barba><span class="nav-link__label">{t('nav.about')}</span></a></li>
-          <li class="justify-self-center"><a class="ts-nav transition-link nav-link nav-link--start back-link block" href={localizePath('/', lang)} data-barba><span class="nav-link__label">{t('nav.back')}</span></a></li>
+          <li class="justify-self-start"><a class="ts-nav transition-link nav-link nav-link--start block" href="/about" data-barba><span class="nav-link__label">{t('nav.about')}</span></a></li>
+          <li class="justify-self-center"><a class="ts-nav transition-link nav-link nav-link--start back-link block" href="/" data-barba><span class="nav-link__label">{t('nav.back')}</span></a></li>
           <li class="justify-self-end flex items-center gap-6 md:gap-10">
-            <!-- Langues : s'animent comme "Retour" (back-link) et rechargent la page -->
-            <span class="lang-inline ts-little transition-link back-link" aria-label={t('lang.switch')}>
-              {LOCALES.map((locale, index) => (
-                <Fragment>
-                  {index > 0 && <span aria-hidden="true">/</span>}
-                  <a
-                    href={localizePath(`/${project.slug}`, locale)}
-                    hreflang={locale}
-                    lang={locale}
-                    data-lang={locale}
-                    data-barba-prevent
-                    aria-current={locale === lang ? 'true' : undefined}
-                  >{locale.toUpperCase()}</a>
-                </Fragment>
-              ))}
-            </span>
-            <a class="ts-nav transition-link nav-link nav-link--end block" href={localizePath('/contact', lang)} data-barba><span class="nav-link__label">{t('nav.contact')}</span></a>
+            <a class="ts-nav transition-link nav-link nav-link--end block" href="/contact" data-barba><span class="nav-link__label">{t('nav.contact')}</span></a>
           </li>
         </ul>
       </nav>
@@ -115,32 +95,10 @@ const chapterCount = blocks.filter((block) => block.discriminant === 'chapter').
              <div class="case-body">
 
               <!-- En-tête, fiche, image principale -->
-              <CaseIntro project={project} index={currentIndex} total={order.length} lang={lang} />
+              <CaseIntro project={project} index={currentIndex} total={order.length} />
 
-              <!-- Introduction (maquette V4) : « Intro » et le texte à gauche ;
-                   l'accroche et le lien du site à droite -->
-              {(intro || tagline || url) && (
-                <section class="case-intro case-pad">
-                  {intro && (
-                    <div class="case-intro__main">
-                      <p class="case-label">{t('case.intro')}</p>
-                      <p class="case-intro__text">{intro}</p>
-                    </div>
-                  )}
-                  <div class="case-intro__aside">
-                    {tagline && <p class="case-desc">{tagline}</p>}
-                    {url && (
-                      <div class="case-visit">
-                        <p class="case-label">{t('case.visitHere')}</p>
-                        <a class="case-site" href={url} target="_blank" rel="noopener">
-                          <svg width="8" height="8" viewBox="0 0 8 8" fill="none" aria-hidden="true"><path d="M1 7L7 1M7 1H2M7 1V6" stroke="currentColor" /></svg>
-                          <span>{host}</span>
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                </section>
-              )}
+              <!-- Introduction : texte, accroche et lien du site -->
+              <CaseSummary project={project} />
 
               <!-- Corps : blocs au choix, dans l'ordre de la fiche -->
               <CaseBlocks blocks={blocks} host={host} />
@@ -173,14 +131,15 @@ const chapterCount = blocks.filter((block) => block.discriminant === 'chapter').
                    page suivante : on change de page sans saut (project-to-project.js) -->
               {nextProject && (
                 <>
-                  <a class="case-next" href={localizePath(`/${nextProject.slug}`, lang)} data-barba-prevent aria-label={`${t('case.next')} : ${nextProject.title}`}>
+                  <a class="case-next" href={`/${nextProject.slug}`} data-barba-prevent aria-label={`${t('case.next')} : ${nextProject.title}`}>
                     <span class="case-next__top ts-little">
                       <span>{t('case.next')}</span>
                       <span>{pad(nextIndex + 1)} / {pad(order.length)}</span>
                     </span>
                   </a>
                   <div class="case-body case-preview" aria-hidden="true" inert>
-                    <CaseIntro project={nextProject} index={nextIndex} total={order.length} lang={lang} preview />
+                    <CaseIntro project={nextProject} index={nextIndex} total={order.length} preview />
+                    <CaseSummary project={nextProject} preview />
                   </div>
                 </>
               )}

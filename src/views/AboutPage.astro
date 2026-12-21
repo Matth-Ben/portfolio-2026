@@ -1,32 +1,23 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
-import aboutContent from "../data/about-data.json";
-import { pick } from "../i18n/content.js";
-import { localizePath, useTranslations } from "../i18n/index.js";
-import { absoluteUrl, getSeo, aboutJsonLd } from "../i18n/seo.js";
+import aboutData from "../data/about-data.json";
+import { useTranslations } from "../i18n/index.js";
+import { absoluteUrl, seo, aboutJsonLd } from "../i18n/seo.js";
 
-interface Props {
-  lang: string;
-}
-
-const { lang } = Astro.props;
-const t = useTranslations(lang);
-const meta = getSeo(lang).about;
-const pageUrl = absoluteUrl(localizePath("/about", lang));
-const aboutData = pick(aboutContent, lang);
+const t = useTranslations();
+const meta = seo.about;
+const pageUrl = absoluteUrl("/about");
 ---
 
 <MainLayout
   title={meta.title}
   description={meta.description}
-  jsonLd={aboutJsonLd(lang, pageUrl)}
+  jsonLd={aboutJsonLd(pageUrl)}
   namespace="about"
-  lang={lang}
 >
   <!-- Page À propos (maquette V2), mise en page dans global.css (.about)
        Desktop : titre en haut à gauche, photo inclinée à côté (la 2e ligne
-       du titre passe devant), présentation dessous, compétences en bas,
-       au-dessus du sélecteur de langue.
+       du titre passe devant), présentation dessous, compétences en bas.
        Mobile  : les mêmes éléments les uns sous les autres, la bande est
        réservée par un padding.
        Apparition : le titre descend ligne par ligne dans ses masques, puis la
@@ -40,11 +31,11 @@ const aboutData = pick(aboutContent, lang);
     >
       <Fragment set:html={aboutData.hero.title} />
     </h1>
-    {aboutContent.photo && (
+    {aboutData.photo && (
       <figure class="about-photo">
-        <img src={aboutContent.photo} alt={t("about.photoAlt")} decoding="async" />
-        <!-- Canvas de la trame (ajouté par le script) : ignoré au changement de langue -->
-        <div class="about-photo__fx" data-lang-keep aria-hidden="true"></div>
+        <img src={aboutData.photo} alt={t("about.photoAlt")} decoding="async" />
+        <!-- Canvas de la trame (ajouté par le script) -->
+        <div class="about-photo__fx" aria-hidden="true"></div>
       </figure>
     )}
     <p
@@ -78,7 +69,7 @@ const aboutData = pick(aboutContent, lang);
     <nav class="absolute top-1/2 left-[calc(1rem_+_var(--peek,0px))] right-0 z-20 pr-4 md:pr-5 -translate-y-full pb-[17.4px] md:pb-[calc(15.2*var(--fluid))]">
         <ul class="flex items-center justify-start w-full">
             <li>
-            <a class="ts-nav transition-link nav-link nav-link--start block" href={localizePath("/", lang)} data-barba><span class="nav-link__label">{t("nav.back")}</span></a
+            <a class="ts-nav transition-link nav-link nav-link--start block" href="/" data-barba><span class="nav-link__label">{t("nav.back")}</span></a
             >
             </li>
         </ul>

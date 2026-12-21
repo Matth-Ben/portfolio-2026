@@ -1,19 +1,12 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
-import contactContent from "../data/contact-data.json";
-import { pick } from "../i18n/content.js";
-import { localizePath, useTranslations } from "../i18n/index.js";
-import { absoluteUrl, getSeo, contactJsonLd } from "../i18n/seo.js";
+import contactData from "../data/contact-data.json";
+import { useTranslations } from "../i18n/index.js";
+import { absoluteUrl, seo, contactJsonLd } from "../i18n/seo.js";
 
-interface Props {
-  lang: string;
-}
-
-const { lang } = Astro.props;
-const t = useTranslations(lang);
-const meta = getSeo(lang).contact;
-const pageUrl = absoluteUrl(localizePath("/contact", lang));
-const contactData = pick(contactContent, lang);
+const t = useTranslations();
+const meta = seo.contact;
+const pageUrl = absoluteUrl("/contact");
 
 // Lien mailto avec un objet et un message de départ à compléter
 const mailto = `mailto:${contactData.email}?subject=${encodeURIComponent(contactData.mail.subject)}&body=${encodeURIComponent(contactData.mail.body)}`;
@@ -22,9 +15,8 @@ const mailto = `mailto:${contactData.email}?subject=${encodeURIComponent(contact
 <MainLayout
   title={meta.title}
   description={meta.description}
-  jsonLd={contactJsonLd(lang, pageUrl)}
+  jsonLd={contactJsonLd(pageUrl)}
   namespace="contact"
-  lang={lang}
 >
   <!-- Bande image : un clic n'importe où ramène en arrière. Au survol, elle
        glisse de --peek vers la page (sidebar-page.js) ; "Retour" et la ligne
@@ -36,7 +28,7 @@ const mailto = `mailto:${contactData.email}?subject=${encodeURIComponent(contact
     <nav class="absolute top-1/2 left-0 right-[var(--peek,0px)] z-20 pr-4 md:pr-5 -translate-y-full pb-[17.4px] md:pb-[calc(15.2*var(--fluid))]">
       <ul class="flex items-center justify-end w-full">
         <li>
-          <a class="ts-nav transition-link nav-link nav-link--end block" href={localizePath("/", lang)} data-barba><span class="nav-link__label">{t("nav.back")}</span></a
+          <a class="ts-nav transition-link nav-link nav-link--end block" href="/" data-barba><span class="nav-link__label">{t("nav.back")}</span></a
           >
         </li>
       </ul>
@@ -72,18 +64,21 @@ const mailto = `mailto:${contactData.email}?subject=${encodeURIComponent(contact
         {
           contactData.contacts.map((rs, index) => (
             <li>
-              <a
-                class="contact-link"
-                href={rs.link}
-                target="_blank"
-                rel="noopener"
-                data-text-split="lines"
-                data-text-animation="reveal"
-                data-text-trigger="load"
-                data-text-duration="0.9"
-                data-text-delay={String(0.45 + index * 0.08)}
-              >
-                {rs.label}
+              <a class="contact-link" href={rs.link} target="_blank" rel="noopener">
+                {/* Survol des liens du site (.nav-link, global.css) : le texte
+                    glisse, un carré entre par la droite puis clignote */}
+                <span class="nav-link nav-link--end">
+                  <span
+                    class="nav-link__label"
+                    data-text-split="lines"
+                    data-text-animation="reveal"
+                    data-text-trigger="load"
+                    data-text-duration="0.9"
+                    data-text-delay={String(0.45 + index * 0.08)}
+                  >
+                    {rs.label}
+                  </span>
+                </span>
               </a>
             </li>
           ))

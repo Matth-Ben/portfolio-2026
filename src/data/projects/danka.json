@@ -1,7 +1,7 @@
 {
   "title": "Danka",
-  "tagline": "Le site d’un studio qui laisse toute la place aux projets.",
-  "category": "Studio — Design numérique",
+  "tagline": "The website of a studio that lets its projects take centre stage.",
+  "category": "Studio — Digital design",
   "year": "2026",
   "url": "https://www.danka.fr",
   "agency": {
@@ -9,22 +9,22 @@
     "url": "https://www.danka.fr"
   },
   "client": "Danka, Lyon",
-  "role": "Développeur front",
+  "role": "Front-end developer",
   "services": [
-    "Intégration",
-    "Développement front-end",
+    "Integration",
+    "Front-end development",
     "Animations"
   ],
   "image": "/images/danka/hero.jpg",
-  "imageAlt": "Mockup : ordinateur portable affichant le site de la Villa Kujoyama posé sur une table en bois, ambiance sombre (page Studio)",
-  "intro": "Danka conçoit depuis 2006 des sites pour des institutions culturelles, publiques et des marques, avec une approche de design numérique responsable. Son propre site devait être une vitrine aussi sobre que ses principes.",
+  "imageAlt": "Mockup: laptop showing the Villa Kujoyama website on a wooden table, dark mood (Studio page)",
+  "intro": "Since 2006, Danka has been designing websites for cultural and public institutions and brands, with a responsible approach to digital design. Its own site had to be a showcase as restrained as its principles.",
   "blocks": [
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Contexte",
+        "title": "Context",
         "text": [
-          "Une trentaine de références, des secteurs variés et un discours fort sur la sobriété numérique : il fallait présenter beaucoup sans alourdir."
+          "Some thirty references, a wide range of sectors and a strong stance on digital sobriety: the site had to show a lot without getting heavy."
         ]
       }
     },
@@ -32,16 +32,16 @@
       "discriminant": "browser",
       "value": {
         "src": "/images/danka/cover.jpg",
-        "alt": "Danka : Accueil : hero plein écran avec le site Villa Kujoyama en mockup",
+        "alt": "Danka: Home: full-screen hero with the Villa Kujoyama website as a mockup",
         "playback": "auto"
       }
     },
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Approche",
+        "title": "Approach",
         "text": [
-          "Noir et blanc, grande typographie grotesque, beaucoup d’espace : la couleur vient uniquement des projets, présentés en grandes mises en situation. La navigation tient dans une pastille centrée et les références se parcourent comme un index, par secteur et par type."
+          "Black and white, large grotesque type, plenty of space: colour comes only from the projects, shown in large mockups. Navigation fits into a centred pill, and references can be browsed like an index, by sector and by type."
         ]
       }
     },
@@ -51,18 +51,18 @@
         "screens": [
           {
             "src": "/images/danka/mobile-01.jpg",
-            "alt": "Danka sur mobile, écran 1",
+            "alt": "Danka on mobile, screen 1",
             "playback": "auto"
           },
           {
             "src": "/images/danka/mobile-02.jpg",
-            "alt": "Danka sur mobile, écran 2",
+            "alt": "Danka on mobile, screen 2",
             "playback": "auto"
           }
         ],
         "photo": {
           "src": "/images/danka/photo-01.jpg",
-          "alt": "Mockup : personne consultant le site Unowhy (page Tablettes) sur un MacBook",
+          "alt": "Mockup: person browsing the Unowhy website (Tablets page) on a MacBook",
           "playback": "auto"
         }
       }
@@ -70,9 +70,9 @@
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Résultat",
+        "title": "Outcome",
         "text": [
-          "Un site léger et direct, où chaque projet respire et où l’approche du studio se lit autant dans la forme que dans le texte."
+          "A light, straightforward site where every project can breathe and the studio’s approach comes through in the form as much as in the words."
         ]
       }
     },
@@ -81,12 +81,12 @@
       "value": {
         "screen": {
           "src": "/images/danka/02.jpg",
-          "alt": "Page Projets : liste des 31 références par secteur",
+          "alt": "Projects page: list of 31 references by sector",
           "playback": "auto"
         },
         "photo": {
           "src": "/images/danka/photo-02.jpg",
-          "alt": "Visuel carré direction artistique : page événement du site Les Étoiles (June The Girl) sur fond rose",
+          "alt": "Square art direction visual: event page from the Les Étoiles website (June The Girl) on a pink background",
           "playback": "auto"
         }
       }
@@ -94,7 +94,7 @@
     {
       "discriminant": "quote",
       "value": {
-        "text": "Moins de bruit, plus de projets."
+        "text": "Less noise, more projects."
       }
     }
   ],
@@ -105,19 +105,19 @@
   "identity": {
     "colors": [
       {
-        "name": "Fond",
+        "name": "Background",
         "hex": "#ffffff",
         "on": "#111111"
       },
       {
-        "name": "Texte",
+        "name": "Text",
         "hex": "#000000",
         "on": "#ffffff"
       }
     ],
     "fonts": [
       {
-        "role": "Titres",
+        "role": "Headings",
         "name": "FT Kunst Grotesk"
       }
     ]

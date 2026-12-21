@@ -1,26 +1,26 @@
 {
   "title": "M&F Expert",
-  "tagline": "Rassurer, expliquer, donner envie d’appeler.",
-  "category": "Commerce local — Santé",
+  "tagline": "Reassure, explain, make people want to call.",
+  "category": "Local business — Health",
   "year": "2026",
   "url": "https://mfexpert-antipoux.fr",
   "agency": null,
   "client": "M&F Expert, Viriat (Ain)",
-  "role": "Développeur front et DA",
+  "role": "Front-end developer & art direction",
   "services": [
-    "Direction artistique",
-    "Développement front-end"
+    "Art direction",
+    "Front-end development"
   ],
   "image": "/images/mf-expert-antipoux/hero.jpg",
-  "imageAlt": "Illustration de marque dorée : deux profils d'enfants, un peigne et une branche de feuillage, centrée sur le fond beige du site",
-  "intro": "M&F Expert est un espace anti-poux qui propose un traitement manuel et mécanique, sans produits chimiques, pour les enfants comme pour les parents. J’ai conçu la direction artistique et développé le site.",
+  "imageAlt": "Gold brand illustration: two children’s profiles, a comb and a sprig of leaves, centred on the site’s beige background",
+  "intro": "M&F Expert is a head lice clinic offering a manual, mechanical, chemical-free treatment for children and parents alike. I created the art direction and built the website.",
   "blocks": [
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Contexte",
+        "title": "Context",
         "text": [
-          "Un commerce de proximité qui ouvre ses portes : il fallait inspirer confiance sur un sujet délicat et amener les familles à prendre contact."
+          "A neighbourhood business opening its doors: it had to build trust on a delicate subject and get families to reach out."
         ]
       }
     },
@@ -28,16 +28,16 @@
       "discriminant": "browser",
       "value": {
         "src": "/images/mf-expert-antipoux/cover.jpg",
-        "alt": "M&F Expert : Accueil : hero « M&F Expert, Espace anti-poux »",
+        "alt": "M&F Expert: home page, hero “M&F Expert, Espace anti-poux”",
         "playback": "auto"
       }
     },
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Approche",
+        "title": "Approach",
         "text": [
-          "Une palette chaleureuse bordeaux, kaki et beige rosé, des titres en serif contrastée et des touches manuscrites pour adoucir le propos. La méthode est expliquée en quatre étapes simples, et les appels à l’action restent visibles sur tout le parcours."
+          "A warm palette of burgundy, khaki and rosy beige, high-contrast serif headings and handwritten touches to soften the message. The method is explained in four simple steps, and calls to action stay visible throughout."
         ]
       }
     },
@@ -47,12 +47,12 @@
         "screens": [
           {
             "src": "/images/mf-expert-antipoux/mobile-01.jpg",
-            "alt": "M&F Expert sur mobile, écran 1",
+            "alt": "M&F Expert on mobile, screen 1",
             "playback": "auto"
           },
           {
             "src": "/images/mf-expert-antipoux/mobile-02.jpg",
-            "alt": "M&F Expert sur mobile, écran 2",
+            "alt": "M&F Expert on mobile, screen 2",
             "playback": "auto"
           }
         ],
@@ -66,9 +66,9 @@
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Résultat",
+        "title": "Outcome",
         "text": [
-          "Un site rassurant et clair, pensé avant tout pour le mobile et pour déclencher l’appel."
+          "A clear, reassuring website, designed mobile-first and built to get the phone ringing."
         ]
       }
     },
@@ -77,12 +77,12 @@
       "value": {
         "screen": {
           "src": "/images/mf-expert-antipoux/02.jpg",
-          "alt": "Accueil : méthode en quatre étapes",
+          "alt": "Home: four-step method",
           "playback": "auto"
         },
         "photo": {
           "src": "/images/mf-expert-antipoux/01.jpg",
-          "alt": "Accueil : cartes des prestations",
+          "alt": "Home: service cards",
           "playback": "auto"
         }
       }
@@ -90,7 +90,7 @@
     {
       "discriminant": "quote",
       "value": {
-        "text": "Sans produits chimiques, sans stress."
+        "text": "No chemicals, no stress."
       }
     }
   ],
@@ -101,12 +101,12 @@
   "identity": {
     "colors": [
       {
-        "name": "Fond",
+        "name": "Background",
         "hex": "#ebe2d8",
         "on": "#111111"
       },
       {
-        "name": "Texte",
+        "name": "Text",
         "hex": "#3b1f27",
         "on": "#ffffff"
       },
@@ -118,11 +118,11 @@
     ],
     "fonts": [
       {
-        "role": "Titres",
+        "role": "Headings",
         "name": "DM Serif Display"
       },
       {
-        "role": "Textes",
+        "role": "Body",
         "name": "Montserrat Variable"
       }
     ]

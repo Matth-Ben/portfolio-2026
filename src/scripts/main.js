@@ -3,8 +3,6 @@ import { initLenis } from './lenis.js';
 import { initBarba } from './barba.js';
 import { initLoader, playLoader } from './loader.js';
 import { preparePage, introPage } from './transitions/utils.js';
-import { updateLangSwitch } from './i18n.js';
-import { initLangSwap } from './lang-swap.js';
 
 // En développement, GSAP est accessible depuis la console (ralentir une
 // animation : `gsap.globalTimeline.timeScale(0.2)`)
@@ -37,9 +35,7 @@ async function init() {
     // 2. Loader (lit l'index du slide courant, posé par la préparation)
     initLoader();
 
-    // 3. Scroll fluide, transitions de page et sélecteur de langue
-    updateLangSwitch();
-    initLangSwap();
+    // 3. Scroll fluide et transitions de page
     initLenis();
     initBarba();
 
