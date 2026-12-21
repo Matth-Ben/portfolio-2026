@@ -10,5 +10,11 @@
     "UI & UX",
     "Accessibility",
     "Web animation"
-  ]
+  ],
+  "seo": {
+    "title": "About · Freelance WordPress and front-end developer in Lyon",
+    "description": "Matthias Benoit, freelance developer in Lyon, France: front-end development, bespoke WordPress, UI/UX, web accessibility (WCAG) and GSAP and WebGL animation.",
+    "image": "",
+    "imageAlt": ""
+  }
 }

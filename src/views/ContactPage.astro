@@ -2,10 +2,10 @@
 import MainLayout from "../layouts/MainLayout.astro";
 import contactData from "../data/contact-data.json";
 import { useTranslations } from "../i18n/index.js";
-import { absoluteUrl, seo, contactJsonLd } from "../i18n/seo.js";
+import { absoluteUrl, pageMeta, contactJsonLd } from "../i18n/seo.js";
 
 const t = useTranslations();
-const meta = seo.contact;
+const meta = pageMeta(contactData.seo);
 const pageUrl = absoluteUrl("/contact");
 
 // Lien mailto avec un objet et un message de départ à compléter
@@ -15,6 +15,8 @@ const mailto = `mailto:${contactData.email}?subject=${encodeURIComponent(contact
 <MainLayout
   title={meta.title}
   description={meta.description}
+  image={meta.image}
+  imageAlt={meta.imageAlt}
   jsonLd={contactJsonLd(pageUrl)}
   namespace="contact"
 >

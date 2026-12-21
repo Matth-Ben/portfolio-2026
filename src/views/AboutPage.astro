@@ -2,16 +2,18 @@
 import MainLayout from "../layouts/MainLayout.astro";
 import aboutData from "../data/about-data.json";
 import { useTranslations } from "../i18n/index.js";
-import { absoluteUrl, seo, aboutJsonLd } from "../i18n/seo.js";
+import { absoluteUrl, pageMeta, aboutJsonLd } from "../i18n/seo.js";
 
 const t = useTranslations();
-const meta = seo.about;
+const meta = pageMeta(aboutData.seo);
 const pageUrl = absoluteUrl("/about");
 ---
 
 <MainLayout
   title={meta.title}
   description={meta.description}
+  image={meta.image}
+  imageAlt={meta.imageAlt}
   jsonLd={aboutJsonLd(pageUrl)}
   namespace="about"
 >

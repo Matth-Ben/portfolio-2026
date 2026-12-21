@@ -7,7 +7,7 @@ import CaseBlocks from '../components/CaseBlocks.astro';
 import homeData from '../data/home-data.json';
 import { getProject } from '../i18n/content.js';
 import { useTranslations } from '../i18n/index.js';
-import { absoluteUrl, projectDescription, projectJsonLd, projectTitle } from '../i18n/seo.js';
+import { absoluteUrl, pageMeta, projectDescription, projectJsonLd, projectTitle } from '../i18n/seo.js';
 
 /**
  * Page projet (étude de cas), rendue par src/pages/[slug].astro.
@@ -52,21 +52,26 @@ const nextProject = next && next.slug !== project.slug ? getProject(next.slug) :
 const host = url ? new URL(url).host.replace(/^www\./, '') : null; // pour CaseBlocks
 const pad = (n) => String(n).padStart(2, '0');
 
-// Référencement : titre, description et données structurées de la page
-const pageTitle = projectTitle(project);
-const pageDescription = projectDescription(project);
+// Référencement : champs « Référencement (SEO) » de Keystatic, sinon titre et
+// description générés à partir du projet, image principale pour le partage
+const meta = pageMeta(project.seo, {
+    title: projectTitle(project),
+    description: projectDescription(project),
+    image,
+    imageAlt: project.imageAlt,
+});
 const pageUrl = absoluteUrl(`/${project.slug}`);
-const jsonLd = projectJsonLd(project, pageUrl, pageDescription);
+const jsonLd = projectJsonLd(project, pageUrl, meta.description);
 
 // L'identité prend le numéro qui suit le dernier chapitre
 const chapterCount = blocks.filter((block) => block.discriminant === 'chapter').length;
 ---
 
 <MainLayout
-    title={pageTitle}
-    description={pageDescription}
-    image={image}
-    imageAlt={project.imageAlt}
+    title={meta.title}
+    description={meta.description}
+    image={meta.image}
+    imageAlt={meta.imageAlt}
     jsonLd={jsonLd}
     type="article"
     namespace="project-detail"
