@@ -1,0 +1,43 @@
+---
+/**
+ * Introduction d'une étude de cas (maquette V4), sous l'image principale :
+ * « Intro » et le texte à gauche ; l'accroche et le lien du site à droite.
+ * Aussi dans l'aperçu du projet suivant (`preview`), en bas de page : sur
+ * mobile, elle est déjà dans l'écran sous l'image, et l'aperçu doit être
+ * identique au haut de la page suivante pour en changer sans saut.
+ */
+import { useTranslations } from '../i18n/index.js';
+
+interface Props {
+    project: Record<string, any>;
+    preview?: boolean;
+}
+
+const { project, preview = false } = Astro.props;
+const { intro, tagline, url } = project;
+const t = useTranslations();
+const host = url ? new URL(url).host.replace(/^www\./, '') : null;
+---
+
+{(intro || tagline || url) && (
+    <section class="case-intro case-pad">
+        {intro && (
+            <div class="case-intro__main">
+                <p class="case-label">{t('case.intro')}</p>
+                <p class="case-intro__text">{intro}</p>
+            </div>
+        )}
+        <div class="case-intro__aside">
+            {tagline && <p class="case-desc">{tagline}</p>}
+            {url && (
+                <div class="case-visit">
+                    <p class="case-label">{t('case.visitHere')}</p>
+                    <a class="case-site" href={url} target="_blank" rel="noopener" tabindex={preview ? -1 : undefined}>
+                        <svg width="8" height="8" viewBox="0 0 8 8" fill="none" aria-hidden="true"><path d="M1 7L7 1M7 1H2M7 1V6" stroke="currentColor" /></svg>
+                        <span>{host}</span>
+                    </a>
+                </div>
+            )}
+        </div>
+    </section>
+)}

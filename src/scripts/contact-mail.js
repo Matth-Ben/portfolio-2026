@@ -6,7 +6,7 @@ import gsap from 'gsap';
  * - Elle suit le curseur (légèrement lissée) et le remplace sur la page.
  * - Un clic n'importe où sur la page ouvre le mail, sauf sur les liens (ils
  *   restent cliquables) et sur la bande (elle ramène en arrière).
- * - Au-dessus d'un lien, de la bande, du sélecteur de langue, ou hors de la
+ * - Au-dessus d'un lien, de la bande, ou hors de la
  *   fenêtre, elle se résorbe dans le curseur (elle rapetisse en s'effaçant,
  *   sans cesser de le suivre), puis en ressort dès qu'il revient sur la page.
  *   Elle ne rejoint le curseur d'un coup que lorsqu'elle est entièrement
@@ -106,8 +106,7 @@ export function initContactMail(container) {
         'pointermove',
         (event) => {
             if (event.pointerType === 'touch') return;
-            // Sur la page, hors des liens (la bande et le sélecteur de langue
-            // sont en dehors de la section)
+            // Sur la page, hors des liens (la bande est en dehors de la section)
             state.inside = section.contains(event.target) && !event.target.closest('a, button');
             // Déplacement depuis la place par défaut de l'adresse (left / top)
             const x = event.clientX - label.offsetLeft;

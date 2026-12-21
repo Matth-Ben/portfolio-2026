@@ -118,10 +118,61 @@ const easeOutCubic = (t) => 1 - (1 - t) ** 3;
 const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
 
 /**
- * Canvas d'apparition posé dans `host` (le panneau de la page projet : il est
- * découpé avec lui). Renvoie null sans WebGL.
+ * Canvas d'apparition, partagé par toutes les pages projet : d'une page à
+ * l'autre, il passe d'un panneau à l'autre (il est découpé avec lui) en
+ * gardant son contexte WebGL et les images déjà envoyées au GPU. Au passage
+ * au projet suivant, l'image principale de la page qui arrive (déjà dessinée
+ * dans l'aperçu) n'a ainsi rien à renvoyer : un envoi d'image bloque le
+ * thread principal plusieurs dizaines de ms, l'écran se figerait.
+ *
+ * Une seule page dessine à la fois (`owner`) : celle qui l'a pris en dernier.
  */
-export function createRevealStage(host) {
+let shared = null;
+let generation = 0; // +1 à chaque prise du canvas par une page
+
+/**
+ * Prend le canvas d'apparition pour `owner` et le pose dans `host`.
+ * Renvoie null sans WebGL.
+ */
+export function acquireRevealStage(host, owner) {
+    if (!shared || shared.lost) {
+        shared?.destroy();
+        shared = createRevealStage();
+    }
+    if (!shared) return null;
+    if (shared.owner !== owner) {
+        shared.owner = owner;
+        generation += 1;
+        shared.purge(generation - 1); // images des deux dernières pages gardées
+    }
+    if (shared.canvas.parentElement !== host) host.appendChild(shared.canvas);
+    return shared;
+}
+
+/** Rend le canvas (retiré de la page) si `owner` l'a encore. */
+export function releaseRevealStage(owner) {
+    if (!shared || shared.owner !== owner) return;
+    shared.owner = null;
+    shared.clear();
+    shared.canvas.remove();
+}
+
+/**
+ * Prépare la texture d'une image à l'avance (quand le navigateur est libre),
+ * sans prendre le canvas : réduite à `maxSize` px hors du thread principal,
+ * elle sera prête quand l'image apparaîtra.
+ */
+export async function warmRevealTexture(img, maxSize = 2048) {
+    if (!shared || shared.lost) {
+        shared?.destroy();
+        shared = createRevealStage();
+    }
+    if (!shared || !img) return;
+    await shared.warm(img, maxSize);
+}
+
+/** Canvas et contexte WebGL (créés une seule fois). */
+function createRevealStage() {
     const canvas = document.createElement('canvas');
     canvas.className = 'reveal-stage';
     canvas.setAttribute('aria-hidden', 'true');
@@ -171,7 +222,9 @@ export function createRevealStage(host) {
         lost = true;
     });
 
-    host.appendChild(canvas);
+    /** Textures des images, par adresse : { texture, w, h, used } (used : génération). */
+    const cache = new Map();
+    const keyOf = (img) => img.currentSrc || img.src;
 
     /** Texture d'une image (ou de l'image courante d'une vidéo). */
     function upload(source, texture = null) {
@@ -243,14 +296,78 @@ export function createRevealStage(host) {
         }
     }
 
+    /**
+     * Texture d'une image, envoyée une seule fois (cache par adresse).
+     * @returns {{ texture: WebGLTexture, w: number, h: number }}
+     */
+    function imageTexture(img) {
+        const key = keyOf(img);
+        let entry = cache.get(key);
+        if (!entry) {
+            entry = { texture: upload(img), w: img.naturalWidth, h: img.naturalHeight };
+            cache.set(key, entry);
+        }
+        entry.used = generation;
+        return entry;
+    }
+
+    /** Texture préparée à l'avance, depuis une image réduite hors du thread principal. */
+    async function warm(img, maxSize) {
+        const key = keyOf(img);
+        if (!key || cache.has(key)) return;
+        if (!img.complete || !img.naturalWidth) await img.decode();
+        if (cache.has(keyOf(img)) || lost) return;
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        const scale = Math.min(1, maxSize / Math.max(w, h));
+        let source = img;
+        if (typeof createImageBitmap === 'function') {
+            try {
+                source = await createImageBitmap(img, scale < 1 ? { resizeWidth: Math.round(w * scale), resizeHeight: Math.round(h * scale), resizeQuality: 'high' } : undefined);
+            } catch {
+                source = img;
+            }
+        }
+        if (cache.has(key) || lost) return;
+        // Proportions de l'image d'origine (le recadrage « cover » en dépend)
+        cache.set(key, { texture: upload(source), w, h, used: generation });
+        source.close?.();
+    }
+
+    /** Libère les textures que les pages récentes n'utilisent plus. */
+    function purge(minUsed) {
+        cache.forEach((entry, key) => {
+            if (entry.used >= minUsed) return;
+            gl.deleteTexture(entry.texture);
+            cache.delete(key);
+        });
+    }
+
+    function deleteTexture(texture) {
+        if (texture && !lost) gl.deleteTexture(texture);
+    }
+
+    function clear() {
+        if (lost) return;
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+
     function destroy() {
         canvas.remove();
+        cache.clear();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
 
     return {
         canvas,
+        owner: null,
         upload,
+        imageTexture,
+        warm,
+        purge,
+        deleteTexture,
+        clear,
         render,
         destroy,
         get lost() {

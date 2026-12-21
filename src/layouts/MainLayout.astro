@@ -1,11 +1,10 @@
 ---
-import { LANG_STORAGE_KEY, LOCALES, localizePath, useTranslations } from "../i18n/index.js";
-import { DEFAULT_IMAGE, absoluteUrl, alternates, getSeo, seo } from "../i18n/seo.js";
+import { LANG } from "../i18n/index.js";
+import { DEFAULT_IMAGE, absoluteUrl, canonicalPath, seo } from "../i18n/seo.js";
 
 interface Props {
   title: string;
   namespace: string;
-  lang?: string;
   /** Description affichée par Google sous le titre (≈ 155 caractères). */
   description?: string;
   /** Image de partage (réseaux sociaux), chemin du site. */
@@ -22,7 +21,6 @@ interface Props {
 const {
   title,
   namespace,
-  lang = "fr",
   description,
   image = DEFAULT_IMAGE,
   imageAlt,
@@ -30,15 +28,10 @@ const {
   noindex = false,
   type = "website",
 } = Astro.props;
-const t = useTranslations(lang);
 
-// Adresse officielle de la page et ses versions dans les autres langues
-const versions = alternates(Astro.url.pathname);
-const canonical = versions.find((version) => version.lang === lang)?.href ?? absoluteUrl(Astro.url.pathname);
-const xDefault = versions.find((version) => version.lang === "fr")?.href;
+// Adresse officielle de la page (sans barre finale)
+const canonical = absoluteUrl(canonicalPath(Astro.url.pathname));
 const ogImage = absoluteUrl(image);
-const ogLocale = getSeo(lang).locale;
-const ogAlternateLocales = LOCALES.filter((locale) => locale !== lang).map((locale) => seo[locale].locale);
 
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
@@ -49,7 +42,7 @@ import "../styles/loader.css";
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={LANG}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -58,12 +51,8 @@ import "../styles/loader.css";
     <meta name="author" content="Matthias Benoit" />
     {noindex && <meta name="robots" content="noindex, follow" />}
 
-    <!-- Adresse officielle et versions FR / EN de la page (src/i18n/seo.js) -->
+    <!-- Adresse officielle de la page (src/i18n/seo.js) -->
     {!noindex && <link rel="canonical" href={canonical} />}
-    {!noindex && versions.map((version) => (
-      <link rel="alternate" hreflang={version.lang} href={version.href} />
-    ))}
-    {!noindex && xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
 
     <!-- Partage sur les réseaux sociaux et messageries (Open Graph) -->
     <meta property="og:type" content={type} />
@@ -73,8 +62,7 @@ import "../styles/loader.css";
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
-    <meta property="og:locale" content={ogLocale} />
-    {ogAlternateLocales.map((locale) => <meta property="og:locale:alternate" content={locale} />)}
+    <meta property="og:locale" content={seo.locale} />
     <meta name="twitter:card" content="summary_large_image" />
 
     <!-- Données structurées pour Google (schema.org) -->
@@ -84,29 +72,6 @@ import "../styles/loader.css";
     <link rel="sitemap" href="/sitemap.xml" />
     <meta name="theme-color" content="#232323" />
     <meta name="generator" content={Astro.generator} />
-
-    <!-- Langue : au premier passage, on suit la langue principale du
-         navigateur (français → version française, toute autre → anglais).
-         Le choix fait ensuite avec le sélecteur FR / EN est mémorisé.
-         Exécuté avant l'affichage pour éviter de montrer la mauvaise version. -->
-    <script is:inline define:vars={{ storageKey: LANG_STORAGE_KEY }}>
-      (function () {
-        if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) return;
-        var path = location.pathname;
-        var current = /^\/en(\/|$)/.test(path) ? "en" : "fr";
-        var preferred;
-        try { preferred = localStorage.getItem(storageKey); } catch (e) {}
-        if (preferred !== "fr" && preferred !== "en") {
-          var browser = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
-          preferred = browser.indexOf("fr") === 0 ? "fr" : "en";
-          try { localStorage.setItem(storageKey, preferred); } catch (e) {}
-        }
-        if (preferred === current) return;
-        var base = path.replace(/^\/en(?=\/|$)/, "") || "/";
-        var target = preferred === "en" ? (base === "/" ? "/en/" : "/en" + base) : base;
-        location.replace(target + location.search + location.hash);
-      })();
-    </script>
 
     <!-- Preload critical fonts -->
     <link
@@ -149,32 +114,13 @@ import "../styles/loader.css";
       </filter>
     </svg>
 
-    <!-- Sélecteur de langue : hors du conteneur Barba, ses liens sont mis à
-         jour à chaque navigation (scripts/i18n.js) et rechargent la page -->
-    <nav class="lang-switch ts-little" aria-label={t("lang.switch")}>
-      {
-        LOCALES.map((locale, index) => (
-          <Fragment>
-            {index > 0 && <span aria-hidden="true">/</span>}
-            <a
-              href={localizePath(Astro.url.pathname, locale)}
-              hreflang={locale}
-              lang={locale}
-              data-lang={locale}
-              data-barba-prevent
-              aria-current={locale === lang ? "true" : undefined}
-            >
-              {locale.toUpperCase()}
-            </a>
-          </Fragment>
-        ))
-      }
-    </nav>
-
     <div data-barba="wrapper">
-      <!-- Container Barba pour le contenu des pages -->
+      <!-- Container Barba pour le contenu des pages. Au moins la hauteur
+           visible de l'écran (dvh) : sur mobile, 100vh passe sous la barre du
+           navigateur, et la bande des pages À propos / Contact, centrée sur
+           cette hauteur, y perdait son espace du bas. -->
       <main
-        class="absolute inset-0 min-h-screen"
+        class="absolute inset-0 min-h-dvh"
         data-barba="container"
         data-barba-namespace={namespace}
       >

@@ -9,14 +9,13 @@ import { useTranslations } from '../i18n/index.js';
 
 interface Props {
     project: any;
-    lang: string;
     index: number;
     total: number;
     preview?: boolean;
 }
 
-const { project, index, total, lang, preview = false } = Astro.props;
-const t = useTranslations(lang);
+const { project, index, total, preview = false } = Astro.props;
+const t = useTranslations();
 const { title, category, year, agency, client, role, image, imageAlt } = project;
 const Title = preview ? 'p' : 'h1';
 // En haut à droite : l'agence (« Avec Danka »), sinon le client

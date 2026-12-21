@@ -21,7 +21,7 @@ gsap.registerPlugin(SplitText);
 
 /**
  * Événement émis (et propagé) par un élément à chaque découpage : premier
- * découpage, redécoupage au redimensionnement, nouveau texte (langue).
+ * découpage, redécoupage au redimensionnement.
  */
 export const TEXT_SPLIT_EVENT = 'text:split';
 
@@ -202,61 +202,6 @@ function setupElement(element) {
     return entry;
 }
 
-/** L'élément est-il découpé par ce module ? (son contenu ne doit pas être modifié directement) */
-export function isSplitElement(element) {
-    return registry.has(element);
-}
-
-/**
- * Remplace le texte d'un élément découpé (changement de langue) : les morceaux
- * actuels sortent, le nouveau texte est découpé à son tour et entre.
- * Un texte pas encore révélé (plus bas dans la page) est remplacé sans animation
- * et attend toujours son tour.
- * @param {HTMLElement} element
- * @param {string} html - nouveau contenu
- * @returns {Promise<void>} résolue une fois le nouveau texte en place
- */
-export async function swapSplitText(element, html) {
-    const entry = registry.get(element);
-    if (!entry) {
-        element.innerHTML = html;
-        return;
-    }
-
-    const wasRevealed = entry.revealed;
-    entry.revealStart = undefined;
-    if (wasRevealed && entry.targets.length) {
-        await gsap.to(entry.targets, {
-            ...entry.preset.exit,
-            duration: 0.35,
-            ease: entry.preset.exitEase,
-            overwrite: true,
-            stagger: { amount: Math.min(0.15, 0.02 * entry.targets.length) },
-        });
-    }
-
-    dispose(entry);
-    entry.split?.revert();
-    registry.delete(element);
-    element.innerHTML = html;
-
-    const next = setupElement(element);
-    if (!next) return;
-
-    if (wasRevealed) {
-        next.revealed = true;
-        next.tween = gsap.to(next.targets, {
-            ...next.preset.visible,
-            duration: Math.min(next.duration, 0.8),
-            stagger: { amount: Math.min(0.3, next.stagger * next.targets.length) },
-            ease: next.preset.ease,
-            overwrite: true,
-        });
-    } else {
-        observe(element, next);
-    }
-}
-
 /**
  * Anime la sortie des textes déjà découpés d'un conteneur.
  * @returns {gsap.core.Timeline} timeline (thenable) de la sortie
@@ -356,7 +301,7 @@ function reveal(entry, delay = 0) {
 
 /** Reprend l'apparition en cours sur les morceaux d'un nouveau découpage. */
 function resumeReveal(entry) {
-    if (entry.revealStart === undefined) return; // sortie ou changement de langue
+    if (entry.revealStart === undefined) return; // sortie de page
     const elapsed = gsap.ticker.time - entry.revealStart;
     const total = entry.duration + entry.stagger * Math.max(0, entry.targets.length - 1);
     if (elapsed >= total) {

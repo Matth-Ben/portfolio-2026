@@ -2,12 +2,12 @@
 import ProjectPage from '../views/ProjectPage.astro';
 import { getProjects } from '../i18n/content.js';
 
-/** Pages projet en français (langue par défaut, à la racine). */
+/** Pages projet (en anglais, à la racine). */
 export function getStaticPaths() {
-    return getProjects('fr').map((project) => ({ params: { slug: project.slug } }));
+    return getProjects().map((project) => ({ params: { slug: project.slug } }));
 }
 
 const { slug } = Astro.params;
 ---
 
-<ProjectPage slug={slug} lang="fr" />
+<ProjectPage slug={slug} />

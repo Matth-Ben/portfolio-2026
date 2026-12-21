@@ -493,7 +493,7 @@ class AboutPhoto {
  * Place de la photo d'après le titre (desktop) : dans la maquette, elle
  * commence 72px avant la fin de la 2e ligne, dont le dernier mot passe devant
  * elle (la 1re ligne ne passe que derrière son bord). Les lignes dépendent du
- * texte, de la langue et de la largeur : la photo est recalée à chaque
+ * texte et de la largeur : la photo est recalée à chaque
  * découpage du titre (TEXT_SPLIT_EVENT) et au redimensionnement. Sans titre
  * découpé, elle garde sa place CSS par défaut. Mobile : sous le titre (CSS).
  */
@@ -561,7 +561,7 @@ function initPhotoLayout(container) {
             if (abort.signal.aborted) return;
             placePhoto(section, figure);
             // Premier calage d'un coup (photo encore cachée), les suivants
-            // glissent (changement de langue, redimensionnement)
+            // glissent (redimensionnement)
             if (!figure.classList.contains('is-placed') && figure.style.getPropertyValue('--photo-x')) {
                 requestAnimationFrame(() => figure.classList.add('is-placed'));
             }

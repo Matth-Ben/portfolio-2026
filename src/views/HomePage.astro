@@ -1,24 +1,18 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
 import homeData from "../data/home-data.json";
-import { localizePath, useTranslations } from "../i18n/index.js";
-import { getSeo, homeJsonLd } from "../i18n/seo.js";
+import { useTranslations } from "../i18n/index.js";
+import { seo, homeJsonLd } from "../i18n/seo.js";
 
-interface Props {
-  lang: string;
-}
-
-const { lang } = Astro.props;
-const t = useTranslations(lang);
-const meta = getSeo(lang).home;
+const t = useTranslations();
+const meta = seo.home;
 ---
 
 <MainLayout
   title={meta.title}
   description={meta.description}
-  jsonLd={homeJsonLd(lang)}
+  jsonLd={homeJsonLd()}
   namespace="home"
-  lang={lang}
 >
   <!-- Hero Section -->
   <section
@@ -30,12 +24,12 @@ const meta = getSeo(lang).home;
     >
       <ul class="flex items-center justify-between w-full">
         <li>
-          <a class="ts-nav transition-link nav-link nav-link--start block" href={localizePath("/about", lang)} data-barba
+          <a class="ts-nav transition-link nav-link nav-link--start block" href="/about" data-barba
             ><span class="nav-link__label">{t("nav.about")}</span></a
           >
         </li>
         <li>
-          <a class="ts-nav transition-link nav-link nav-link--end block" href={localizePath("/contact", lang)} data-barba
+          <a class="ts-nav transition-link nav-link nav-link--end block" href="/contact" data-barba
             ><span class="nav-link__label">{t("nav.contact")}</span></a
           >
         </li>
@@ -66,13 +60,12 @@ const meta = getSeo(lang).home;
         {/* Chaque élément est placé comme dans la maquette V2, depuis la ligne
             (global.css, « Infos du projet de la home ») */}
         <div class="home-info ts-ui">
-          {/* Noms des projets et numéro : tenus à jour par le slider, ils ne
-              changent pas avec la langue (data-lang-keep) */}
+          {/* Noms des projets et numéro : tenus à jour par le slider */}
           <div class="project-info">
             {/* Tous les noms sont empilés, invisibles, dans la même case que
                 le nom affiché : la zone prend la hauteur du plus long, et rien
                 ne bouge quand il change */}
-            <div class="project-title-box" data-lang-keep>
+            <div class="project-title-box">
               {
                 homeData.projects.map((project) => (
                   <span class="invisible" aria-hidden="true">
@@ -80,11 +73,11 @@ const meta = getSeo(lang).home;
                   </span>
                 ))
               }
-              <div class="project-title" data-lang-keep>
+              <div class="project-title">
                 {homeData.projects[0].title || "Projet sans titre"}
               </div>
             </div>
-            <p class="project-counter ts-counter" data-lang-keep>
+            <p class="project-counter ts-counter">
               (01/{String(homeData.projects.length).padStart(2, "0")})
             </p>
           </div>
@@ -94,7 +87,7 @@ const meta = getSeo(lang).home;
           {
             homeData.projects[0].slug && (
               <a
-                href={localizePath(`/${homeData.projects[0].slug}`, lang)}
+                href={`/${homeData.projects[0].slug}`}
                 class="discover-btn"
               >
                 <svg
@@ -148,12 +141,10 @@ const meta = getSeo(lang).home;
       </div>
     </div>
 
-    <!-- Images du slider (complétées par le WebGL) : rien à traduire, ignorées
-         au changement de langue (data-lang-keep) -->
+    <!-- Images du slider (complétées par le WebGL) -->
     <div
       class="wrapperProjects absolute inset-0 w-full m-auto"
       data-projects={JSON.stringify(homeData.projects)}
-      data-lang-keep
     >
       {
         homeData.projects.map((project, index) => (

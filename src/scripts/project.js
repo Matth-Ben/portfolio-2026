@@ -90,6 +90,9 @@ export function initProjectScroll(container = document) {
     const contentOffset = (scroll) => Math.min(Math.max(scroll - phase1, 0), Math.min(phase2, limit));
 
     const apply = () => {
+        // Mouvement terminé, page suivante en chargement : le haut de la page
+        // suivante reste calé en haut du panneau si le contenu change encore
+        if (passage?.done) setInnerY(-phase2);
         if (passage) return;
         setMainY(Math.max(0, phase1 - shown));
         setInnerY(-(contentOffset(shown) + pull));
@@ -189,8 +192,6 @@ export function initProjectScroll(container = document) {
 
         const panelHeight = panel?.offsetHeight || window.innerHeight * 0.5;
         const from = contentOffset(shown) + pull;
-        const to = phase2;
-        const mid = to - panelHeight; // le haut de la page suivante est juste sous l'écran
         const { leave, arriveAt, arrive } = NEXT_CONFIG;
         const shader = PROJECT_CONFIG.next;
         const total = Math.max(leave, arriveAt + arrive, shader);
@@ -202,6 +203,12 @@ export function initProjectScroll(container = document) {
             ease: 'none',
             onUpdate: () => {
                 const { t } = passage;
+                // Arrivée relue à chaque image : des images qui finissent de se
+                // charger pendant le mouvement allongent le contenu (phase2 est
+                // remesuré par le ResizeObserver), le haut de la page suivante
+                // doit quand même finir exactement en haut du panneau
+                const to = phase2;
+                const mid = to - panelHeight; // le haut de la page suivante est juste sous l'écran
                 // Les deux mouvements s'additionnent : la page suivante monte avant la fin du départ
                 const offset = from + (mid - from) * EASE_LEAVE(clamp01(t / leave)) + (to - mid) * EASE_PANEL(clamp01((t - arriveAt) / arrive));
                 setInnerY(-offset);
@@ -211,7 +218,11 @@ export function initProjectScroll(container = document) {
                     nextBg.style.clipPath = `inset(${((1 - progress) * 100).toFixed(2)}% 0 0 0)`;
                 }
             },
-            onComplete: () => barba.go(href),
+            onComplete: () => {
+                passage.done = true;
+                apply();
+                barba.go(href);
+            },
         });
     };
 

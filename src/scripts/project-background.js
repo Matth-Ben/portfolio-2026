@@ -180,14 +180,19 @@ class ProjectBackground {
                 console.warn('[project-background] WebGL désactivé :', error);
             });
 
-        // Image du projet suivant, prête pour la trame de fin de page
+        // Image du projet suivant, prête pour la trame de fin de page. Chargée
+        // un peu plus tard : à l'arrivée de la page, son envoi au GPU tomberait
+        // en plein mouvement (passage depuis le projet précédent)
         if (this.nextImage) {
-            stage
-                .loadTexture(this.nextImage.currentSrc || this.nextImage.getAttribute('src'))
-                .then((texture) => {
-                    this.nextTexture = texture;
-                })
-                .catch(() => {});
+            this._nextTimer = window.setTimeout(() => {
+                if (this.destroyed) return;
+                stage
+                    .loadTexture(this.nextImage.currentSrc || this.nextImage.getAttribute('src'))
+                    .then((texture) => {
+                        this.nextTexture = texture;
+                    })
+                    .catch(() => {});
+            }, 1500);
         }
     }
 
@@ -276,6 +281,7 @@ class ProjectBackground {
 
     destroy() {
         this.destroyed = true;
+        window.clearTimeout(this._nextTimer);
         this._clearPending();
         motion?.targets.delete(this.motionTarget);
         gsap.ticker.remove(this._tick);

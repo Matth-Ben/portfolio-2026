@@ -10,22 +10,11 @@
       "link": "https://www.linkedin.com/in/matthias-benoit-25b47812a"
     }
   ],
-  "fr": {
-    "hero": {
-      "title": "Travaillons</br>ensemble"
-    },
-    "mail": {
-      "subject": "Nouveau projet — [votre nom / entreprise]",
-      "body": "Bonjour Matthias,\n\nJe m’appelle [nom], de [entreprise], et je vous contacte au sujet d’un projet.\n\nType de projet : [site vitrine, refonte, animation, autre]\nEn quelques mots : \nDélai souhaité : \nBudget estimé : \nLiens utiles (site actuel, maquettes) : \n\nÀ bientôt,\n"
-    }
+  "hero": {
+    "title": "Let's build </br>something they'll </br>remember"
   },
-  "en": {
-    "hero": {
-      "title": "Let’s</br>collaborate"
-    },
-    "mail": {
-      "subject": "New project — [your name / company]",
-      "body": "Hi Matthias,\n\nI’m [name] from [company], and I’m getting in touch about a project.\n\nProject type: [website, redesign, animation, other]\nIn a few words: \nTimeline: \nEstimated budget: \nUseful links (current site, designs): \n\nTalk soon,\n"
-    }
+  "mail": {
+    "subject": "New project — [your name / company]",
+    "body": "Hi Matthias,\n\nI’m [name] from [company], and I’m getting in touch about a project.\n\nProject type: [website, redesign, animation, other]\nIn a few words: \nTimeline: \nEstimated budget: \nUseful links (current site, designs): \n\nTalk soon,\n"
   }
 }

@@ -1,29 +1,14 @@
 {
   "photo": "/images/about/matthias-benoit.jpg",
-  "fr": {
-    "hero": {
-      "title": "Salut, moi c’est Matthias,</br>développeur front-end freelance à Lyon",
-      "description": "Développeur front-end freelance à Lyon et expert WordPress, je conçois des sites sur-mesure qui se ressentent autant qu’ils se lisent : intégration au pixel près, UI/UX soignée, accessibilité (RGAA, WCAG) et performance. Animations GSAP, transitions fluides et WebGL : j’accompagne agences, institutions culturelles et marques pour donner à chaque projet une identité en mouvement."
-    },
-    "skills": [
-      "Front-end sur-mesure",
-      "WordPress",
-      "UI & UX",
-      "Accessibilité",
-      "Animations web"
-    ]
+  "hero": {
+    "title": "Hey, I’m Matthias,</br>a freelance front-end developer in Lyon",
+    "description": "Freelance front-end developer in Lyon, France, and WordPress expert, I build bespoke websites you feel as much as you read: pixel-perfect integration, considered UI/UX, accessibility (WCAG) and performance. GSAP animation, seamless transitions and WebGL: I work with agencies, cultural institutions and brands to give every project an identity in motion."
   },
-  "en": {
-    "hero": {
-      "title": "Hey, I’m Matthias,</br>a freelance front-end developer in Lyon",
-      "description": "Freelance front-end developer in Lyon, France, and WordPress expert, I build bespoke websites you feel as much as you read: pixel-perfect integration, considered UI/UX, accessibility (WCAG) and performance. GSAP animation, seamless transitions and WebGL: I work with agencies, cultural institutions and brands to give every project an identity in motion."
-    },
-    "skills": [
-      "Bespoke front-end",
-      "WordPress",
-      "UI & UX",
-      "Accessibility",
-      "Web animation"
-    ]
-  }
+  "skills": [
+    "Bespoke front-end",
+    "WordPress",
+    "UI & UX",
+    "Accessibility",
+    "Web animation"
+  ]
 }

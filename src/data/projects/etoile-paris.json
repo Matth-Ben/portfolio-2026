@@ -1,30 +1,30 @@
 {
   "title": "Les Étoiles",
-  "tagline": "Un ancien théâtre parisien qui brille la nuit.",
-  "category": "Clubbing — Salle de concerts",
+  "tagline": "A former Parisian theatre that shines at night.",
+  "category": "Clubbing — Concert venue",
   "year": "2025",
   "url": "https://www.etoiles.paris",
   "agency": {
     "name": "Danka",
     "url": "https://www.danka.fr"
   },
-  "client": "Les Étoiles, Paris 10e",
-  "role": "Développeur front",
+  "client": "Les Étoiles, Paris 10th arr.",
+  "role": "Front-end developer",
   "services": [
-    "Intégration",
-    "Développement front-end",
+    "Integration",
+    "Front-end development",
     "Animations"
   ],
   "image": "/images/etoile-paris/hero.jpg",
-  "imageAlt": "Pluie de confettis sous lumière bleue au-dessus d'une foule bras levés, ambiance club",
-  "intro": "Les Étoiles est un ancien théâtre du 10e arrondissement devenu lieu hybride, entre club et concerts live. Le site devait capter l’ambiance des soirées et donner envie de sortir.",
+  "imageAlt": "Shower of confetti under blue light above a crowd with raised arms, club atmosphere",
+  "intro": "Les Étoiles is a former theatre in Paris’s 10th arrondissement turned hybrid venue, somewhere between club and live music hall. The website had to capture the feel of its nights and make people want to go out.",
   "blocks": [
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Contexte",
+        "title": "Context",
         "text": [
-          "Soirées récurrentes, concerts, privatisations : une programmation dense pour un public qui consulte surtout sur mobile, souvent le soir même."
+          "Regular club nights, concerts, private hire: a packed programme for an audience that mostly checks it on mobile, often that same evening."
         ]
       }
     },
@@ -32,16 +32,16 @@
       "discriminant": "browser",
       "value": {
         "src": "/images/etoile-paris/cover.jpg",
-        "alt": "Les Étoiles : Accueil : hero vidéo rouge « Brillez sous les étoiles »",
+        "alt": "Les Étoiles: Home: red video hero “Brillez sous les étoiles” (Shine under the stars)",
         "playback": "auto"
       }
     },
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Approche",
+        "title": "Approach",
         "text": [
-          "Des vidéos de fête aux teintes rouge et bleu, des aplats lavande et une typographie condensée façon affiche. L’agenda se parcourt mois par mois avec des filtres, et la galerie superpose les titres aux images."
+          "Party videos in red and blue tones, flat lavender backgrounds and poster-style condensed type. The listings can be browsed month by month with filters, and the gallery overlays titles on the images."
         ]
       }
     },
@@ -51,18 +51,18 @@
         "screens": [
           {
             "src": "/images/etoile-paris/mobile-01.jpg",
-            "alt": "Les Étoiles sur mobile, écran 1",
+            "alt": "Les Étoiles on mobile, screen 1",
             "playback": "auto"
           },
           {
             "src": "/images/etoile-paris/mobile-02.jpg",
-            "alt": "Les Étoiles sur mobile, écran 2",
+            "alt": "Les Étoiles on mobile, screen 2",
             "playback": "auto"
           }
         ],
         "photo": {
           "src": "/images/etoile-paris/photo-01.jpg",
-          "alt": "Visuel de la soirée « La Dancing » : jambes en escarpins rouges jaillissant d'une boule à facettes sur fond orange-rose (contient le logo de la soirée)",
+          "alt": "Visual for the “La Dancing” night: legs in red pumps bursting out of a disco ball on an orange-pink background (includes the night’s logo)",
           "playback": "auto"
         }
       }
@@ -70,9 +70,9 @@
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Résultat",
+        "title": "Outcome",
         "text": [
-          "Un site nocturne et immersif, rapide à consulter, qui prolonge l’ambiance du lieu jusque dans le téléphone."
+          "A nocturnal, immersive site that is quick to browse and carries the venue’s atmosphere all the way to your phone."
         ]
       }
     },
@@ -81,12 +81,12 @@
       "value": {
         "screen": {
           "src": "/images/etoile-paris/02.jpg",
-          "alt": "Page Agenda : titre XXL, bouton Filtrer et mois en cours",
+          "alt": "Listings page: XXL title, Filter button and current month",
           "playback": "auto"
         },
         "photo": {
           "src": "/images/etoile-paris/photo-02.jpg",
-          "alt": "Groupe de musiciens et choristes sur la scène des Étoiles, rideau bleu (petit logo ISEP en bas à droite)",
+          "alt": "Band of musicians and backing singers on the Les Étoiles stage, blue curtain (small ISEP logo bottom right)",
           "playback": "auto"
         }
       }
@@ -94,7 +94,7 @@
     {
       "discriminant": "quote",
       "value": {
-        "text": "Brillez sous les étoiles."
+        "text": "Shine under the stars."
       }
     }
   ],
@@ -105,12 +105,12 @@
   "identity": {
     "colors": [
       {
-        "name": "Fond",
+        "name": "Background",
         "hex": "#000000",
         "on": "#ffffff"
       },
       {
-        "name": "Texte",
+        "name": "Text",
         "hex": "#ffffff",
         "on": "#111111"
       },
@@ -122,11 +122,11 @@
     ],
     "fonts": [
       {
-        "role": "Titres",
+        "role": "Headings",
         "name": "FK Screamer"
       },
       {
-        "role": "Textes",
+        "role": "Body",
         "name": "Roboto Condensed"
       }
     ]

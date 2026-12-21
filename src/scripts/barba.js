@@ -23,8 +23,6 @@ import { destroyCaseReveal } from './case-reveal.js';
 import { destroySidebarPage } from './sidebar-page.js';
 import { destroyAboutPhoto } from './about-photo.js';
 import { destroyContactMail } from './contact-mail.js';
-import { updateLangSwitch } from './i18n.js';
-import { langFromPath } from '../i18n/index.js';
 
 /**
  * Initialise Barba.js.
@@ -85,11 +83,6 @@ export function initBarba() {
 
         // Filet de sécurité : sans effet si la transition a déjà animé le contenu
         initPageContent(next.container);
-
-        // Langue de la page affichée (un retour arrière peut ramener une page
-        // dans l'autre langue), puis sélecteur FR / EN à jour
-        document.documentElement.lang = langFromPath(window.location.pathname);
-        updateLangSwitch();
 
         if (import.meta.env.DEV) window.refreshTextAnimationDebugger?.();
     });

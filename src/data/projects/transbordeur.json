@@ -1,7 +1,7 @@
 {
   "title": "Le Transbordeur",
-  "tagline": "Une salle mythique, une identité d’affiche, un agenda qui se feuillette.",
-  "category": "Culture — Salle de concerts",
+  "tagline": "A legendary venue, a gig-poster identity, a listings page you flip through.",
+  "category": "Culture — Concert venue",
   "year": "2023",
   "url": "https://www.transbordeur.fr",
   "agency": {
@@ -9,22 +9,22 @@
     "url": "https://www.danka.fr"
   },
   "client": "Le Transbordeur, Villeurbanne",
-  "role": "Développeur front",
+  "role": "Front-end developer",
   "services": [
-    "Intégration",
-    "Développement front-end",
+    "Integration",
+    "Front-end development",
     "Animations"
   ],
   "image": "/images/transbordeur/hero.jpg",
-  "imageAlt": "Guitariste de dos face au public lors d'un concert en plein air, guirlandes de fanions colorées (page Nos projets)",
-  "intro": "Depuis 1989, le Transbordeur fait vibrer la métropole lyonnaise dans un ancien bâtiment industriel. Le site devait transmettre cette énergie tout en restant un outil efficace pour trouver une date et réserver.",
+  "imageAlt": "Guitarist seen from behind facing the crowd at an open-air concert, strings of colourful bunting (Our projects page)",
+  "intro": "Since 1989, the Transbordeur has been rocking the Lyon area from a former industrial building. The website had to carry that energy while remaining an efficient tool for finding a date and booking tickets.",
   "blocks": [
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Contexte",
+        "title": "Context",
         "text": [
-          "Concerts, soirées du Club Transbo, archives, privatisations : la salle publie beaucoup et s’adresse à des publics très différents. Le site précédent ne reflétait plus l’image d’un lieu qui a accueilli des générations d’artistes."
+          "Concerts, Club Transbo nights, archives, private hire: the venue publishes a lot and speaks to very different audiences. The previous site no longer reflected the image of a place that has hosted generations of artists."
         ]
       }
     },
@@ -32,17 +32,17 @@
       "discriminant": "browser",
       "value": {
         "src": "/images/transbordeur/cover.jpg",
-        "alt": "Le Transbordeur : Accueil : hero typographique « Music Pop-Culture since 1989 » sur fond jaune",
+        "alt": "Le Transbordeur: Home: typographic hero “Music Pop-Culture since 1989” on a yellow background",
         "playback": "auto"
       }
     },
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Approche",
+        "title": "Approach",
         "text": [
-          "La direction artistique s’inspire des affiches de concert : un duo jaune crème et vert canard, des photos passées en bichromie, une typographie très grasse en capitales et des bandeaux qui défilent.",
-          "Côté front, l’enjeu était de garder ce rendu expressif fluide sur tous les écrans : loader, marquees, images inclinées et un agenda filtrable par genre, consultable par spectacle ou par artiste."
+          "The art direction draws on gig posters: a cream-yellow and teal duo, duotone photos, heavy all-caps typography and scrolling marquees.",
+          "On the front end, the challenge was keeping this expressive look smooth on every screen: loader, marquees, tilted images and a listings page filterable by genre, browsable by show or by artist."
         ]
       }
     },
@@ -52,18 +52,18 @@
         "screens": [
           {
             "src": "/images/transbordeur/mobile-01.jpg",
-            "alt": "Le Transbordeur sur mobile, écran 1",
+            "alt": "Le Transbordeur on mobile, screen 1",
             "playback": "auto"
           },
           {
             "src": "/images/transbordeur/mobile-02.jpg",
-            "alt": "Le Transbordeur sur mobile, écran 2",
+            "alt": "Le Transbordeur on mobile, screen 2",
             "playback": "auto"
           }
         ],
         "photo": {
           "src": "/images/transbordeur/photo-01.jpg",
-          "alt": "Photo noir et blanc d'un artiste électro sur scène dans les faisceaux de lumière, foule au premier plan (page Wall of fame)",
+          "alt": "Black and white photo of an electronic artist on stage in beams of light, crowd in the foreground (Wall of fame page)",
           "playback": "auto"
         }
       }
@@ -71,9 +71,9 @@
     {
       "discriminant": "chapter",
       "value": {
-        "title": "Résultat",
+        "title": "Outcome",
         "text": [
-          "Un site qui a la personnalité d’une affiche, avec la billetterie toujours à portée de main et des contenus éditoriaux (reports photo, histoire de la salle, playlist) qui prolongent l’expérience."
+          "A site with the personality of a poster, with ticketing always within reach and editorial content (photo reports, the venue’s history, a playlist) that extends the experience."
         ]
       }
     },
@@ -82,12 +82,12 @@
       "value": {
         "screen": {
           "src": "/images/transbordeur/02.jpg",
-          "alt": "Page Agenda : titre XXL et photo de concert inclinée",
+          "alt": "Listings page: XXL title and tilted concert photo",
           "playback": "auto"
         },
         "photo": {
           "src": "/images/transbordeur/photo-02.jpg",
-          "alt": "La grande salle pleine pendant le concert de Soulwax (janvier 2024), vue depuis le fond de la fosse (photo Brice Robert)",
+          "alt": "The main hall packed during Soulwax’s concert (January 2024), seen from the back of the pit (photo Brice Robert)",
           "playback": "auto"
         }
       }
@@ -95,7 +95,7 @@
     {
       "discriminant": "quote",
       "value": {
-        "text": "Music × Pop-culture depuis 1989."
+        "text": "Music × Pop-culture since 1989."
       }
     }
   ],
@@ -106,12 +106,12 @@
   "identity": {
     "colors": [
       {
-        "name": "Fond",
+        "name": "Background",
         "hex": "#fff4ae",
         "on": "#111111"
       },
       {
-        "name": "Texte",
+        "name": "Text",
         "hex": "#105655",
         "on": "#ffffff"
       },
@@ -123,7 +123,7 @@
     ],
     "fonts": [
       {
-        "role": "Titres",
+        "role": "Headings",
         "name": "Jost"
       }
     ]

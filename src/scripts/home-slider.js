@@ -3,7 +3,6 @@ import { SplitText } from 'gsap/SplitText';
 import { readSliderState, writeSliderState } from './slider-state.js';
 import { getStage } from './webgl/stage.js';
 import { fabricPulse, protoPx } from './webgl/fabric.js';
-import { url } from './i18n.js';
 import { headingSwap } from './heading.js';
 
 /**
@@ -1197,17 +1196,7 @@ class HomeSlider {
     }
 
     /**
-     * Après un changement de langue sans rechargement : le titre, le compteur,
-     * le lien "Discover" et le libellé du bouton suivent le slide et le mode
-     * courants (le balisage de l'autre langue porte ceux du premier slide).
-     */
-    refreshLang() {
-        this._setInfo(this.currentIndex);
-        this._setToggleLabel(this.mode === 'carousel' ? 'close' : 'open');
-    }
-
-    /**
-     * Libellé du bouton "Tous les projets" / "Fermer", dans la langue de la page.
+     * Libellé du bouton "Tous les projets" / "Fermer".
      * animate : l'ancien libellé sort vers le haut, le nouveau entre par le bas.
      */
     _setToggleLabel(state, animate = false) {
@@ -1908,7 +1897,7 @@ class HomeSlider {
         const project = this.projects[index];
         if (!project) return;
 
-        if (this.discoverBtn) this.discoverBtn.href = url(`/${project.slug}`);
+        if (this.discoverBtn) this.discoverBtn.href = `/${project.slug}`;
         this._setCounter(index, animate);
         if (this._listHeading) headingSwap(this.headingEl, escapeHtml(project.title), { animate });
 
