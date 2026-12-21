@@ -8,6 +8,40 @@ import { preparePage, introPage } from './transitions/utils.js';
 // animation : `gsap.globalTimeline.timeScale(0.2)`)
 if (import.meta.env.DEV) window.gsap = gsap;
 
+/**
+ * Outil de réglage des animations (debug/animation-debugger.js) : ouvert avec
+ * `#debug` dans l'adresse, en production aussi, et par défaut en
+ * développement. Il reste ouvert pendant la visite ; `#nodebug` le ferme.
+ * Son code n'est téléchargé que s'il est demandé.
+ */
+const DEBUG_STORAGE_KEY = 'animation-debug';
+
+function debugRequested() {
+    const { hash } = window.location;
+    try {
+        if (hash === '#debug') sessionStorage.setItem(DEBUG_STORAGE_KEY, 'on');
+        if (hash === '#nodebug') sessionStorage.setItem(DEBUG_STORAGE_KEY, 'off');
+        const saved = sessionStorage.getItem(DEBUG_STORAGE_KEY);
+        if (saved) return saved === 'on';
+    } catch {
+        if (hash === '#debug') return true;
+    }
+    return import.meta.env.DEV;
+}
+
+function openDebugger() {
+    return import('./debug/animation-debugger.js')
+        .then(({ initAnimationDebugger }) => initAnimationDebugger())
+        .catch((error) => console.error('[debug] Outil indisponible :', error));
+}
+
+window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#debug') openDebugger();
+    else if (window.location.hash === '#nodebug') {
+        import('./debug/animation-debugger.js').then(({ closeAnimationDebugger }) => closeAnimationDebugger());
+    }
+});
+
 // Un nouveau tween reprend la main sur un tween en cours qui anime la même
 // propriété du même élément : une transition lancée pendant une animation
 // d'entrée ne peut pas entrer en conflit avec elle.
@@ -24,6 +58,9 @@ const MAX_LOAD_WAIT = 8000;
  * Seule la révélation change : le loader au lieu d'une transition.
  */
 async function init() {
+    // Outil de réglage : ouvert avant le loader (sa vitesse s'applique aussi au loader)
+    if (debugRequested()) await openDebugger();
+
     const container = document.querySelector('[data-barba="container"]');
     const namespace = container?.dataset.barbaNamespace;
 
@@ -47,11 +84,6 @@ async function init() {
     // sa carte remplit l'écran, le panneau descend aussitôt (même mouvement)
     if (container) await introPage(namespace, container, namespace === 'project-detail' ? { panelDelay: 0 } : {});
 
-    // Outil de réglage des animations de texte : en développement uniquement
-    if (import.meta.env.DEV) {
-        const { initTextAnimationDebugger } = await import('./text-animation-debugger.js');
-        initTextAnimationDebugger();
-    }
 }
 
 /** Attend l'événement `load` (styles, polices, images), avec un délai de secours. */

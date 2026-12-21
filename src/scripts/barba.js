@@ -83,7 +83,5 @@ export function initBarba() {
 
         // Filet de sécurité : sans effet si la transition a déjà animé le contenu
         initPageContent(next.container);
-
-        if (import.meta.env.DEV) window.refreshTextAnimationDebugger?.();
     });
 }

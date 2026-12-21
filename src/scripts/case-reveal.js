@@ -3,6 +3,7 @@ import { SplitText } from 'gsap/SplitText';
 import { cubicBezier } from './easing.js';
 import { acquireRevealStage, releaseRevealStage, warmRevealTexture, REVEAL } from './webgl/reveal.js';
 import { splitMaskedLines, lineTravel } from './heading.js';
+import { effectVars, neutralVars, resolveEase } from './motion-effects.js';
 
 gsap.registerPlugin(SplitText);
 
@@ -22,8 +23,11 @@ gsap.registerPlugin(SplitText);
  * rester identique au haut de la page suivante.
  */
 export const CASE_REVEAL = {
-    title: { duration: 1.2, stagger: 0.11 }, // les lignes descendent dans leurs masques
-    small: { duration: 0.9, delay: 0.25, stagger: 0.07, from: 110 },
+    // Les lignes descendent dans leurs masques. `ease` : courbe propre (sinon
+    // CASE_REVEAL.ease) ; `effect` : effet de départ en plus du glissement
+    // (motion-effects.js, son y s'ajoute) — réglables avec l'outil `#debug`
+    title: { duration: 1.2, stagger: 0.11, ease: null, effect: {} },
+    small: { duration: 0.9, delay: 0.25, stagger: 0.07, from: 110, ease: null, effect: {} },
     ease: cubicBezier(0.16, 1, 0.3, 1),
     coverDim: 0.15,
     cover: 0.1, // s après le début du titre : l'image principale commence à apparaître
@@ -36,6 +40,13 @@ export const CASE_REVEAL = {
 export const CASE_REVEAL_DELAY = 0.25;
 
 const PENDING = 'is-reveal-pending';
+
+/**
+ * Horloge de la trame : celle de l'animation globale de GSAP. À vitesse
+ * normale, elle avance exactement comme `gsap.ticker.time` ; avec l'outil de
+ * réglage (`#debug`), elle suit le ralenti, la pause et l'avance image par image.
+ */
+const now = () => gsap.globalTimeline.time();
 const instances = new Map(); // conteneur → état
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -100,7 +111,7 @@ export function prepareCaseReveal(container, { head = true } = {}) {
         state.title = body.querySelector('.case-head .case-title');
         if (state.title) hideTitle(state);
         state.small = Array.from(body.querySelectorAll('.case-head .case-mk'));
-        gsap.set(state.small, { yPercent: CASE_REVEAL.small.from });
+        gsap.set(state.small, smallFrom());
     }
 
     // Images : l'image principale (le cadre entier est caché), puis celles des blocs
@@ -123,7 +134,20 @@ export function prepareCaseReveal(container, { head = true } = {}) {
 function hideTitle(state) {
     state.split?.revert();
     state.split = splitMaskedLines(state.title, 'case-title-line');
-    gsap.set(state.split.lines, { y: (i, line) => -lineTravel(line) });
+    const { y: dy = 0, ...effect } = CASE_REVEAL.title.effect || {};
+    gsap.set(state.split.lines, { ...effectVars(effect), y: (i, line) => -lineTravel(line) + dy });
+}
+
+/** Arrivée d'un effet : à sa place, l'effet neutralisé. */
+function arrival(effect) {
+    const { y, ...rest } = effect || {};
+    return neutralVars(rest);
+}
+
+/** Départ des petits textes : sous leur masque, plus leur effet (son y s'ajoute). */
+function smallFrom() {
+    const { y = 0, ...effect } = CASE_REVEAL.small.effect || {};
+    return { ...effectVars(effect), yPercent: CASE_REVEAL.small.from, y };
 }
 
 /**
@@ -134,7 +158,7 @@ export function playCaseReveal(container, { delay = 0 } = {}) {
     const state = instances.get(container);
     if (!state || state.started) return;
     state.started = true;
-    state.start = gsap.ticker.time + delay;
+    state.start = now() + delay;
 
     const { title, small, ease } = CASE_REVEAL;
     if (state.split) {
@@ -146,10 +170,11 @@ export function playCaseReveal(container, { delay = 0 } = {}) {
         hideTitle(state);
         const width = window.innerWidth;
         const tween = gsap.to(state.split.lines, {
+            ...arrival(title.effect),
             y: 0,
             duration: title.duration,
             stagger: title.stagger,
-            ease,
+            ease: resolveEase(title.ease, ease),
             delay,
             onComplete: () => {
                 window.removeEventListener('resize', state.onResize);
@@ -166,7 +191,17 @@ export function playCaseReveal(container, { delay = 0 } = {}) {
         state.tweens.push(tween);
     }
     if (state.small?.length) {
-        state.tweens.push(gsap.to(state.small, { yPercent: 0, duration: small.duration, stagger: small.stagger, ease, delay: delay + small.delay }));
+        state.tweens.push(
+            gsap.to(state.small, {
+                ...arrival(small.effect),
+                yPercent: 0,
+                y: 0,
+                duration: small.duration,
+                stagger: small.stagger,
+                ease: resolveEase(small.ease, ease),
+                delay: delay + small.delay,
+            })
+        );
     }
 
     warmNextCover(container, state);
@@ -263,15 +298,15 @@ export function continueCoverReveal(container, carry) {
 
 /** À chaque frame : démarre les images qui entrent dans l'écran, dessine celles en cours. */
 function update(state) {
-    const now = gsap.ticker.time;
-    if (now < state.start) return;
+    const time = now();
+    if (time < state.start) return;
     const vh = window.innerHeight;
     const active = [];
 
     for (const item of state.items) {
         if (item.done) continue;
         if (item.t0 === undefined) {
-            if (now < state.start + item.delay) continue;
+            if (time < state.start + item.delay) continue;
             const rect = item.host.getBoundingClientRect();
             if (rect.top > vh * CASE_REVEAL.enter) continue;
             if (rect.bottom < 0) {
@@ -286,7 +321,7 @@ function update(state) {
                 continue;
             }
             // Reprise d'une apparition commencée sur la page précédente
-            item.t0 = item.resume ?? now;
+            item.t0 = item.resume ?? time;
             if (!state.stage || state.stage.lost) {
                 fallback(item, state);
                 continue;
@@ -308,7 +343,7 @@ function update(state) {
         }
         if (item.css) continue;
 
-        const t = now - item.t0;
+        const t = time - item.t0;
         const { zoomDuration, fade } = REVEAL;
         if (t >= zoomDuration) item.host.classList.remove(PENDING); // la vraie image, identique, est dessous
         if (t >= zoomDuration + fade) {
@@ -322,7 +357,7 @@ function update(state) {
     // Canvas vidé une fois après la dernière image, puis laissé tel quel.
     // Seule la page qui a pris le canvas en dernier y dessine.
     const owns = state.stage?.owner === state;
-    if (owns && (active.length || state.drawn)) state.stage.render(now, active);
+    if (owns && (active.length || state.drawn)) state.stage.render(time, active);
     state.drawn = owns && active.length > 0;
     if (state.items.every((item) => item.done)) {
         gsap.ticker.remove(state.tick);
