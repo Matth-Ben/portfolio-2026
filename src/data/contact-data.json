@@ -16,5 +16,11 @@
   "mail": {
     "subject": "New project — [your name / company]",
     "body": "Hi Matthias,\n\nI’m [name] from [company], and I’m getting in touch about a project.\n\nProject type: [website, redesign, animation, other]\nIn a few words: \nTimeline: \nEstimated budget: \nUseful links (current site, designs): \n\nTalk soon,\n"
+  },
+  "seo": {
+    "title": "Contact · Matthias Benoit, freelance web developer in Lyon",
+    "description": "A new website, a WordPress redesign, front-end integration or an accessibility audit? Get in touch with Matthias Benoit, freelance developer in Lyon, France.",
+    "image": "",
+    "imageAlt": ""
   }
 }

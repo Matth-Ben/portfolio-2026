@@ -22,20 +22,15 @@ const NAME = 'Matthias Benoit';
 export const seo = {
     locale: 'en_US',
     jobTitle: 'Freelance front-end developer',
-    home: {
+    /**
+     * Valeurs par défaut d'une page dont les champs « Référencement (SEO) »
+     * de Keystatic sont vides. Les textes de chaque page sont dans
+     * src/data/*.json (champ `seo`).
+     */
+    default: {
         title: 'Matthias Benoit · Freelance front-end developer in Lyon, France',
         description:
             'Freelance front-end developer in Lyon, France, and WordPress expert: bespoke, animated and accessible websites for agencies, cultural institutions and brands.',
-    },
-    about: {
-        title: 'About · Freelance WordPress and front-end developer in Lyon',
-        description:
-            'Matthias Benoit, freelance developer in Lyon, France: front-end development, bespoke WordPress, UI/UX, web accessibility (WCAG) and GSAP and WebGL animation.',
-    },
-    contact: {
-        title: 'Contact · Matthias Benoit, freelance web developer in Lyon',
-        description:
-            'A new website, a WordPress redesign, front-end integration or an accessibility audit? Get in touch with Matthias Benoit, freelance developer in Lyon, France.',
     },
     project: '{title} — {kind} | Matthias Benoit, freelance developer',
     projectFallback: '{title} | Matthias Benoit, freelance developer',
@@ -61,6 +56,24 @@ export function absoluteUrl(path = '/') {
 /** Chemin officiel d'une page, sans barre finale : "/about/" → "/about". */
 export function canonicalPath(pathname = '/') {
     return pathname.replace(/(.)\/$/, '$1');
+}
+
+const filled = (value) => (typeof value === 'string' ? value.trim() : '');
+
+/**
+ * Balises d'une page : champs « Référencement (SEO) » saisis dans Keystatic,
+ * sinon valeurs par défaut (`fallback`, puis celles du site).
+ */
+export function pageMeta(custom = {}, fallback = {}) {
+    const defaults = { ...seo.default, image: DEFAULT_IMAGE, ...fallback };
+    const image = filled(custom?.image);
+    return {
+        title: filled(custom?.title) || defaults.title,
+        description: filled(custom?.description) || defaults.description,
+        image: image || defaults.image,
+        // Le texte alternatif suit l'image : celui saisi pour l'image de partage, sinon celui de l'image par défaut
+        imageAlt: image ? filled(custom?.imageAlt) || undefined : defaults.imageAlt,
+    };
 }
 
 /** Titre d'une étude de cas : nom du projet et type (fin de la catégorie). */
@@ -110,7 +123,7 @@ function person() {
 }
 
 /** Accueil : le site, la personne et son activité de freelance. */
-export function homeJsonLd() {
+export function homeJsonLd(description = seo.default.description) {
     return {
         '@context': 'https://schema.org',
         '@graph': [
@@ -119,7 +132,7 @@ export function homeJsonLd() {
                 '@id': WEBSITE_ID,
                 url: absoluteUrl('/'),
                 name: NAME,
-                description: seo.home.description,
+                description,
                 inLanguage: LANG,
                 publisher: { '@id': PERSON_ID },
             },
@@ -128,7 +141,7 @@ export function homeJsonLd() {
                 '@type': 'ProfessionalService',
                 '@id': SERVICE_ID,
                 name: seo.serviceName,
-                description: seo.home.description,
+                description,
                 url: absoluteUrl('/'),
                 image: absoluteUrl(DEFAULT_IMAGE),
                 address,

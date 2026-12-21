@@ -60,5 +60,11 @@
       "slug": "planetarium-vaulx-en-velin",
       "image": "/images/planetarium-vaulx-en-velin/hero.jpg"
     }
-  ]
+  ],
+  "seo": {
+    "title": "Matthias Benoit · Freelance front-end developer in Lyon, France",
+    "description": "Freelance front-end developer in Lyon, France, and WordPress expert: bespoke, animated and accessible websites for agencies, cultural institutions and brands.",
+    "image": "",
+    "imageAlt": ""
+  }
 }

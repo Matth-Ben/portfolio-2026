@@ -2,16 +2,18 @@
 import MainLayout from "../layouts/MainLayout.astro";
 import homeData from "../data/home-data.json";
 import { useTranslations } from "../i18n/index.js";
-import { seo, homeJsonLd } from "../i18n/seo.js";
+import { pageMeta, homeJsonLd } from "../i18n/seo.js";
 
 const t = useTranslations();
-const meta = seo.home;
+const meta = pageMeta(homeData.seo);
 ---
 
 <MainLayout
   title={meta.title}
   description={meta.description}
-  jsonLd={homeJsonLd()}
+  image={meta.image}
+  imageAlt={meta.imageAlt}
+  jsonLd={homeJsonLd(meta.description)}
   namespace="home"
 >
   <!-- Hero Section -->

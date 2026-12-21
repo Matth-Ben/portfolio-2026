@@ -49,6 +49,45 @@ const media = (label: string, { optional = false } = {}) =>
 /** Champs d'un média, à plat (pour les blocs qui n'ont qu'un média). */
 const mediaFields = (label = 'Image ou vidéo') => ({ src: mediaField(label), alt: alt(), playback: playback() });
 
+/**
+ * Référencement d'une page : ce que Google et les réseaux sociaux affichent
+ * (balise <title>, meta description, image de partage), indépendamment des
+ * textes visibles sur la page. Un champ vide reprend la valeur par défaut
+ * (src/i18n/seo.js).
+ */
+const seoFields = (fallback: { title: string; description: string; image: string }) =>
+    fields.object(
+        {
+            title: fields.text({
+                label: 'Meta title',
+                description: `Titre dans Google et dans l’onglet, ≈ 60 caractères (au-delà, Google le coupe). Vide : ${fallback.title}.`,
+            }),
+            description: fields.text({
+                label: 'Meta description',
+                multiline: true,
+                description: `Texte sous le titre dans Google, ≈ 155 caractères. Vide : ${fallback.description}.`,
+            }),
+            image: mediaField('Image de partage (réseaux sociaux, messageries)', {
+                video: false,
+                optional: true,
+                description: `Facultative, idéalement 1200 × 630. Vide : ${fallback.image}.`,
+            }),
+            imageAlt: fields.text({ label: 'Description de l’image de partage (texte alternatif)' }),
+        },
+        { label: 'Référencement (SEO)', layout: [12, 12, 8, 4] },
+    );
+
+const PAGE_SEO = {
+    title: 'titre par défaut du site',
+    description: 'description par défaut du site',
+    image: 'image par défaut du site (/og-image.jpg)',
+};
+const PROJECT_SEO = {
+    title: 'nom du projet et type (fin de la catégorie)',
+    description: 'accroche puis début de l’introduction',
+    image: 'image principale du projet',
+};
+
 /** Grille (12 colonnes) : le fichier sur toute la largeur, puis description et lecture côte à côte. */
 const MEDIA_LAYOUT = [12, 8, 4];
 const mediaObject = (label?: string) => fields.object(mediaFields(label), { layout: MEDIA_LAYOUT });
@@ -235,6 +274,7 @@ export default config({
                     },
                     { label: 'Identité' },
                 ),
+                seo: seoFields(PROJECT_SEO),
             },
         }),
     },
@@ -261,6 +301,7 @@ export default config({
                         itemLabel: (props) => props.fields.title.value || 'Projet',
                     },
                 ),
+                seo: seoFields(PAGE_SEO),
             },
         }),
 
@@ -280,6 +321,7 @@ export default config({
                     label: 'Compétences (bas de page)',
                     itemLabel: (props) => props.value,
                 }),
+                seo: seoFields(PAGE_SEO),
             },
         }),
 
@@ -310,6 +352,7 @@ export default config({
                     },
                     { label: 'E-mail prérempli' },
                 ),
+                seo: seoFields(PAGE_SEO),
             },
         }),
     },
