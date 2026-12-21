@@ -10,12 +10,22 @@
  *   data-text-duration   durée d'un morceau, en secondes
  *   data-text-stagger    décalage entre deux morceaux, en secondes
  *   data-text-delay      délai avant le début, en secondes
+ *   data-text-ease       courbe GSAP (expo.out) ou cubic-bezier(x1, y1, x2, y2),
+ *                        sinon celle de l'animation
+ *   data-text-stagger-from  ordre du décalage : start | center | end | edges | random
+ *   data-text-from       effet de départ en plus de l'animation, en JSON
+ *                        (ex. {"rotate": 4, "blur": 6}, voir motion-effects.js)
+ *   data-text-masked     true | false : texte découpé dans des masques ou non
+ *                        (sinon selon l'animation)
+ *   data-text-mask       débord des masques au-delà de chaque morceau, en em :
+ *                        "haut droite bas gauche" (sinon TEXT_MASK)
  *
  * Chaque élément découpé est conservé dans un registre : l'animation de sortie
  * réutilise le même découpage que l'entrée.
  */
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
+import { effectVars, neutralVars, resolveEase } from './motion-effects.js';
 
 gsap.registerPlugin(SplitText);
 
@@ -32,8 +42,8 @@ export const TEXT_SPLIT_EVENT = 'text:split';
  * - mask             : chaque morceau est placé dans un cadre qui le rogne
  * - ease, duration, stagger : valeurs par défaut (surchargées par les attributs)
  *
- * Pour ajouter une animation : une entrée ici, et une option dans le
- * débogueur (text-animation-debugger.js).
+ * Pour ajouter une animation : une entrée ici, elle apparaît aussi dans
+ * l'outil de réglage (debug/animation-debugger.js, `#debug` dans l'adresse).
  */
 const ANIMATIONS = {
     // Le texte monte de derrière un masque : il n'est jamais semi-transparent,
@@ -95,11 +105,47 @@ const ANIMATIONS = {
 
 const DEFAULTS = { ease: 'power2.out', exitEase: 'power2.in', duration: 0.6, stagger: 0.02 };
 
+/**
+ * Débord des masques (em) au-delà de chaque morceau de texte : avec
+ * l'interligne serré des titres, accents et jambages seraient coupés.
+ * Surchargé par `data-text-mask` sur un élément.
+ */
+export const TEXT_MASK = { top: 0.1, right: 0.1, bottom: 0.1, left: 0.1 };
+
+/** Animations et valeurs par défaut, lues à chaque découpage : l'outil de réglage les modifie en direct. */
+export const TEXT_ANIMATIONS = ANIMATIONS;
+export const TEXT_ANIMATION_DEFAULTS = DEFAULTS;
+
+/** Nombre lu dans un attribut (0 compris), sinon `fallback`. */
+const num = (value, fallback) => {
+    const n = parseFloat(value);
+    return Number.isFinite(n) ? n : fallback;
+};
+
+/** Débord des masques d'un élément : { top, right, bottom, left } en em. */
+export function textMaskOf(element) {
+    const values = (element.dataset.textMask || '').split(/[\s,]+/).filter(Boolean).map(Number).filter(Number.isFinite);
+    if (!values.length) return { ...TEXT_MASK };
+    // Comme en CSS : 1, 2, 3 ou 4 valeurs
+    const [top, right = top, bottom = top, left = right] = values;
+    return { top, right, bottom, left };
+}
+
+/** Effet de départ propre à un élément (data-text-from), ou {}. */
+export function textEffectOf(element) {
+    try {
+        const effect = JSON.parse(element.dataset.textFrom || '{}');
+        return effect && typeof effect === 'object' ? effect : {};
+    } catch {
+        return {};
+    }
+}
+
 const SPLIT_TYPES = { char: 'chars', word: 'words', line: 'lines', chars: 'chars', words: 'words', lines: 'lines' };
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** element → { split, targets, preset, stagger, duration, delay, tween, observer, revealed, revealStart } */
+/** element → { split, targets, name, preset, ease, stagger, duration, delay, tween, observer, revealed, revealStart } */
 const registry = new Map();
 
 // Inits en attente (polices, stabilisation du layout), par conteneur. Un nouvel
@@ -153,16 +199,28 @@ function setupElement(element) {
     }
 
     // Mouvement réduit demandé par l'utilisateur : un simple fondu
-    const name = prefersReducedMotion() ? 'fade' : element.dataset.textAnimation;
-    const preset = { ...DEFAULTS, ...(ANIMATIONS[name] || ANIMATIONS.fade) };
+    const asked = prefersReducedMotion() ? 'fade' : element.dataset.textAnimation;
+    const name = ANIMATIONS[asked] ? asked : 'fade';
+    const preset = { ...DEFAULTS, ...ANIMATIONS[name] };
+
+    // Départ : celui de l'animation, plus l'effet propre à l'élément
+    const from = { ...preset.hidden, ...textEffectOf(element) };
+    const masked = element.dataset.textMasked ? element.dataset.textMasked === 'true' : !!preset.mask;
 
     const entry = {
         split: null,
         targets: [],
+        name,
         preset,
-        stagger: parseFloat(element.dataset.textStagger) || preset.stagger,
-        duration: parseFloat(element.dataset.textDuration) || preset.duration,
-        delay: parseFloat(element.dataset.textDelay) || 0,
+        // Objets neufs à chaque appel : GSAP ajoute ses clés aux objets qu'on lui passe
+        hidden: () => effectVars(from),
+        visible: () => ({ ...preset.visible, ...neutralVars(from) }),
+        ease: resolveEase(element.dataset.textEase, resolveEase(preset.ease, DEFAULTS.ease)),
+        stagger: num(element.dataset.textStagger, preset.stagger),
+        staggerFrom: element.dataset.textStaggerFrom || null,
+        duration: num(element.dataset.textDuration, preset.duration),
+        delay: num(element.dataset.textDelay, 0),
+        masked,
         tween: null,
         observer: null,
         revealed: false,
@@ -170,7 +228,7 @@ function setupElement(element) {
 
     entry.split = SplitText.create(element, {
         type: splitType,
-        mask: preset.mask ? splitType : undefined,
+        mask: masked ? splitType : undefined,
         linesClass: 'split-line',
         wordsClass: 'split-word',
         charsClass: 'split-char',
@@ -178,8 +236,9 @@ function setupElement(element) {
         autoSplit: splitType === 'lines',
         onSplit: (self) => {
             entry.targets = self[splitType] || [];
+            applyMasks(element, self.masks);
             // Tant que le texte n'a pas été révélé, il reste dans son état initial
-            if (!entry.revealed) gsap.set(entry.targets, preset.hidden);
+            if (!entry.revealed) gsap.set(entry.targets, entry.hidden());
             // Redécoupé pendant son apparition (police chargée tard, largeur
             // qui change) : les nouveaux morceaux reprennent là où en était
             // l'animation, au lieu d'apparaître d'un coup
@@ -200,6 +259,19 @@ function setupElement(element) {
     // Les cibles sont masquées : l'élément lui-même peut devenir visible
     element.classList.add('split-ready');
     return entry;
+}
+
+/** Décalage GSAP : un nombre, ou { each, from } si l'ordre est choisi. */
+const staggerOf = (entry) => (entry.staggerFrom ? { each: entry.stagger, from: entry.staggerFrom } : entry.stagger);
+
+/** Zone de rognage des masques : débord de TEXT_MASK, ou de data-text-mask. */
+function applyMasks(element, masks) {
+    if (!masks?.length) return;
+    const { top, right, bottom, left } = textMaskOf(element);
+    const inset = `inset(${-top}em ${-right}em ${-bottom}em ${-left}em)`;
+    masks.forEach((mask) => {
+        mask.style.clipPath = inset;
+    });
 }
 
 /**
@@ -290,11 +362,11 @@ function reveal(entry, delay = 0) {
     // Début de l'apparition, sur l'horloge de GSAP (voir resumeReveal)
     entry.revealStart = gsap.ticker.time + delay;
     entry.tween = gsap.to(entry.targets, {
-        ...entry.preset.visible,
+        ...entry.visible(),
         duration: entry.duration,
-        stagger: entry.stagger,
+        stagger: staggerOf(entry),
         delay,
-        ease: entry.preset.ease,
+        ease: entry.ease,
         overwrite: true,
     });
 }
@@ -309,13 +381,13 @@ function resumeReveal(entry) {
         return;
     }
     entry.tween?.kill();
-    gsap.set(entry.targets, entry.preset.hidden);
+    gsap.set(entry.targets, entry.hidden());
     entry.tween = gsap.to(entry.targets, {
-        ...entry.preset.visible,
+        ...entry.visible(),
         duration: entry.duration,
-        stagger: entry.stagger,
+        stagger: staggerOf(entry),
         delay: Math.max(0, -elapsed),
-        ease: entry.preset.ease,
+        ease: entry.ease,
         overwrite: true,
     });
     if (elapsed > 0) entry.tween.totalTime(elapsed);
@@ -335,4 +407,72 @@ function observe(element, entry) {
         }
     );
     entry.observer.observe(element);
+}
+
+/* ==========================================
+   Outil de réglage (debug/animation-debugger.js)
+   ========================================== */
+
+/**
+ * État d'un texte animé.
+ * - pending : pas encore découpé (init en attente, ou hors du registre)
+ * - waiting : découpé, attend d'entrer dans l'écran
+ * - playing / paused : apparition en cours, ou figée par l'outil
+ * - done    : apparu
+ */
+export function getTextAnimationState(element) {
+    const entry = registry.get(element);
+    if (!entry) return { state: 'pending', progress: 0 };
+    const tween = entry.tween;
+    if (entry.observer) return { state: 'waiting', progress: 0, entry };
+    if (tween && tween.paused()) return { state: 'paused', progress: tween.progress(), entry };
+    if (tween && tween.isActive()) return { state: 'playing', progress: tween.progress(), entry };
+    if (tween && tween.progress() === 0 && entry.revealed) return { state: 'playing', progress: 0, entry }; // délai en cours
+    return { state: entry.revealed ? 'done' : 'waiting', progress: entry.revealed ? 1 : 0, entry };
+}
+
+/**
+ * Rejoue un texte depuis le début, avec ses attributs actuels (data-text-*)
+ * et les animations telles qu'elles sont maintenant (`TEXT_ANIMATIONS`).
+ * L'apparition part tout de suite, quel que soit son déclencheur.
+ * @returns {boolean} false si le découpage a échoué
+ */
+export function replayTextAnimation(element, { delay = 0 } = {}) {
+    const old = registry.get(element);
+    if (old) {
+        dispose(old);
+        old.split?.revert();
+        registry.delete(element);
+    }
+    const entry = setupElement(element);
+    if (!entry) return false;
+    reveal(entry, delay);
+    return true;
+}
+
+/** Fige l'apparition d'un texte à `progress` (0 → 1). */
+export function seekTextAnimation(element, progress) {
+    let entry = registry.get(element);
+    if (!entry?.tween) {
+        if (!replayTextAnimation(element)) return;
+        entry = registry.get(element);
+    }
+    entry.observer?.disconnect();
+    entry.observer = null;
+    entry.revealStart = undefined; // un redécoupage ne doit pas la relancer
+    entry.tween.pause();
+    entry.tween.progress(progress);
+}
+
+/** Reprend une apparition figée par `seekTextAnimation`. */
+export function resumeTextAnimation(element) {
+    const tween = registry.get(element)?.tween;
+    if (!tween) return;
+    if (tween.progress() >= 1) tween.restart();
+    else tween.resume();
+}
+
+/** Réapplique le débord des masques d'un texte (TEXT_MASK ou data-text-mask modifié). */
+export function refreshTextMasks(element) {
+    applyMasks(element, registry.get(element)?.split?.masks);
 }

@@ -18,7 +18,7 @@ import gsap from 'gsap';
  * clavier, et réapparaît quand elle a le focus.
  */
 
-const MAIL = {
+export const MAIL = {
     follow: 0.6, // s : lissage du suivi du curseur
     show: 0.7, // s : ouverture
     hide: 0.45, // s : fermeture

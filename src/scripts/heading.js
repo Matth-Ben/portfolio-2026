@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
+import { effectVars, neutralVars, resolveEase } from './motion-effects.js';
 
 gsap.registerPlugin(SplitText);
 
@@ -26,6 +27,9 @@ export const HEADING = {
     out: { duration: 0.7, stagger: { each: 0.12, from: 'end' }, ease: 'power2.inOut' },
     // Arrivée (intro, retour d'un projet) : elles remontent, fin très douce
     in: { duration: 1.3, stagger: 0.12, ease: 'expo.out' },
+    // Effet de départ des lignes, en plus du glissement (motion-effects.js) :
+    // vide par défaut, réglable avec l'outil `#debug`
+    effect: {},
 };
 
 /**
@@ -39,24 +43,48 @@ export const HEADING = {
  * ligne du dessus, et une ligne qui entre par le haut (ou sort par le haut)
  * apparaîtrait un instant par-dessus elle.
  */
-export const LINE_MASK = { top: 0, bottom: 0.25, side: 0.2 };
-const TRAVEL_MARGIN = 0.1; // em : la ligne sort franchement du masque
+export const LINE_MASK = {
+    top: 0,
+    bottom: 0.25,
+    side: 0.2,
+    travel: 0.1, // em : la ligne sort franchement du masque
+};
 
 /** Découpe un titre en lignes, chacune dans un masque agrandi (LINE_MASK). */
 export function splitMaskedLines(el, linesClass) {
     const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass });
-    const { top, bottom, side } = LINE_MASK;
-    split.masks.forEach((mask) => {
-        mask.style.overflow = 'visible';
-        mask.style.clipPath = `inset(-${top}em -${side}em -${bottom}em -${side}em)`;
-    });
+    applyLineMasks(split.masks);
     return split;
+}
+
+/** Zone de rognage des masques de lignes (LINE_MASK). */
+export function applyLineMasks(masks) {
+    const { top, bottom, side } = LINE_MASK;
+    masks?.forEach((mask) => {
+        mask.style.overflow = 'visible';
+        mask.style.clipPath = `inset(${-top}em ${-side}em ${-bottom}em ${-side}em)`;
+    });
 }
 
 /** Course d'une ligne pour sortir entièrement de son masque agrandi. */
 export function lineTravel(line) {
-    return line.offsetHeight + (LINE_MASK.top + LINE_MASK.bottom + TRAVEL_MARGIN) * parseFloat(getComputedStyle(line).fontSize);
+    return line.offsetHeight + (LINE_MASK.top + LINE_MASK.bottom + LINE_MASK.travel) * parseFloat(getComputedStyle(line).fontSize);
 }
+
+/** Départ d'une ligne : décalée de `y` (px), plus l'effet de HEADING (son y s'ajoute). */
+function fromVars(effect, y) {
+    const { y: dy = 0, ...rest } = effect || {};
+    return { ...effectVars(rest), y: (i, line) => y(line) + dy };
+}
+
+/** Arrivée : à sa place, l'effet neutralisé. */
+function toVars(effect) {
+    const { y, ...rest } = effect || {};
+    return { ...neutralVars(rest), y: 0 };
+}
+
+/** Réglages d'un mouvement (in, out, swap) avec sa courbe résolue. */
+const motion = (vars) => ({ ...vars, ease: resolveEase(vars.ease, 'power2.inOut') });
 
 const state = new WeakMap(); // élément → { split, tween }
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -108,7 +136,7 @@ export function headingHide(el) {
     }
     gsap.set(el, { opacity: 1 });
     const targets = split(el);
-    gsap.set(targets, { y: (i, line) => below(line) });
+    gsap.set(targets, fromVars(HEADING.effect, below));
 }
 
 /** Les lignes remontent dans leurs masques. @returns {gsap.core.Tween|null} */
@@ -119,10 +147,10 @@ export function headingIn(el, { delay = 0, ...vars } = {}) {
     let targets = lines(el);
     if (!targets) {
         targets = split(el);
-        gsap.set(targets, { y: (i, line) => below(line) });
+        gsap.set(targets, fromVars(HEADING.effect, below));
     }
     gsap.set(el, { opacity: 1 });
-    current.tween = gsap.to(targets, { y: 0, ...HEADING.in, ...vars, delay, onComplete: () => revert(el) });
+    current.tween = gsap.to(targets, { ...toVars(HEADING.effect), ...motion(HEADING.in), ...vars, delay, onComplete: () => revert(el) });
     return current.tween;
 }
 
@@ -136,7 +164,7 @@ export function headingOut(el, vars = {}) {
     // home rétrécit en bande pendant la sortie ; une ligne qui passerait sur
     // plusieurs rangs grandirait avec son masque et en ressortirait en partie
     gsap.set(targets, { whiteSpace: 'nowrap' });
-    current.tween = gsap.to(targets, { y: (i, line) => below(line), ...HEADING.out, ...vars });
+    current.tween = gsap.to(targets, { ...fromVars(HEADING.effect, below), ...motion(HEADING.out), ...vars });
     return current.tween;
 }
 
@@ -155,16 +183,16 @@ export function headingSwap(el, html, { animate = true } = {}) {
     const outgoing = lines(el) || split(el);
     return new Promise((resolve) => {
         current.tween = gsap.to(outgoing, {
-            y: (i, line) => above(line),
-            ...HEADING.swap,
+            ...fromVars(HEADING.effect, above),
+            ...motion(HEADING.swap),
             onComplete: () => {
                 revert(el);
                 el.innerHTML = html;
                 const incoming = split(el);
-                gsap.set(incoming, { y: (i, line) => below(line) });
+                gsap.set(incoming, fromVars(HEADING.effect, below));
                 entry(el).tween = gsap.to(incoming, {
-                    y: 0,
-                    ...HEADING.swap,
+                    ...toVars(HEADING.effect),
+                    ...motion(HEADING.swap),
                     onComplete: () => {
                         revert(el);
                         resolve();
