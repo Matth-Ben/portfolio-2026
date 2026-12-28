@@ -17,114 +17,61 @@
   ],
   "image": "/images/theatre-chaillot/hero.jpg",
   "imageAlt": "Silhouette of a dancer in motion, hair flying, in front of the Eiffel Tower in shades of violet (photo ldscarla)",
-  "intro": "Housed in the Palais de Chaillot, facing the Eiffel Tower, France’s national dance theatre programmes performances, new works, talks and tours throughout the season.",
+  "cover": {
+    "background": {
+      "src": "/images/theatre-chaillot/case-background.jpg",
+      "alt": ""
+    },
+    "mockup": {
+      "src": "/images/theatre-chaillot/case-mockup.jpg",
+      "alt": "Chaillot website: home page on desktop"
+    }
+  },
+  "introLead": "Housed in the Palais de Chaillot, facing the Eiffel Tower, France’s national dance theatre",
+  "intro": "programmes performances, new works, talks and tours throughout the season.",
+  "techno": [
+    "Drupal",
+    "Lenis"
+  ],
   "blocks": [
     {
-      "discriminant": "chapter",
+      "discriminant": "duo",
       "value": {
-        "title": "Context",
-        "text": [
-          "An institution with many missions (new work, artist residencies, patronage, archives) and a programme that has to be sortable by date, venue, audience or accessibility."
-        ]
-      }
-    },
-    {
-      "discriminant": "browser",
-      "value": {
-        "src": "/images/theatre-chaillot/cover.jpg",
-        "alt": "Chaillot: home page, video hero with the violet “chaillot danse” logotype",
-        "playback": "auto"
-      }
-    },
-    {
-      "discriminant": "chapter",
-      "value": {
-        "title": "Approach",
-        "text": [
-          "Black, white and electric violet, a giant logotype over full-screen video and oversized headlines: every show is presented like a poster. A mega menu organises the many sections without weighing down navigation."
-        ]
-      }
-    },
-    {
-      "discriminant": "mobiles",
-      "value": {
-        "screens": [
-          {
-            "src": "/images/theatre-chaillot/mobile-01.jpg",
-            "alt": "Chaillot on mobile, screen 1",
-            "playback": "auto"
-          },
-          {
-            "src": "/images/theatre-chaillot/mobile-02.jpg",
-            "alt": "Chaillot on mobile, screen 2",
-            "playback": "auto"
-          }
-        ],
-        "photo": {
-          "src": "/images/theatre-chaillot/photo-01.jpg",
-          "alt": "Dancers on a dark stage: a duo mid-lift and a dancer in a costume of threads, blurred in the foreground (photo Rahi Rezvani)",
-          "playback": "auto"
-        }
-      }
-    },
-    {
-      "discriminant": "chapter",
-      "value": {
-        "title": "Outcome",
-        "text": [
-          "A website worthy of a national stage, expressive in form and precise in use, from discovering a show to booking a seat."
-        ]
-      }
-    },
-    {
-      "discriminant": "split",
-      "value": {
-        "screen": {
-          "src": "/images/theatre-chaillot/02.jpg",
-          "alt": "Programme page for the 26→27 season, with filters",
-          "playback": "auto"
+        "layout": "staggered",
+        "left": {
+          "src": "/images/theatre-chaillot/case-a.jpg",
+          "alt": "Chaillot website: detail of a desktop page"
         },
-        "photo": {
-          "src": "/images/theatre-chaillot/photo-02.jpg",
-          "alt": "Breakdance battle seen from above: a dancer at the centre of a circle of spectators in the half-light (Chill City / Breakleague)",
-          "playback": "auto"
+        "right": {
+          "src": "/images/theatre-chaillot/case-b.jpg",
+          "alt": "Chaillot website: home page on mobile"
         }
       }
     },
     {
-      "discriminant": "quote",
+      "discriminant": "wide",
       "value": {
-        "text": "Dance, at full scale."
+        "src": "/images/theatre-chaillot/case-c.jpg",
+        "alt": "Chaillot website: another section on desktop"
+      }
+    },
+    {
+      "discriminant": "duo",
+      "value": {
+        "layout": "equal",
+        "left": {
+          "src": "/images/theatre-chaillot/case-d.jpg",
+          "alt": "Chaillot website: two mobile screens side by side"
+        },
+        "right": {
+          "src": "/images/theatre-chaillot/case-e.jpg",
+          "alt": "Chaillot website: close-up of a mobile screen"
+        }
       }
     }
   ],
   "theme": {
     "background": "#6e46ff",
     "foreground": "#ffffff"
-  },
-  "identity": {
-    "colors": [
-      {
-        "name": "Background",
-        "hex": "#ffffff",
-        "on": "#111111"
-      },
-      {
-        "name": "Text",
-        "hex": "#000000",
-        "on": "#ffffff"
-      },
-      {
-        "name": "Accent",
-        "hex": "#6e46ff",
-        "on": "#ffffff"
-      }
-    ],
-    "fonts": [
-      {
-        "role": "Headings",
-        "name": "Supreme"
-      }
-    ]
   }
 }

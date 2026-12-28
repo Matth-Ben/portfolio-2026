@@ -46,6 +46,13 @@ const media = (label: string, { optional = false } = {}) =>
         { label, layout: MEDIA_LAYOUT },
     );
 
+/**
+ * Visuel des fiches projet : image, ou vidéo toujours en boucle et sans son
+ * (pas de choix de lecture).
+ */
+const visualFields = ({ optional = false } = {}) => ({ src: mediaField('Image ou vidéo (en boucle, sans son)', { optional }), alt: alt() });
+const visual = (label: string, { optional = false } = {}) => fields.object(visualFields({ optional }), { label, layout: [12, 12] });
+
 /** Champs d'un média, à plat (pour les blocs qui n'ont qu'un média). */
 const mediaFields = (label = 'Image ou vidéo') => ({ src: mediaField(label), alt: alt(), playback: playback() });
 
@@ -102,6 +109,27 @@ const shorten = (text: string, length = 50) => (text.length > length ? `${text.s
  */
 const blocks = fields.blocks(
     {
+        duo: {
+            label: 'Deux visuels côte à côte',
+            itemLabel: (props) => `Deux visuels — ${mediaLabel(props.fields.left.fields.src.value)} + ${mediaLabel(props.fields.right.fields.src.value)}`,
+            schema: fields.object({
+                layout: fields.select({
+                    label: 'Disposition',
+                    options: [
+                        { label: 'Décalés : petit à gauche, grand à droite', value: 'staggered' },
+                        { label: 'Même taille', value: 'equal' },
+                    ],
+                    defaultValue: 'staggered',
+                }),
+                left: visual('À gauche', { optional: true }),
+                right: visual('À droite', { optional: true }),
+            }),
+        },
+        wide: {
+            label: 'Grand visuel, calé à gauche (3/4 de la largeur)',
+            itemLabel: (props) => `Grand visuel — ${mediaLabel(props.fields.src.value)}`,
+            schema: fields.object(visualFields(), { layout: [12, 12] }),
+        },
         chapter: {
             label: 'Chapitre (titre + texte)',
             itemLabel: (props) => `Chapitre — ${props.fields.title.value || 'sans titre'}`,
@@ -191,7 +219,7 @@ const blocks = fields.blocks(
     },
     {
         label: 'Contenu de la page',
-        description: 'Ajoute, déplace ou supprime des blocs : la page les affiche dans cet ordre, entre l’introduction et l’identité.',
+        description: 'Ajoute, déplace ou supprime des blocs : la page les affiche dans cet ordre, entre l’introduction et la techno.',
     },
 );
 
@@ -237,9 +265,24 @@ export default config({
                     label: 'Services',
                     itemLabel: (props) => props.value,
                 }),
-                image: image('Image principale'),
+                image: mediaField('Image principale', {
+                    video: false,
+                    description: 'Image de partage (réseaux sociaux) ; sert aussi de visuel principal si le fond ci-dessous est vide.',
+                }),
                 imageAlt: fields.text({ label: 'Description de l’image principale (texte alternatif)' }),
-                intro: fields.text({ label: 'Introduction', multiline: true }),
+                cover: fields.object(
+                    {
+                        background: visual('Fond', { optional: true }),
+                        mockup: visual('Capture du site, posée au centre (format 16:10)', { optional: true }),
+                    },
+                    { label: 'Visuel principal de la fiche' },
+                ),
+                introLead: fields.text({ label: 'Introduction : début (en gris)', multiline: true }),
+                intro: fields.text({ label: 'Introduction : suite (en noir)', multiline: true }),
+                techno: fields.array(fields.text({ label: 'Technologie' }), {
+                    label: 'Techno',
+                    itemLabel: (props) => props.value,
+                }),
                 blocks,
                 theme: fields.object(
                     {
@@ -247,32 +290,6 @@ export default config({
                         foreground: colorField('Texte sur l’accent'),
                     },
                     { label: 'Couleurs de la page', layout: [6, 6] },
-                ),
-                identity: fields.object(
-                    {
-                        colors: fields.array(
-                            fields.object(
-                                {
-                                    name: fields.text({ label: 'Nom' }),
-                                    hex: colorField('Couleur'),
-                                    on: colorField('Texte dessus'),
-                                },
-                                { layout: [4, 4, 4] },
-                            ),
-                            { label: 'Couleurs', itemLabel: (props) => `${props.fields.name.value} ${props.fields.hex.value}` },
-                        ),
-                        fonts: fields.array(
-                            fields.object(
-                                {
-                                    role: fields.text({ label: 'Usage', description: 'Ex. : Headings' }),
-                                    name: fields.text({ label: 'Typographie' }),
-                                },
-                                { layout: [5, 7] },
-                            ),
-                            { label: 'Typographies', itemLabel: (props) => props.fields.name.value || 'Typographie' },
-                        ),
-                    },
-                    { label: 'Identité' },
                 ),
                 seo: seoFields(PROJECT_SEO),
             },

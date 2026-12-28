@@ -17,118 +17,60 @@
   ],
   "image": "/images/riviere-drome/hero.jpg",
   "imageAlt": "Top-down aerial view of the turquoise river winding between gravel bars and golden vegetation (home page)",
-  "intro": "Two public bodies look after the Drôme river and its water resources. They share one website to explain their missions and inform residents, elected officials and partners.",
+  "cover": {
+    "background": {
+      "src": "/images/riviere-drome/case-background.jpg",
+      "alt": ""
+    },
+    "mockup": {
+      "src": "/images/riviere-drome/case-mockup.jpg",
+      "alt": "Rivière Drôme home page: the river between wooded banks, with the mountains behind"
+    }
+  },
+  "introLead": "Two public bodies look after the Drôme river and its water resources.",
+  "intro": "They share one website to explain their missions and inform residents, elected officials and partners.",
+  "techno": [
+    "WordPress"
+  ],
   "blocks": [
     {
-      "discriminant": "chapter",
+      "discriminant": "duo",
       "value": {
-        "title": "Context",
-        "text": [
-          "Flooding, climate change, water sharing: technical subjects, two separate organisations and very different audiences to guide."
-        ]
-      }
-    },
-    {
-      "discriminant": "browser",
-      "value": {
-        "src": "/images/riviere-drome/cover.jpg",
-        "alt": "Rivière Drôme: Home: hero “Gérer et préserver l'eau et la rivière Drôme” (Managing and protecting water and the Drôme river)",
-        "playback": "auto"
-      }
-    },
-    {
-      "discriminant": "chapter",
-      "value": {
-        "title": "Approach",
-        "text": [
-          "Each organisation has its own colour code within a natural palette of blues, yellows and turquoises. Profile-based paths (resident, riverside owner, elected official, teacher) lead everyone to the right content, and an illustrated map presents the river basin."
-        ]
-      }
-    },
-    {
-      "discriminant": "mobiles",
-      "value": {
-        "screens": [
-          {
-            "src": "/images/riviere-drome/mobile-01.jpg",
-            "alt": "Rivière Drôme on mobile, screen 1",
-            "playback": "auto"
-          },
-          {
-            "src": "/images/riviere-drome/mobile-02.jpg",
-            "alt": "Rivière Drôme on mobile, screen 2",
-            "playback": "auto"
-          }
-        ],
-        "photo": {
-          "src": "/images/riviere-drome/photo-01.jpg",
-          "alt": "Drone view of the Drôme valley at its confluence with the Roanne: pebble riverbed, fields, villages and mountains under a cloudy sky (photo Cyril Crespeau)",
-          "playback": "auto"
-        }
-      }
-    },
-    {
-      "discriminant": "chapter",
-      "value": {
-        "title": "Outcome",
-        "text": [
-          "A gentle, accessible site that makes complex material understandable, with a resource centre for those who want to dig deeper."
-        ]
-      }
-    },
-    {
-      "discriminant": "split",
-      "value": {
-        "screen": {
-          "src": "/images/riviere-drome/02.jpg",
-          "alt": "River basin page: title, introduction and table of contents",
-          "playback": "auto"
+        "layout": "staggered",
+        "left": {
+          "src": "/images/riviere-drome/case-a.jpg",
+          "alt": "Card introducing the Syndicat mixte de la rivière Drôme on a light blue background"
         },
-        "photo": {
-          "src": "/images/riviere-drome/photo-02.jpg",
-          "alt": "Meanders of the Drôme in autumn, white pebble bars and yellow trees in front of the mountains (River basin page)",
-          "playback": "auto"
+        "right": {
+          "src": "/images/riviere-drome/case-b.jpg",
+          "alt": "Mobile card “La rivière Drôme : un joyau sauvage et singulier” with a turquoise brushstroke"
         }
       }
     },
     {
-      "discriminant": "quote",
+      "discriminant": "wide",
       "value": {
-        "text": "Managing and protecting water, together."
+        "src": "/images/riviere-drome/case-c.jpg",
+        "alt": "SAGE Drôme section: yellow and pale blue brushstrokes on dark green"
+      }
+    },
+    {
+      "discriminant": "duo",
+      "value": {
+        "layout": "equal",
+        "left": {
+          "src": "/images/riviere-drome/case-d.jpg",
+          "alt": "Open mobile menu over a historical illustration of the crossing of the river"
+        },
+        "right": {
+          "src": "/images/riviere-drome/case-e.jpg",
+          "alt": "“Enjeux, usages et stratégie du territoire” page with its table of contents"
+        }
       }
     }
   ],
   "theme": {
     "background": "#264c4c",
     "foreground": "#ffffff"
-  },
-  "identity": {
-    "colors": [
-      {
-        "name": "Background",
-        "hex": "#fffaf0",
-        "on": "#111111"
-      },
-      {
-        "name": "Text",
-        "hex": "#3e4140",
-        "on": "#ffffff"
-      },
-      {
-        "name": "Accent",
-        "hex": "#264c4c",
-        "on": "#ffffff"
-      }
-    ],
-    "fonts": [
-      {
-        "role": "Headings",
-        "name": "Marund"
-      },
-      {
-        "role": "Body",
-        "name": "Inter"
-      }
-    ]
   }
 }

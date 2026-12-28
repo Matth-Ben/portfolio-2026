@@ -71,7 +71,17 @@ export function initProjectScroll(container = document) {
     if (!mainProject || !inner) return;
 
     const setMainY = gsap.quickSetter(mainProject, 'y', 'px');
-    const setInnerY = gsap.quickSetter(inner, 'y', 'px');
+    const moveInner = gsap.quickSetter(inner, 'y', 'px');
+    const frame = container.querySelector('.case-frame');
+    let frameMax = 0; // marge du visuel principal
+    let bodyHeight = 0; // hauteur du fond beige
+
+    // Bord beige en haut du panneau : apparaît dès qu'on défile, et se retire
+    // avec la fin du fond beige (il ne déborde pas sur l'espace transparent)
+    const setInnerY = (y) => {
+        moveInner(y);
+        frame?.style.setProperty('--frame-h', `${Math.max(0, Math.min(frameMax, -y, bodyHeight + y)).toFixed(2)}px`);
+    };
 
     const nextBlock = container.querySelector('.case-next');
     const nextBg = container.querySelector('.project-bg-next');
@@ -107,6 +117,8 @@ export function initProjectScroll(container = document) {
     const measure = () => {
         phase1 = getProjectOffset(container);
         const panelHeight = panel?.offsetHeight || window.innerHeight * 0.5;
+        frameMax = container.querySelector('.case-cover')?.offsetLeft ?? 0;
+        bodyHeight = container.querySelector('.case-body')?.offsetHeight ?? 0;
         // Une fois le panneau en haut, sa hauteur est la zone visible du contenu
         phase2 = Math.max(0, inner.offsetHeight - panelHeight);
         limit = phase2;

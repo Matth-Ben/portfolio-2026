@@ -20,6 +20,7 @@ import { destroyHomeSlider } from './home-slider.js';
 import { stopProjectScroll } from './project.js';
 import { destroyProjectBackground } from './project-background.js';
 import { destroyCaseReveal } from './case-reveal.js';
+import { destroyCoverParallax } from './cover-parallax.js';
 import { destroySidebarPage } from './sidebar-page.js';
 import { destroyAboutPhoto } from './about-photo.js';
 import { destroyContactMail } from './contact-mail.js';
@@ -76,6 +77,7 @@ export function initBarba() {
         // Fond WebGL d'une page projet ou de la bande d'À propos / Contact (sans effet ailleurs)
         destroyProjectBackground(current.container);
         destroyCaseReveal(current.container);
+        destroyCoverParallax(current.container);
         // Bande d'À propos / Contact (survol), photo d'À propos, adresse de Contact
         destroySidebarPage(current.container);
         destroyAboutPhoto(current.container);

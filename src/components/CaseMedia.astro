@@ -3,18 +3,20 @@
  * Un média d'étude de cas : image, ou vidéo si le chemin finit par .mp4/.webm.
  *
  * Vidéo, selon `playback` :
- *   auto   sans son, en boucle, sans contrôles ; lue seulement quand elle est
- *          à l'écran (scripts/videos.js). Avec « réduire les animations »
- *          activé dans le système, elle ne démarre pas seule et affiche ses
- *          contrôles.
+ *   auto   (par défaut) sans son, en boucle, sans contrôles ; lue seulement
+ *          quand elle est à l'écran (scripts/videos.js). Avec « réduire les
+ *          animations » activé dans le système, elle ne démarre pas seule et
+ *          affiche ses contrôles.
  *   click  contrôles du navigateur, lecture au clic, avec le son.
  */
 interface Props {
     media: { src?: string; alt?: string; playback?: string };
     class?: string;
+    /** Image chargée tout de suite (haut de page) au lieu d'attendre le scroll */
+    eager?: boolean;
 }
 
-const { media = {}, class: className } = Astro.props;
+const { media = {}, class: className, eager = false } = Astro.props;
 const { src = '', alt = '', playback = 'auto' } = media;
 const isVideo = /\.(mp4|webm)$/i.test(src);
 const type = src.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4';
@@ -27,10 +29,10 @@ const type = src.toLowerCase().endsWith('.webm') ? 'video/webm' : 'video/mp4';
             <source src={`${src}#t=0.1`} type={type} />
         </video>
     ) : (
-        <video class={className} muted loop playsinline preload="metadata" data-autoplay aria-label={alt || undefined}>
+        <video class={className} muted loop playsinline preload={eager ? 'auto' : 'metadata'} data-autoplay aria-label={alt || undefined}>
             <source src={src} type={type} />
         </video>
     )
 ) : (
-    <img src={src} alt={alt} loading="lazy" class={className} />
+    <img src={src} alt={alt} loading={eager ? undefined : 'lazy'} class={className} />
 )}

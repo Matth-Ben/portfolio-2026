@@ -243,7 +243,11 @@ export const PAGE_SECTIONS = [
         fields: [
             sub('Image principale'),
             time('caseReveal', 'cover', 'Départ', 2, { title: 'Après le début du titre' }),
-            num('caseReveal', 'coverDim', 'Voile', { min: 0, max: 0.6, step: 0.01 }),
+            sub('Capture posée sur l’image principale'),
+            time('caseReveal', 'mockup.delay', 'Délai', 3),
+            time('caseReveal', 'mockup.duration', 'Montée', 4),
+            time('caseReveal', 'mockup.fade', 'Fondu', 3),
+            num('caseReveal', 'mockup.y', 'Départ', { min: 0, max: 0.6, step: 0.01, unit: '× cadre' }),
             sub('Images des blocs'),
             num('caseReveal', 'enter', 'Seuil', { min: 0.5, max: 1.5, step: 0.01, unit: '× écran', title: 'Une image apparaît quand son haut arrive à cette hauteur (1 = bas de l’écran)' }),
             sub('Trame WebGL'),

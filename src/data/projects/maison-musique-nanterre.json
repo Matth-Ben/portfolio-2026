@@ -17,114 +17,61 @@
   ],
   "image": "/images/maison-musique-nanterre/hero.jpg",
   "imageAlt": "Hip-hop dance troupe lined up facing the audience on a black stage (Bach Nord show, Looking back page, photo Duy Laurent Tran)",
-  "intro": "The Maison de la musique is the City of Nanterre’s venue dedicated to music, also open to dance, theatre and comedy, with a strong commitment to welcoming every audience.",
+  "cover": {
+    "background": {
+      "src": "/images/maison-musique-nanterre/case-background.jpg",
+      "alt": ""
+    },
+    "mockup": {
+      "src": "/images/maison-musique-nanterre/case-mockup.jpg",
+      "alt": "Maison de la musique de Nanterre website: home page on desktop"
+    }
+  },
+  "introLead": "The Maison de la musique is the City of Nanterre’s venue dedicated to music, also open to dance, theatre and comedy,",
+  "intro": "with a strong commitment to welcoming every audience.",
+  "techno": [
+    "WordPress",
+    "Lenis"
+  ],
   "blocks": [
     {
-      "discriminant": "chapter",
+      "discriminant": "duo",
       "value": {
-        "title": "Context",
-        "text": [
-          "A rich season, themed highlights and an external ticketing system: the site had to showcase every show while making the programme easy to explore."
-        ]
-      }
-    },
-    {
-      "discriminant": "browser",
-      "value": {
-        "src": "/images/maison-musique-nanterre/cover.jpg",
-        "alt": "Maison de la musique de Nanterre: Home: logotype and magenta and green geometric shapes of the 2026–2027 season",
-        "playback": "auto"
-      }
-    },
-    {
-      "discriminant": "chapter",
-      "value": {
-        "title": "Approach",
-        "text": [
-          "The season’s identity asserts itself through magenta and green geometric shapes and very bold type. A full-screen carousel puts the current shows in the spotlight, the season can be filtered as a grid, and the highlights get their own pages."
-        ]
-      }
-    },
-    {
-      "discriminant": "mobiles",
-      "value": {
-        "screens": [
-          {
-            "src": "/images/maison-musique-nanterre/mobile-01.jpg",
-            "alt": "Maison de la musique de Nanterre on mobile, screen 1",
-            "playback": "auto"
-          },
-          {
-            "src": "/images/maison-musique-nanterre/mobile-02.jpg",
-            "alt": "Maison de la musique de Nanterre on mobile, screen 2",
-            "playback": "auto"
-          }
-        ],
-        "photo": {
-          "src": "/images/maison-musique-nanterre/photo-01.jpg",
-          "alt": "Two performers and a double bass on a dark stage beneath a ceiling of spotlights (Gorde – Intimacy show, photo Antoine Jaussaud)",
-          "playback": "auto"
-        }
-      }
-    },
-    {
-      "discriminant": "chapter",
-      "value": {
-        "title": "Outcome",
-        "text": [
-          "A graphic, readable site that brings the season’s identity to life and puts accessibility front and centre."
-        ]
-      }
-    },
-    {
-      "discriminant": "split",
-      "value": {
-        "screen": {
-          "src": "/images/maison-musique-nanterre/02.jpg",
-          "alt": "Season 26–27 page: grid of shows with Filter button",
-          "playback": "auto"
+        "layout": "staggered",
+        "left": {
+          "src": "/images/maison-musique-nanterre/case-a.jpg",
+          "alt": "Maison de la musique de Nanterre website: detail of a desktop page"
         },
-        "photo": {
-          "src": "/images/maison-musique-nanterre/photo-02.jpg",
-          "alt": "Portrait of musicians: double bassist in the foreground and a musician with a gong on a grey background (Gorde & Katharina Florentin, photo Michael Breyer)",
-          "playback": "auto"
+        "right": {
+          "src": "/images/maison-musique-nanterre/case-b.jpg",
+          "alt": "Maison de la musique de Nanterre website: home page on mobile"
         }
       }
     },
     {
-      "discriminant": "quote",
+      "discriminant": "wide",
       "value": {
-        "text": "Art and creation, for every audience."
+        "src": "/images/maison-musique-nanterre/case-c.jpg",
+        "alt": "Maison de la musique de Nanterre website: another section on desktop"
+      }
+    },
+    {
+      "discriminant": "duo",
+      "value": {
+        "layout": "equal",
+        "left": {
+          "src": "/images/maison-musique-nanterre/case-d.jpg",
+          "alt": "Maison de la musique de Nanterre website: two mobile screens side by side"
+        },
+        "right": {
+          "src": "/images/maison-musique-nanterre/case-e.jpg",
+          "alt": "Maison de la musique de Nanterre website: close-up of a mobile screen"
+        }
       }
     }
   ],
   "theme": {
     "background": "#ff10b5",
     "foreground": "#ffffff"
-  },
-  "identity": {
-    "colors": [
-      {
-        "name": "Background",
-        "hex": "#ffffff",
-        "on": "#111111"
-      },
-      {
-        "name": "Text",
-        "hex": "#000000",
-        "on": "#ffffff"
-      },
-      {
-        "name": "Accent",
-        "hex": "#ff10b5",
-        "on": "#ffffff"
-      }
-    ],
-    "fonts": [
-      {
-        "role": "Headings",
-        "name": "BVH Eddi Grotesk"
-      }
-    ]
   }
 }
