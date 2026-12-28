@@ -4,6 +4,8 @@
  * (`blocks` dans src/data/projects/<slug>.json, éditable dans Keystatic).
  *
  * Chaque bloc a la forme { discriminant: type, value: contenu } :
+ *   duo      deux visuels côte à côte, décalés (petit + grand) ou égaux
+ *   wide     grand visuel calé à gauche (3/4 de la largeur)
  *   chapter  chapitre numéroté : titre + paragraphes
  *   lead     grand paragraphe, comme l'introduction
  *   quote    phrase-clé en très grand
@@ -68,6 +70,25 @@ let chapterNumber = 0;
 ---
 
 {blocks.map(({ discriminant, value = {} }) => {
+    if (discriminant === 'duo') {
+        const { layout = 'staggered' } = value;
+        const sides = [value.left, value.right];
+        if (!sides.some(hasImage)) return null;
+        return (
+            <div class={`case-shots case-shots--${layout}`}>
+                {sides.map((side) => (hasImage(side) ? <figure class="case-shot"><CaseMedia media={side} /></figure> : <div />))}
+            </div>
+        );
+    }
+
+    if (discriminant === 'wide' && hasImage(value)) {
+        return (
+            <div class="case-shots case-shots--wide">
+                <figure class="case-shot"><CaseMedia media={value} /></figure>
+            </div>
+        );
+    }
+
     if (discriminant === 'chapter') {
         chapterNumber += 1;
         const paragraphs = (value.text || []).filter(Boolean);

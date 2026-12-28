@@ -86,7 +86,7 @@ export function projectTitle(project) {
 
 /** Description d'une étude de cas : accroche puis introduction, ≈ 155 caractères. */
 export function projectDescription(project) {
-    const text = [project.tagline, project.intro].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+    const text = [project.tagline, project.introLead, project.intro].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
     if (text.length <= 158) return text;
     const cut = text.slice(0, 155);
     return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:.—-]+$/, '')}…`;

@@ -41,7 +41,6 @@ uniform float uTime;
 uniform float uAlpha;
 uniform vec4 uRect;
 uniform float uDpr;
-uniform float uDim;      // voile posé sur l'image (::after), pour finir identique
 uniform vec4 uClip;      // cadre qui découpe l'image (maquettes) : x, y, largeur, hauteur (px CSS)
 uniform float uClipR;    // rayon de ses coins (px CSS)
 varying vec2 vUv;
@@ -54,8 +53,8 @@ const float HT_LUMA = 0.35;
 const float HT_BIAS = 3.0;
 const vec3 HT_PAPER = vec3(0.137); // fond entre les points — #232323
 
-vec3 tex(vec2 uv, float bias) { return texture2D(uTex, (uv - 0.5) * uZoom * uCover + 0.5, bias).rgb * (1.0 - uDim); }
-vec3 tex(vec2 uv) { return texture2D(uTex, (uv - 0.5) * uZoom * uCover + 0.5).rgb * (1.0 - uDim); }
+vec3 tex(vec2 uv, float bias) { return texture2D(uTex, (uv - 0.5) * uZoom * uCover + 0.5, bias).rgb; }
+vec3 tex(vec2 uv) { return texture2D(uTex, (uv - 0.5) * uZoom * uCover + 0.5).rgb; }
 
 // Distance signée à un rectangle arrondi (négative dedans)
 float roundedBox(vec2 p, vec2 halfSize, float r) {
@@ -111,7 +110,7 @@ void main() {
     gl_FragColor = vec4(color * alpha, alpha);
 }`;
 
-const UNIFORMS = ['uRect', 'uRes', 'uTex', 'uCover', 'uZoom', 'uPaperA', 'uProgress', 'uTime', 'uAlpha', 'uDpr', 'uDim', 'uClip', 'uClipR'];
+const UNIFORMS = ['uRect', 'uRes', 'uTex', 'uCover', 'uZoom', 'uPaperA', 'uProgress', 'uTime', 'uAlpha', 'uDpr', 'uClip', 'uClipR'];
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const easeOutCubic = (t) => 1 - (1 - t) ** 3;
@@ -247,8 +246,9 @@ function createRevealStage() {
     /**
      * Dessine les images en cours d'apparition.
      * @param {number} time - secondes
-     * @param {Array<{ rect: DOMRect, texture: WebGLTexture, w: number, h: number, t: number, paper: number[], dim?: number, clip?: { left: number, top: number, width: number, height: number, radius: number } }>} items
+     * @param {Array<{ rect: DOMRect, texture: WebGLTexture, w: number, h: number, t: number, paper: number[], rise?: { alpha: number, offset: number }, clip?: { left: number, top: number, width: number, height: number, radius: number } }>} items
      *        t    : secondes depuis le début de l'apparition
+     *        rise : pas de trame, l'image monte en fondu (offset : part de la hauteur du cadre)
      *        clip : cadre qui découpe l'image, en coordonnées de la page (sinon : l'image elle-même)
      */
     function render(time, items) {
@@ -273,11 +273,11 @@ function createRevealStage() {
         for (const item of items) {
             const { rect } = item;
             const x = rect.left - box.left;
-            const y = rect.top - box.top;
+            const y = rect.top - box.top + (item.rise ? item.rise.offset * (item.clip?.height ?? rect.height) : 0);
             if (y > height || y + rect.height < 0) continue;
-            const progress = easeInOut(clamp01(item.t / REVEAL.duration));
-            const zoom = REVEAL.zoom + (1 - REVEAL.zoom) * easeOutCubic(clamp01(item.t / REVEAL.zoomDuration));
-            const alpha = 1 - clamp01((item.t - REVEAL.zoomDuration) / REVEAL.fade);
+            const progress = item.rise ? 1 : easeInOut(clamp01(item.t / REVEAL.duration));
+            const zoom = item.rise ? 1 : REVEAL.zoom + (1 - REVEAL.zoom) * easeOutCubic(clamp01(item.t / REVEAL.zoomDuration));
+            const alpha = item.rise ? item.rise.alpha : 1 - clamp01((item.t - REVEAL.zoomDuration) / REVEAL.fade);
             gl.uniform4f(U.uRect, x, y, rect.width, rect.height);
             const ra = rect.width / rect.height;
             const ia = item.w / item.h;
@@ -286,7 +286,6 @@ function createRevealStage() {
             gl.uniform3f(U.uPaperA, item.paper[0], item.paper[1], item.paper[2]);
             gl.uniform1f(U.uProgress, progress);
             gl.uniform1f(U.uAlpha, alpha);
-            gl.uniform1f(U.uDim, item.dim || 0);
             const clip = item.clip || { left: rect.left, top: rect.top, width: rect.width, height: rect.height, radius: 0 };
             gl.uniform4f(U.uClip, clip.left - box.left, clip.top - box.top, clip.width, clip.height);
             gl.uniform1f(U.uClipR, Math.min(clip.radius, clip.width / 2, clip.height / 2));

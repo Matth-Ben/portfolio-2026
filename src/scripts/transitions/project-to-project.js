@@ -3,7 +3,7 @@ import { initPageContent } from '../animations.js';
 import { lockScroll, scrollToImmediate, unlockScroll } from '../lenis.js';
 import { getProjectOffset, initProjectScroll, stopProjectScroll, syncProjectScroll } from '../project.js';
 import { prepareProjectPage } from './utils.js';
-import { continueCoverReveal, playCaseReveal, takeNextCover } from '../case-reveal.js';
+import { adoptCoverVideos, continueCoverReveal, playCaseReveal, takeNextCover } from '../case-reveal.js';
 import { projectZoom } from '../project-background.js';
 
 /**
@@ -28,10 +28,12 @@ export default {
 
     enter({ current, next }) {
         const container = next.container;
+        const carry = takeNextCover(current.container);
+        adoptCoverVideos(current.container, container);
         // Même agrandissement d'image que la page quittée
         prepareProjectPage(container, { zoom: projectZoom() });
         // L'image principale continue l'apparition commencée dans l'aperçu
-        continueCoverReveal(container, takeNextCover(current.container));
+        continueCoverReveal(container, carry);
         // Même état que l'aperçu : navigation en haut, contenu au début
         gsap.set(container.querySelector('.mainProject'), { y: 0 });
         gsap.set(container.querySelectorAll('.back-link'), { opacity: 1, y: 0 });

@@ -17,109 +17,62 @@
   ],
   "image": "/images/danka/hero.jpg",
   "imageAlt": "Mockup: laptop showing the Villa Kujoyama website on a wooden table, dark mood (Studio page)",
-  "intro": "Since 2006, Danka has been designing websites for cultural and public institutions and brands, with a responsible approach to digital design. Its own site had to be a showcase as restrained as its principles.",
+  "cover": {
+    "background": {
+      "src": "/images/danka/case-background.jpg",
+      "alt": ""
+    },
+    "mockup": {
+      "src": "/images/danka/case-mockup.jpg",
+      "alt": "Danka website: home page on desktop"
+    }
+  },
+  "introLead": "Since 2006, Danka has been designing websites for cultural and public institutions and brands, with a responsible approach to digital design.",
+  "intro": "Its own site had to be a showcase as restrained as its principles.",
+  "techno": [
+    "WordPress",
+    "Barba",
+    "Lenis"
+  ],
   "blocks": [
     {
-      "discriminant": "chapter",
+      "discriminant": "duo",
       "value": {
-        "title": "Context",
-        "text": [
-          "Some thirty references, a wide range of sectors and a strong stance on digital sobriety: the site had to show a lot without getting heavy."
-        ]
-      }
-    },
-    {
-      "discriminant": "browser",
-      "value": {
-        "src": "/images/danka/cover.jpg",
-        "alt": "Danka: Home: full-screen hero with the Villa Kujoyama website as a mockup",
-        "playback": "auto"
-      }
-    },
-    {
-      "discriminant": "chapter",
-      "value": {
-        "title": "Approach",
-        "text": [
-          "Black and white, large grotesque type, plenty of space: colour comes only from the projects, shown in large mockups. Navigation fits into a centred pill, and references can be browsed like an index, by sector and by type."
-        ]
-      }
-    },
-    {
-      "discriminant": "mobiles",
-      "value": {
-        "screens": [
-          {
-            "src": "/images/danka/mobile-01.jpg",
-            "alt": "Danka on mobile, screen 1",
-            "playback": "auto"
-          },
-          {
-            "src": "/images/danka/mobile-02.jpg",
-            "alt": "Danka on mobile, screen 2",
-            "playback": "auto"
-          }
-        ],
-        "photo": {
-          "src": "/images/danka/photo-01.jpg",
-          "alt": "Mockup: person browsing the Unowhy website (Tablets page) on a MacBook",
-          "playback": "auto"
-        }
-      }
-    },
-    {
-      "discriminant": "chapter",
-      "value": {
-        "title": "Outcome",
-        "text": [
-          "A light, straightforward site where every project can breathe and the studio’s approach comes through in the form as much as in the words."
-        ]
-      }
-    },
-    {
-      "discriminant": "split",
-      "value": {
-        "screen": {
-          "src": "/images/danka/02.jpg",
-          "alt": "Projects page: list of 31 references by sector",
-          "playback": "auto"
+        "layout": "staggered",
+        "left": {
+          "src": "/images/danka/case-a.jpg",
+          "alt": "Danka website: detail of a desktop page"
         },
-        "photo": {
-          "src": "/images/danka/photo-02.jpg",
-          "alt": "Square art direction visual: event page from the Les Étoiles website (June The Girl) on a pink background",
-          "playback": "auto"
+        "right": {
+          "src": "/images/danka/case-b.jpg",
+          "alt": "Danka website: home page on mobile"
         }
       }
     },
     {
-      "discriminant": "quote",
+      "discriminant": "wide",
       "value": {
-        "text": "Less noise, more projects."
+        "src": "/images/danka/case-c.jpg",
+        "alt": "Danka website: another section on desktop"
+      }
+    },
+    {
+      "discriminant": "duo",
+      "value": {
+        "layout": "equal",
+        "left": {
+          "src": "/images/danka/case-d.jpg",
+          "alt": "Danka website: two mobile screens side by side"
+        },
+        "right": {
+          "src": "/images/danka/case-e.jpg",
+          "alt": "Danka website: close-up of a mobile screen"
+        }
       }
     }
   ],
   "theme": {
     "background": "#111111",
     "foreground": "#ffffff"
-  },
-  "identity": {
-    "colors": [
-      {
-        "name": "Background",
-        "hex": "#ffffff",
-        "on": "#111111"
-      },
-      {
-        "name": "Text",
-        "hex": "#000000",
-        "on": "#ffffff"
-      }
-    ],
-    "fonts": [
-      {
-        "role": "Headings",
-        "name": "FT Kunst Grotesk"
-      }
-    ]
   }
 }

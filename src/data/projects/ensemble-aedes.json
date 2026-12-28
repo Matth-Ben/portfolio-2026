@@ -17,118 +17,62 @@
   ],
   "image": "/images/ensemble-aedes/hero.jpg",
   "imageAlt": "The Aedes choir arranged in a triangle behind conductor Mathieu Romano, dressed in black against a yellow-to-pink gradient",
-  "intro": "Founded in 2005 by Mathieu Romano, Aedes is a professional choir whose repertoire runs from Baroque to contemporary commissions, often in dialogue with dance, theatre and the visual arts.",
+  "cover": {
+    "background": {
+      "src": "/images/ensemble-aedes/case-background.jpg",
+      "alt": ""
+    },
+    "mockup": {
+      "src": "/images/ensemble-aedes/case-mockup.jpg",
+      "alt": "Ensemble Aedes website: home page on desktop"
+    }
+  },
+  "introLead": "Founded in 2005 by Mathieu Romano, Aedes is a professional choir whose repertoire runs from Baroque to contemporary commissions,",
+  "intro": "often in dialogue with dance, theatre and the visual arts.",
+  "techno": [
+    "WordPress",
+    "Barba",
+    "Lenis"
+  ],
   "blocks": [
     {
-      "discriminant": "chapter",
+      "discriminant": "duo",
       "value": {
-        "title": "Context",
-        "text": [
-          "Concerts, programmes, residencies, outreach and recordings: the ensemble needed a bilingual website that reflects its music, demanding yet open."
-        ]
-      }
-    },
-    {
-      "discriminant": "browser",
-      "value": {
-        "src": "/images/ensemble-aedes/cover.jpg",
-        "alt": "Ensemble Aedes: home page, photo of the choir on a gradient background",
-        "playback": "auto"
-      }
-    },
-    {
-      "discriminant": "chapter",
-      "value": {
-        "title": "Approach",
-        "text": [
-          "Each section is bathed in a soft-focus gradient that shifts hue (pink, sky blue, lilac, yellow), like stage lighting. The typography is soft and elegant, and the concert calendar can be filtered by genre."
-        ]
-      }
-    },
-    {
-      "discriminant": "mobiles",
-      "value": {
-        "screens": [
-          {
-            "src": "/images/ensemble-aedes/mobile-01.jpg",
-            "alt": "Ensemble Aedes on mobile, screen 1",
-            "playback": "auto"
-          },
-          {
-            "src": "/images/ensemble-aedes/mobile-02.jpg",
-            "alt": "Ensemble Aedes on mobile, screen 2",
-            "playback": "auto"
-          }
-        ],
-        "photo": {
-          "src": "/images/ensemble-aedes/photo-01.jpg",
-          "alt": "The choir in concert on a church forecourt, seated audience in the foreground",
-          "playback": "auto"
-        }
-      }
-    },
-    {
-      "discriminant": "chapter",
-      "value": {
-        "title": "Outcome",
-        "text": [
-          "A sensitive, colourful website that gives the ensemble a strong visual identity and puts its upcoming concerts front and centre."
-        ]
-      }
-    },
-    {
-      "discriminant": "split",
-      "value": {
-        "screen": {
-          "src": "/images/ensemble-aedes/02.jpg",
-          "alt": "Calendar page: list of concerts on a pink background with a genre filter",
-          "playback": "auto"
+        "layout": "staggered",
+        "left": {
+          "src": "/images/ensemble-aedes/case-a.jpg",
+          "alt": "Ensemble Aedes website: detail of a desktop page"
         },
-        "photo": {
-          "src": "/images/ensemble-aedes/photo-02.jpg",
-          "alt": "Conductor Mathieu Romano, hands raised, against a dark background with bokeh lights (Rocamadour Festival, photo François Le Guen)",
-          "playback": "auto"
+        "right": {
+          "src": "/images/ensemble-aedes/case-b.jpg",
+          "alt": "Ensemble Aedes website: home page on mobile"
         }
       }
     },
     {
-      "discriminant": "quote",
+      "discriminant": "wide",
       "value": {
-        "text": "From Baroque to new music, one colour per page."
+        "src": "/images/ensemble-aedes/case-c.jpg",
+        "alt": "Ensemble Aedes website: another section on desktop"
+      }
+    },
+    {
+      "discriminant": "duo",
+      "value": {
+        "layout": "equal",
+        "left": {
+          "src": "/images/ensemble-aedes/case-d.jpg",
+          "alt": "Ensemble Aedes website: two mobile screens side by side"
+        },
+        "right": {
+          "src": "/images/ensemble-aedes/case-e.jpg",
+          "alt": "Ensemble Aedes website: close-up of a mobile screen"
+        }
       }
     }
   ],
   "theme": {
     "background": "#e2e4fe",
     "foreground": "#111111"
-  },
-  "identity": {
-    "colors": [
-      {
-        "name": "Background",
-        "hex": "#e2e4fe",
-        "on": "#111111"
-      },
-      {
-        "name": "Text",
-        "hex": "#000000",
-        "on": "#ffffff"
-      },
-      {
-        "name": "Accent",
-        "hex": "#006aec",
-        "on": "#ffffff"
-      }
-    ],
-    "fonts": [
-      {
-        "role": "Headings",
-        "name": "Basel Classic"
-      },
-      {
-        "role": "Body",
-        "name": "Basel Grotesk"
-      }
-    ]
   }
 }

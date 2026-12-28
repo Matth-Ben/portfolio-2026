@@ -26,9 +26,9 @@ export const ui = {
     'case.online': 'Live',
     'case.visit': 'Visit website ↗',
     'case.scroll': 'Scroll',
-    'case.identity': 'Identity',
+    'case.techno': 'Techno',
     'case.next': 'Next project',
     'case.with': 'With',
     'case.intro': 'Intro',
-    'case.visitHere': 'Visit the site here',
+    'case.discoverSite': 'Discover the site',
 };

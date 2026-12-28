@@ -17,118 +17,62 @@
   ],
   "image": "/images/planetarium-vaulx-en-velin/hero.jpg",
   "imageAlt": "Earth projected at the zenith of the starry dome, above the audience in the tiered seating (“Découverte du ciel” show, photo Laurent Cerino)",
-  "intro": "Opened in 1995, the Planétarium de Vaulx-en-Velin offers immersive shows under a 360° digital dome, along with exhibitions, an observatory and an education programme.",
+  "cover": {
+    "background": {
+      "src": "/images/planetarium-vaulx-en-velin/case-background.jpg",
+      "alt": ""
+    },
+    "mockup": {
+      "src": "/images/planetarium-vaulx-en-velin/case-mockup.jpg",
+      "alt": "Planétarium de Vaulx-en-Velin website: home page on desktop"
+    }
+  },
+  "introLead": "Opened in 1995, the Planétarium de Vaulx-en-Velin offers immersive shows under a 360° digital dome,",
+  "intro": "along with exhibitions, an observatory and an education programme.",
+  "techno": [
+    "WordPress",
+    "Swiper",
+    "Lenis"
+  ],
   "blocks": [
     {
-      "discriminant": "chapter",
+      "discriminant": "duo",
       "value": {
-        "title": "Context",
-        "text": [
-          "Families, schools, groups, businesses: each audience has its own shows and booking terms. The website had to point them the right way quickly while staying as spectacular as the dome."
-        ]
-      }
-    },
-    {
-      "discriminant": "browser",
-      "value": {
-        "src": "/images/planetarium-vaulx-en-velin/cover.jpg",
-        "alt": "Planétarium de Vaulx-en-Velin: home page, video hero “Cap sur l'Univers !”",
-        "playback": "auto"
-      }
-    },
-    {
-      "discriminant": "chapter",
-      "value": {
-        "title": "Approach",
-        "text": [
-          "A star-studded black background, saturated space imagery and condensed typography. Current shows scroll by in a carousel and can be filtered by age, and a live indicator shows whether the venue is open."
-        ]
-      }
-    },
-    {
-      "discriminant": "mobiles",
-      "value": {
-        "screens": [
-          {
-            "src": "/images/planetarium-vaulx-en-velin/mobile-01.jpg",
-            "alt": "Planétarium de Vaulx-en-Velin on mobile, screen 1",
-            "playback": "auto"
-          },
-          {
-            "src": "/images/planetarium-vaulx-en-velin/mobile-02.jpg",
-            "alt": "Planétarium de Vaulx-en-Velin on mobile, screen 2",
-            "playback": "auto"
-          }
-        ],
-        "photo": {
-          "src": "/images/planetarium-vaulx-en-velin/photo-01.jpg",
-          "alt": "The Big Dipper traced in light on the dome against an orange twilight sky, audience in the foreground",
-          "playback": "auto"
-        }
-      }
-    },
-    {
-      "discriminant": "chapter",
-      "value": {
-        "title": "Outcome",
-        "text": [
-          "An immersive gateway to the Universe, with clear paths for every audience."
-        ]
-      }
-    },
-    {
-      "discriminant": "split",
-      "value": {
-        "screen": {
-          "src": "/images/planetarium-vaulx-en-velin/02.jpg",
-          "alt": "Immersive shows page: age filters and grid of shows",
-          "playback": "auto"
+        "layout": "staggered",
+        "left": {
+          "src": "/images/planetarium-vaulx-en-velin/case-a.jpg",
+          "alt": "Planétarium de Vaulx-en-Velin website: detail of a desktop page"
         },
-        "photo": {
-          "src": "/images/planetarium-vaulx-en-velin/photo-02.jpg",
-          "alt": "The Milky Way above a pond and silhouetted trees, sunset glow on the horizon",
-          "playback": "auto"
+        "right": {
+          "src": "/images/planetarium-vaulx-en-velin/case-b.jpg",
+          "alt": "Planétarium de Vaulx-en-Velin website: home page on mobile"
         }
       }
     },
     {
-      "discriminant": "quote",
+      "discriminant": "wide",
       "value": {
-        "text": "Next stop: the Universe."
+        "src": "/images/planetarium-vaulx-en-velin/case-c.jpg",
+        "alt": "Planétarium de Vaulx-en-Velin website: another section on desktop"
+      }
+    },
+    {
+      "discriminant": "duo",
+      "value": {
+        "layout": "equal",
+        "left": {
+          "src": "/images/planetarium-vaulx-en-velin/case-d.jpg",
+          "alt": "Planétarium de Vaulx-en-Velin website: two mobile screens side by side"
+        },
+        "right": {
+          "src": "/images/planetarium-vaulx-en-velin/case-e.jpg",
+          "alt": "Planétarium de Vaulx-en-Velin website: close-up of a mobile screen"
+        }
       }
     }
   ],
   "theme": {
     "background": "#060515",
     "foreground": "#ffffff"
-  },
-  "identity": {
-    "colors": [
-      {
-        "name": "Background",
-        "hex": "#060515",
-        "on": "#ffffff"
-      },
-      {
-        "name": "Text",
-        "hex": "#ffffff",
-        "on": "#111111"
-      },
-      {
-        "name": "Accent",
-        "hex": "#92d2ff",
-        "on": "#111111"
-      }
-    ],
-    "fonts": [
-      {
-        "role": "Headings",
-        "name": "PP Neue Corp"
-      },
-      {
-        "role": "Body",
-        "name": "Roboto"
-      }
-    ]
   }
 }

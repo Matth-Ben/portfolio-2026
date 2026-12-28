@@ -9,6 +9,7 @@ import { initProjectBackground, playProjectOpen } from '../project-background.js
 import { PANEL_CONFIG, closePanelInstant, closePanel, isPanelClosed, openPanel, resetPanel } from './panel.js';
 import { hideHomeUI, animateHomeUIIn } from '../home-ui.js';
 import { prepareCaseReveal, playCaseReveal, CASE_REVEAL_DELAY } from '../case-reveal.js';
+import { initCoverParallax } from '../cover-parallax.js';
 import { initSidebarPage, releaseSidebarPage } from '../sidebar-page.js';
 import { prepareAboutPhoto, playAboutPhoto, hideAboutPhoto } from '../about-photo.js';
 import { prepareContactMail, initContactMail, hideContactMail } from '../contact-mail.js';
@@ -229,6 +230,7 @@ export function prepareProjectPage(container, { panelClosed = false, linksHidden
     // la descente du panneau (case-reveal.js). Panneau déjà ouvert (projet
     // suivant) : seules les images des blocs apparaîtront, au scroll.
     prepareCaseReveal(container, { head: panelClosed });
+    initCoverParallax(container);
 
     if (linksHidden) {
         gsap.set(container.querySelectorAll('.transition-link'), { opacity: 0, yPercent: -100 });

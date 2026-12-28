@@ -1,0 +1,23 @@
+---
+/** Fin d'une étude de cas : les technologies du projet, une par ligne, entre des filets. */
+import { useTranslations } from '../i18n/index.js';
+
+interface Props {
+    techno?: string[];
+}
+
+const { techno = [] } = Astro.props;
+const items = techno.filter(Boolean);
+const t = useTranslations();
+---
+
+{items.length > 0 && (
+    <section class="case-pad case-techno">
+        <div class="case-techno__inner">
+            <h2 class="case-label">{t('case.techno')}</h2>
+            <ul class="case-techno__list">
+                {items.map((item) => <li>{item}</li>)}
+            </ul>
+        </div>
+    </section>
+)}

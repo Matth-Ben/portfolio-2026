@@ -1,10 +1,12 @@
 ---
 /**
- * Haut d'une étude de cas : en-tête et image principale.
+ * Haut d'une étude de cas : en-tête et visuel principal (un fond, image ou
+ * vidéo, et une capture du site posée au centre ; voir `cover` dans la fiche).
  * Rendu deux fois : en haut de la page du projet, et en bas de la page
  * précédente comme aperçu du projet suivant. Les deux rendus sont identiques
  * au pixel près, ce qui permet de changer de page sans saut visible.
  */
+import CaseMedia from './CaseMedia.astro';
 import { useTranslations } from '../i18n/index.js';
 
 interface Props {
@@ -16,7 +18,12 @@ interface Props {
 
 const { project, index, total, preview = false } = Astro.props;
 const t = useTranslations();
-const { title, category, year, agency, client, role, image, imageAlt } = project;
+const { title, category, year, agency, client, role, image, imageAlt, cover = {} } = project;
+// Sans fond propre à la fiche : l'image principale du projet
+const background = cover.background?.src ? cover.background : { src: image, alt: imageAlt || title };
+const mockup = cover.mockup?.src ? cover.mockup : null;
+// L'aperçu est décoratif : pas de texte alternatif
+const media = (item) => ({ src: item.src, alt: preview ? '' : item.alt });
 const Title = preview ? 'p' : 'h1';
 // En haut à droite : l'agence (« Avec Danka »), sinon le client
 const tag = agency?.name ? `${t('case.with')} ${agency.name}` : client;
@@ -39,8 +46,16 @@ const kind = [category, year].filter(Boolean).join(' — ');
   </div>
 </header>
 
-{image && (
+{background.src && (
   <figure class="case-cover">
-    <img src={image} alt={preview ? '' : imageAlt || title} loading={preview ? 'lazy' : undefined} />
+    <!-- Plus haut que son cadre : il glisse en parallaxe (scripts/cover-parallax.js) -->
+    <div class="case-cover__media">
+      <CaseMedia media={media(background)} eager={!preview} />
+    </div>
+    {mockup && (
+      <div class="case-cover__mockup">
+        <CaseMedia media={media(mockup)} eager={!preview} />
+      </div>
+    )}
   </figure>
 )}

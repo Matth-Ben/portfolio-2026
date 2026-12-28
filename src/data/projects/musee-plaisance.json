@@ -17,114 +17,61 @@
   ],
   "image": "/images/musee-plaisance/hero.jpg",
   "imageAlt": "White sailing yacht at anchor in a turquoise cove, inflatable tender astern, rocks in the foreground (story “40 ans d'Oceanis”)",
-  "intro": "Backed by the Beneteau Foundation, the Musée de la Plaisance is an entirely online museum telling the story of pleasure boating in France, from the 1950s to the present day. I developed the main website.",
+  "cover": {
+    "background": {
+      "src": "/images/musee-plaisance/case-background.jpg",
+      "alt": ""
+    },
+    "mockup": {
+      "src": "/images/musee-plaisance/case-mockup.jpg",
+      "alt": "Musée de la Plaisance website: home page on desktop"
+    }
+  },
+  "introLead": "Backed by the Beneteau Foundation, the Musée de la Plaisance is an entirely online museum telling the story of pleasure boating in France, from the 1950s to the present day.",
+  "intro": "I developed the main website.",
+  "techno": [
+    "WordPress",
+    "Lenis"
+  ],
   "blocks": [
     {
-      "discriminant": "chapter",
+      "discriminant": "duo",
       "value": {
-        "title": "Context",
-        "text": [
-          "No walls, no display cases: the entire museum lives on the website. It had to make people want to explore stories, portraits and archives, in French and English."
-        ]
-      }
-    },
-    {
-      "discriminant": "browser",
-      "value": {
-        "src": "/images/musee-plaisance/cover.jpg",
-        "alt": "Musée de la Plaisance: home page, video hero “Embarquez pour un voyage à travers l'histoire de la plaisance”",
-        "playback": "auto"
-      }
-    },
-    {
-      "discriminant": "chapter",
-      "value": {
-        "title": "Approach",
-        "text": [
-          "A maritime mood in navy and white, an opening video blending archive and contemporary footage, and stories filterable by theme (boats, experiences, portraits), complemented by podcasts."
-        ]
-      }
-    },
-    {
-      "discriminant": "mobiles",
-      "value": {
-        "screens": [
-          {
-            "src": "/images/musee-plaisance/mobile-01.jpg",
-            "alt": "Musée de la Plaisance on mobile, screen 1",
-            "playback": "auto"
-          },
-          {
-            "src": "/images/musee-plaisance/mobile-02.jpg",
-            "alt": "Musée de la Plaisance on mobile, screen 2",
-            "playback": "auto"
-          }
-        ],
-        "photo": {
-          "src": "/images/musee-plaisance/photo-01.jpg",
-          "alt": "Aerial view of a boat tracing its wake across a dark, glittering sea (About page)",
-          "playback": "auto"
-        }
-      }
-    },
-    {
-      "discriminant": "chapter",
-      "value": {
-        "title": "Outcome",
-        "text": [
-          "A museum you browse like a magazine, linked to an immersive 3D timeline built by another team."
-        ]
-      }
-    },
-    {
-      "discriminant": "split",
-      "value": {
-        "screen": {
-          "src": "/images/musee-plaisance/02.jpg",
-          "alt": "Timeline: “Découvrir la plaisance” entry screen over an ocean of particles",
-          "playback": "auto"
+        "layout": "staggered",
+        "left": {
+          "src": "/images/musee-plaisance/case-a.jpg",
+          "alt": "Musée de la Plaisance website: detail of a desktop page"
         },
-        "photo": {
-          "src": "/images/musee-plaisance/photo-02.jpg",
-          "alt": "Black-and-white archive photo of a classic Guido Abbate mahogany runabout on the water (story on the Abbate dynasty)",
-          "playback": "auto"
+        "right": {
+          "src": "/images/musee-plaisance/case-b.jpg",
+          "alt": "Musée de la Plaisance website: home page on mobile"
         }
       }
     },
     {
-      "discriminant": "quote",
+      "discriminant": "wide",
       "value": {
-        "text": "Set sail on a journey through the history of pleasure boating."
+        "src": "/images/musee-plaisance/case-c.jpg",
+        "alt": "Musée de la Plaisance website: another section on desktop"
+      }
+    },
+    {
+      "discriminant": "duo",
+      "value": {
+        "layout": "equal",
+        "left": {
+          "src": "/images/musee-plaisance/case-d.jpg",
+          "alt": "Musée de la Plaisance website: two mobile screens side by side"
+        },
+        "right": {
+          "src": "/images/musee-plaisance/case-e.jpg",
+          "alt": "Musée de la Plaisance website: close-up of a mobile screen"
+        }
       }
     }
   ],
   "theme": {
     "background": "#001c45",
     "foreground": "#ffffff"
-  },
-  "identity": {
-    "colors": [
-      {
-        "name": "Background",
-        "hex": "#ffffff",
-        "on": "#111111"
-      },
-      {
-        "name": "Text",
-        "hex": "#001c45",
-        "on": "#ffffff"
-      },
-      {
-        "name": "Accent",
-        "hex": "#000019",
-        "on": "#ffffff"
-      }
-    ],
-    "fonts": [
-      {
-        "role": "Headings",
-        "name": "TWK Lausanne"
-      }
-    ]
   }
 }

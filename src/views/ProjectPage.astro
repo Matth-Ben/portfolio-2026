@@ -4,6 +4,7 @@ import ProjectBackground from '../components/ProjectBackground.astro';
 import CaseIntro from '../components/CaseIntro.astro';
 import CaseSummary from '../components/CaseSummary.astro';
 import CaseBlocks from '../components/CaseBlocks.astro';
+import CaseTechno from '../components/CaseTechno.astro';
 import homeData from '../data/home-data.json';
 import { getProject } from '../i18n/content.js';
 import { useTranslations } from '../i18n/index.js';
@@ -14,10 +15,10 @@ import { absoluteUrl, pageMeta, projectDescription, projectJsonLd, projectTitle 
  * Contenu : `src/data/projects/<slug>.json` (en anglais, édité dans Keystatic).
  *
  * Déroulé, de haut en bas :
- *   en-tête (titre, accroche, lien du site) → fiche (client, rôle, année…)
- *   → image principale → introduction → blocs au choix (chapitres, captures,
- *   images, phrase-clé… voir CaseBlocks.astro) → identité (couleurs,
- *   typographies) → projet suivant.
+ *   en-tête (titre, agence, rôle, catégorie) → visuel principal (fond + capture)
+ *   → introduction et lien du site → visuels (blocs au choix, voir
+ *   CaseBlocks.astro) → techno → projet suivant.
+ * Tous les visuels acceptent une image ou une vidéo (en boucle, sans son).
  * Chaque bloc ne s'affiche que si ses données existent.
  *
  * Pour ajouter un projet : un fichier JSON + ses images dans
@@ -36,7 +37,7 @@ const {
     image,
     blocks = [],
     theme = {},
-    identity = {},
+    techno = [],
 } = project;
 
 const accentBg = theme.background || '#232323';
@@ -50,7 +51,6 @@ const next = order[nextIndex];
 const nextProject = next && next.slug !== project.slug ? getProject(next.slug) : null;
 
 const host = url ? new URL(url).host.replace(/^www\./, '') : null; // pour CaseBlocks
-const pad = (n) => String(n).padStart(2, '0');
 
 // Référencement : champs « Référencement (SEO) » de Keystatic, sinon titre et
 // description générés à partir du projet, image principale pour le partage
@@ -62,9 +62,6 @@ const meta = pageMeta(project.seo, {
 });
 const pageUrl = absoluteUrl(`/${project.slug}`);
 const jsonLd = projectJsonLd(project, pageUrl, meta.description);
-
-// L'identité prend le numéro qui suit le dernier chapitre
-const chapterCount = blocks.filter((block) => block.discriminant === 'chapter').length;
 ---
 
 <MainLayout
@@ -96,37 +93,22 @@ const chapterCount = blocks.filter((block) => block.discriminant === 'chapter').
           <!-- progress-project : panneau de contenu qui défile au scroll -->
           <!-- Le fond crème est porté par .case-body : le bloc "Projet suivant", transparent, laisse voir l'image de fond -->
           <div class="progress-project absolute top-0 left-0 w-full overflow-hidden" style="height: calc(100dvh - var(--project-nav-h))">
+            <!-- Bord beige en haut du panneau : le contenu défile dessous (scripts/project.js) -->
+            <div class="case-frame" aria-hidden="true"></div>
             <article class="project-content-inner case text-[#3D3D3D]" style={`--case-bg: ${accentBg}; --case-fg: ${accentFg};`}>
              <div class="case-body">
 
               <!-- En-tête, fiche, image principale -->
               <CaseIntro project={project} index={currentIndex} total={order.length} />
 
-              <!-- Introduction : texte, accroche et lien du site -->
+              <!-- Introduction : texte en deux tons, accroche et lien du site -->
               <CaseSummary project={project} />
 
               <!-- Corps : blocs au choix, dans l'ordre de la fiche -->
               <CaseBlocks blocks={blocks} host={host} />
 
-              <!-- Identité -->
-              {(identity.colors?.length > 0 || identity.fonts?.length > 0) && (
-                <section class="case-pad grid grid-cols-6 md:grid-cols-12 gap-4 case-space !mt-0">
-                  <h2 class="col-span-6 md:col-span-3 ts-little"><span class="opacity-50">{pad(chapterCount + 1)}</span>&ensp;{t('case.identity')}</h2>
-                  <div class="col-span-6 md:col-span-9 grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {identity.colors?.map((color) => (
-                      <div class="case-swatch" style={`background: ${color.hex}`}>
-                        <span class="ts-little" style={`color: ${color.on || '#fff'}`}>{color.name}<br />{color.hex}</span>
-                      </div>
-                    ))}
-                    {identity.fonts?.map((font) => (
-                      <div class="case-font">
-                        <span class="ts-little opacity-50">{font.role}</span>
-                        <span class="case-font__name">{font.name}</span>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
+              <!-- Techno -->
+              <CaseTechno techno={techno} />
 
              </div>
 
@@ -139,7 +121,7 @@ const chapterCount = blocks.filter((block) => block.discriminant === 'chapter').
                   <a class="case-next" href={`/${nextProject.slug}`} data-barba-prevent aria-label={`${t('case.next')} : ${nextProject.title}`}>
                     <span class="case-next__top ts-little">
                       <span>{t('case.next')}</span>
-                      <span>{pad(nextIndex + 1)} / {pad(order.length)}</span>
+                      <span>{nextProject.title}</span>
                     </span>
                   </a>
                   <div class="case-body case-preview" aria-hidden="true" inert>
